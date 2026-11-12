@@ -1,0 +1,4 @@
+.ai-form-subjects .simple-radio-card-container > div {
+  height: 64px;
+  justify-content: start !important;
+}

@@ -1,0 +1,11 @@
+.number-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  width: 32px;
+  background-color: var(--edifice-secondary-200);
+  color: var(--edifice-secondary-800);
+  border-radius: var(--edifice-border-radius);
+  font-weight: bold;
+}

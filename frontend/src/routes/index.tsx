@@ -19,13 +19,16 @@ import {
 } from './page/list/list';
 import { Index, loader as wikiLoader } from './wiki';
 import { pageEditAction } from './page/pageEditAction';
-import { Home } from '~/features/wiki/PagesAssistant/Home/Home';
-import { AIFormGenerate } from '~/features/wiki/PagesAssistant/AI/Form/Generate/AIFormGenerate';
+import { AssistantHome } from '~/features/wiki/PagesAssistant/AssistantHome/AssistantHome';
 import { ImportPDFGenerate } from '~/features/wiki/PagesAssistant/AI/ImportPDF/Generate/ImportPDFGenerate';
-import { AIFormResults } from '~/features/wiki/PagesAssistant/AI/Form/Results/AIFormResults';
-import { AIFormStep1 } from '~/features/wiki/PagesAssistant/AI/Form/Steps/Step1/AIFormStep1';
-import { AIFormStep2 } from '~/features/wiki/PagesAssistant/AI/Form/Steps/Step2/AIFormStep2';
 import { ImportPDFResults } from '~/features/wiki/PagesAssistant/AI/ImportPDF/Results/ImportPDFResults';
+import { AIChooseCreationType } from '~/features/wiki/PagesAssistant/AI/Creation/ChooseCreationType/AIChooseCreationType';
+import { AITraceStep1 } from '~/features/wiki/PagesAssistant/AI/Creation/Trace/Steps/Step1/AITraceStep1';
+import { AITraceStep2 } from '~/features/wiki/PagesAssistant/AI/Creation/Trace/Steps/Step2/AITraceStep2';
+import { AIGenerate } from '~/features/wiki/PagesAssistant/AI/Creation/Generate/AIGenerate';
+import { AIResults } from '~/features/wiki/PagesAssistant/AI/Creation/Results/AIResults';
+import { AISequenceStep1 } from '~/features/wiki/PagesAssistant/AI/Creation/Sequence/Steps/Step1/AISequenceStep1';
+import { AISequenceStep2 } from '~/features/wiki/PagesAssistant/AI/Creation/Sequence/Steps/Step2/AISequenceStep2';
 
 export const wikiRoutes = (queryClient: QueryClient): RouteObject[] => [
   {
@@ -44,24 +47,44 @@ export const wikiRoutes = (queryClient: QueryClient): RouteObject[] => [
       },
       {
         path: 'pages/assistant',
-        element: <Home />,
+        element: <AssistantHome />,
         errorElement: <PageError withoutLayout={true} />,
       },
       {
-        path: 'pages/assistant/ai/step1Form',
-        element: <AIFormStep1 />,
+        path: 'pages/assistant/ai/creation/choose',
+        element: <AIChooseCreationType />,
       },
       {
-        path: 'pages/assistant/ai/step2Form',
-        element: <AIFormStep2 />,
+        path: 'pages/assistant/ai/creation/sequence/step1',
+        element: <AISequenceStep1 />,
       },
       {
-        path: 'pages/assistant/ai/formGenerate',
-        element: <AIFormGenerate />,
+        path: 'pages/assistant/ai/creation/sequence/step2',
+        element: <AISequenceStep2 />,
       },
       {
-        path: 'pages/assistant/ai/formResults',
-        element: <AIFormResults />,
+        path: 'pages/assistant/ai/creation/sequence/generate',
+        element: <AIGenerate type="sequence" />,
+      },
+      {
+        path: 'pages/assistant/ai/creation/sequence/results',
+        element: <AIResults type="sequence" />,
+      },
+      {
+        path: 'pages/assistant/ai/creation/trace/step1',
+        element: <AITraceStep1 />,
+      },
+      {
+        path: 'pages/assistant/ai/creation/trace/step2',
+        element: <AITraceStep2 />,
+      },
+      {
+        path: 'pages/assistant/ai/creation/trace/generate',
+        element: <AIGenerate type="trace" />,
+      },
+      {
+        path: 'pages/assistant/ai/creation/trace/results',
+        element: <AIResults type="trace" />,
       },
       {
         path: 'pages/assistant/ai/importPDFGenerate',
