@@ -1,0 +1,58 @@
+import { Flex, useEdificeClient } from '@edifice.io/react';
+import { Controller, useFormContext } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import SimpleRadioCard from '~/components/SimpleRadioCard/SimpleRadioCard';
+import AIFormFieldLayout from '../AIFormFieldLayout/AIFormFieldLayout';
+import { ChangeEvent } from 'react';
+
+export interface AIFormLevelValues {
+  level: string;
+}
+
+export interface AIFormLevelProps {
+  data: string[];
+  positionNumber?: number;
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+}
+
+const AIFormLevel = ({
+  data,
+  positionNumber,
+  onChange: onLevelChange,
+}: AIFormLevelProps) => {
+  const { control } = useFormContext<AIFormLevelValues>();
+  const { appCode } = useEdificeClient();
+  const { t } = useTranslation(appCode);
+
+  return (
+    <AIFormFieldLayout
+      title={t('wiki.assistant.ai.step1.level')}
+      positionNumber={positionNumber}
+    >
+      <Flex gap="8">
+        {data.map((level) => (
+          <Controller
+            key={level}
+            name="level"
+            control={control}
+            rules={{ required: true }}
+            render={({ field: { value, onChange } }) => (
+              <SimpleRadioCard
+                label={level}
+                value={level}
+                groupName="level"
+                selectedValue={value}
+                onChange={(v) => {
+                  onChange(v);
+                  onLevelChange(v);
+                }}
+              />
+            )}
+          />
+        ))}
+      </Flex>
+    </AIFormFieldLayout>
+  );
+};
+
+export default AIFormLevel;

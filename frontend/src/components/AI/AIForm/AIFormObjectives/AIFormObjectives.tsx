@@ -1,0 +1,171 @@
+import {
+  Button,
+  Dropdown,
+  Flex,
+  FormControl,
+  Input,
+  useEdificeClient,
+} from '@edifice.io/react';
+import { useTranslation } from 'react-i18next';
+import { Controller, useFieldArray, useFormContext } from 'react-hook-form';
+import { MAX_AI_OBJECTIVE_LENGTH } from '~/config';
+import { IconPlus, IconQuestion } from '@edifice.io/react/icons';
+import './AIFormObjectives.css';
+import AIFormFieldLayout from '../AIFormFieldLayout/AIFormFieldLayout';
+
+export interface Objective {
+  verb: string;
+  text: string;
+}
+
+export interface ObjectivesFormValues {
+  objectives: Objective[];
+}
+
+export interface AIFormObjectiveProps {
+  data: string[];
+  positionNumber?: number;
+  onChangeObjectives?: (objectives: Objective[]) => void;
+}
+
+const AIFormObjectives = ({
+  data,
+  positionNumber,
+  onChangeObjectives,
+}: AIFormObjectiveProps) => {
+  const { control, register, getValues } =
+    useFormContext<ObjectivesFormValues>();
+  const { fields, append } = useFieldArray({ control, name: 'objectives' });
+
+  // React Hook Form mutates its internal values in place: send copies to the caller
+  const notifyChange = (objectives: Objective[] = getValues('objectives')) =>
+    onChangeObjectives?.(objectives.map((objective) => ({ ...objective })));
+
+  const { appCode } = useEdificeClient();
+  const { t } = useTranslation(appCode);
+
+  return (
+    <AIFormFieldLayout
+      title={t(
+        'wiki.assistant.ai.form.objectives.title',
+        "Objectif d'apprentissage",
+      )}
+      description={t(
+        'wiki.assistant.ai.form.objectives.description',
+        "À la fin du cours, l'élève sera capable de...",
+      )}
+      positionNumber={positionNumber}
+      withBorder={true}
+    >
+      {fields.map((field, index) => {
+        const { onChange: onTextChange, ...textField } = register(
+          `objectives.${index}.text`,
+          {
+            required: true,
+            maxLength: MAX_AI_OBJECTIVE_LENGTH,
+          },
+        );
+
+        return (
+          <Flex
+            key={field.id}
+            gap="8"
+            direction="fill"
+            className="ai-form-objectives__list"
+          >
+            <Controller
+              name={`objectives.${index}.verb`}
+              control={control}
+              rules={{ required: true }}
+              render={({ field: { value, onChange } }) => (
+                <Dropdown>
+                  <Dropdown.Trigger
+                    size="md"
+                    label={
+                      value ||
+                      t(
+                        'wiki.assistant.ai.form.objectives.dropdown.select',
+                        '-- Choisir un objectif --',
+                      )
+                    }
+                  />
+                  <Dropdown.Menu role="listbox">
+                    {data.map((objective) => (
+                      <Dropdown.Item
+                        key={objective}
+                        type="action"
+                        onClick={() => {
+                          onChange(objective);
+                          notifyChange();
+                        }}
+                      >
+                        {objective}
+                      </Dropdown.Item>
+                    ))}
+                  </Dropdown.Menu>
+                </Dropdown>
+              )}
+            />
+            <FormControl
+              id={`objectiveText-${field.id}`}
+              className="ai-form-objectives__input"
+            >
+              <Input
+                maxLength={MAX_AI_OBJECTIVE_LENGTH}
+                placeholder={t(
+                  'wiki.assistant.ai.form.objectives.input.placeholder',
+                  'Ex: La division cellulaire de la mitose et de la méiose',
+                )}
+                showCounter
+                size="md"
+                type="text"
+                {...textField}
+                onChange={async (event) => {
+                  await onTextChange(event);
+                  notifyChange();
+                }}
+              />
+            </FormControl>
+          </Flex>
+        );
+      })}
+
+      {/* Add objective button */}
+      <Button
+        type="button"
+        color="primary"
+        variant="outline"
+        rightIcon={<IconPlus />}
+        size="md"
+        className="ai-form-objectives__add"
+        onClick={() => {
+          const newObjective: Objective = { verb: '', text: '' };
+          append(newObjective);
+          notifyChange([...getValues('objectives'), newObjective]);
+        }}
+      >
+        {t('wiki.assistant.ai.form.objectives.add', 'Ajouter un objectif')}
+      </Button>
+
+      {/* Bloom Taxonomy */}
+      <Flex gap="8" className="ai-form-objectives__bloom">
+        <IconQuestion />
+        <a href="https://bloom-1fc2a6.forge.apps.education.fr/" target="_blank">
+          {t(
+            'wiki.assistant.ai.form.objectives.bloom.link',
+            'Taxonomie de Bloom',
+          )}
+        </a>
+        -
+        <span>
+          {t(
+            'wiki.assistant.ai.form.objectives.bloom.description',
+            'Le verbe cadre le niveau de compétence visé.',
+          )}
+        </span>
+      </Flex>
+    </AIFormFieldLayout>
+  );
+};
+
+export default AIFormObjectives;

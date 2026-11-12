@@ -1,47 +1,40 @@
-// ==================================
-// Types for Pages Assistant AI Form Data
-// ==================================
-export interface PagesAssistantAIStep1FormValues {
+export interface GenerateTraceRequestDto {
+  wikiId: string;
   level: string;
   subject: string;
-}
-
-export interface PagesAssistantAIStep2FormValues {
   sequence: string;
   keywords?: string;
 }
 
-export interface PagesAssistantAIFormValues
-  extends PagesAssistantAIStep1FormValues, PagesAssistantAIStep2FormValues {}
+export interface GenerateSequenceRequestDto {
+  wikiId: string;
+  schoolType: string;
+  level: string;
+  subject: string;
+  content: string;
+  seanceCount: number;
+  seanceDuration: number;
+  objectives: { verb: string; text: string }[];
+  priorKnowledge?: string;
+  hook?: string;
+  difficulties?: string;
+  inclusion?: string;
+  jobFamily?: string;
+}
 
-export interface AssistantGenerateRequest extends PagesAssistantAIFormValues {
+export interface GenerateResponseDto {
   wikiId: string;
 }
 
-// ==================================
-// Types for Pages Structure API
-// ==================================
-export interface AssistantGenerateResponse {
-  wikiId: string;
-}
-
-export interface PageStructure {
+export interface GeneratedPageStructure {
   title: string;
-  // isVisible: boolean;
-  // position: number;
-  // author: string;
-  // authorName: string;
-  // modified: string;
-  // created: string;
-  // lastContributer: string;
-  // lastContributerName: string;
 }
 
-export interface AssistantImportPDFRequest {
+export interface ImportPDFRequestDto {
   fileId: string;
   wikiId: string;
 }
 
-export interface AssistantImportPDFResponse {
+export interface ImportPDFResponseDto {
   wikiId: string;
 }

@@ -4,9 +4,12 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { WikiDto } from '~/models';
-import { assistantService } from '~/services/api/assistant/assistant.service';
-import { AssistantImportPDFRequest } from '~/services/api/assistant/assistant.types';
-import { usePagesAssistantActions, usePdfFileId } from '~/store/assistant';
+import { AIService } from '~/services/api/assistant/assistant.service';
+import { ImportPDFRequestDto } from '~/services/api/assistant/assistant.types';
+import {
+  usePagesAssistantActions,
+  usePdfFileId,
+} from '~/store/assistant/importPDF/importPDFStore';
 
 export const useImportPDFGenerate = () => {
   const [structureLoading, setStructureLoading] = useState<boolean>(false);
@@ -24,13 +27,13 @@ export const useImportPDFGenerate = () => {
     const generate = async () => {
       setStructureLoading(true);
 
-      const generateRequestPayload: AssistantImportPDFRequest = {
+      const generateRequestPayload: ImportPDFRequestDto = {
         fileId: pdfFileId,
         wikiId: params.wikiId!,
       };
 
       try {
-        await assistantService.importPDF(generateRequestPayload);
+        await AIService.importPDF(generateRequestPayload);
       } catch (err: unknown) {
         let errorMessage: string = '';
 

@@ -1,3 +1,11 @@
+.wiki-page-content h1:not(:first-of-type) {
+  margin-top: var(--edifice-spacer-24);
+}
+.wiki-page-content h1 {
+  margin-bottom: var(--edifice-spacer-12);
+}
+
 .wiki-page-content h2 {
-  padding: 24px 0 12px 0;
+  margin-top: var(--edifice-spacer-24);
+  margin-bottom: var(--edifice-spacer-12);
 }

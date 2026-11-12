@@ -1,0 +1,15 @@
+.ai-form-objectives__list {
+  margin-top: var(--edifice-spacer-16);
+}
+
+.ai-form-objectives__add {
+  margin-top: var(--edifice-spacer-8);
+}
+
+.ai-form-objectives__bloom {
+  margin-top: var(--edifice-spacer-16);
+}
+
+.ai-form-objectives__input {
+  width: 100%;
+}
