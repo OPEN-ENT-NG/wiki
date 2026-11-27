@@ -29,6 +29,7 @@ import {
   MAX_REPLY_LENGTH,
 } from '~/config';
 import { useH5PExtensions } from '~/features/h5p/useH5PExtensions';
+import { WikiH5PHost } from '~/features/h5p/WikiH5PHost';
 import { DuplicateModal } from '~/features/page/DuplicateModal/DuplicateModal';
 import { MoveModal } from '~/features/page/MoveModal/MoveModal';
 import { PageHeader } from '~/features/page/PageHeader/PageHeader';
@@ -295,15 +296,18 @@ export const Page = () => {
         </div>
       )}
       <div className="wiki-page-content">
-        <Editor
-          ref={editorRef}
-          content={data?.jsonContent ?? data?.content ?? ''}
-          mode="read"
-          variant="ghost"
-          visibility="protected"
-          focus={null}
-          extensions={h5p.extensions}
-        />
+        {/* Route page id: on a revision, data._id is the revision id. */}
+        <WikiH5PHost wikiId={params.wikiId!} pageId={params.pageId!}>
+          <Editor
+            ref={editorRef}
+            content={data?.jsonContent ?? data?.content ?? ''}
+            mode="read"
+            variant="ghost"
+            visibility="protected"
+            focus={null}
+            extensions={h5p.extensions}
+          />
+        </WikiH5PHost>
       </div>
       <Flex justify="end">
         {canSeeViewsCounter && (
