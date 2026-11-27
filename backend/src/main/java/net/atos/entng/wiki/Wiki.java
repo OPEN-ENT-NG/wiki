@@ -30,6 +30,10 @@ import net.atos.entng.wiki.broker.AIWikiGeneratorListenerImpl;
 import net.atos.entng.wiki.config.WikiConfig;
 import net.atos.entng.wiki.controllers.WikiController;
 import net.atos.entng.wiki.explorer.WikiExplorerPlugin;
+import net.atos.entng.wiki.h5p.DefaultH5PHostStore;
+import net.atos.entng.wiki.h5p.H5PHostBrokerListenerImpl;
+import net.atos.entng.wiki.h5p.H5PHostService;
+import net.atos.entng.wiki.h5p.H5PHostStore;
 import net.atos.entng.wiki.listeners.ResourceBrokerListenerImpl;
 import net.atos.entng.wiki.service.WikiRepositoryEvents;
 import net.atos.entng.wiki.service.WikiSearchingEvents;
@@ -155,9 +159,22 @@ public class Wiki extends BaseServer {
             BrokerProxyUtils.addBrokerProxy(new ShareBrokerListenerImpl(this.securedActions, shareService), vertx, new AddressParameter("application", "wiki"));
             // add broker listener for wiki ai service
             listeners.add(new AIWikiGeneratorListenerImpl(vertx, platformId, wikiService));
+            // add broker listener for the rights of the H5P service on the activities of wiki pages
+            if (isH5PBrokerEnabled()) {
+                final H5PHostStore h5pHostStore = new DefaultH5PHostStore(WIKI_COLLECTION, this.plugin.getSecuredActions());
+                listeners.add(new H5PHostBrokerListenerImpl(vertx, new H5PHostService(h5pHostStore)));
+            }
             List<Future<Void>> futureListeners = listeners.stream().map(ENTBrokerListener::start).collect(Collectors.toList());
             return Future.all(futureListeners).mapEmpty();
         });
+    }
+
+    /**
+     * H5P activities in wiki pages talk to the H5P service (edifice-h5p) over NATS: off when the
+     * broker is disabled, or with {@code "h5p-enabled": false} on platforms without that service.
+     */
+    private boolean isH5PBrokerEnabled() {
+        return config.getBoolean("broker-enabled", true) && config.getBoolean("h5p-enabled", true);
     }
 
     private Optional<JsonObject> getContentTransformerConfig(final String contentTransformerRawConfig) {
