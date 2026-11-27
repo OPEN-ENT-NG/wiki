@@ -31,6 +31,8 @@ vi.mock('react-router-dom', async () => {
 
 vi.mock('@edifice.io/react/editor', () => ({
   Editor: React.forwardRef(() => <div />),
+  // H5P node of the page editor (features/h5p/useH5PExtensions)
+  H5PNodeView: () => ({ configure: () => ({}) }),
 }));
 
 describe('NewPage component', () => {
