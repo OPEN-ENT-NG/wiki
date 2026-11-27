@@ -175,7 +175,15 @@ export default ({ mode }: { mode: string }) => {
       },
       server: {
         deps: {
-          inline: ['@edifice.io/react'],
+          // The H5P packages are processed by Vite instead of being loaded by Node: the ESM
+          // build of @edifice.io/h5p-client-rest (dist/browser, imported by h5p-frontend) uses
+          // directory imports without extensions, which Node refuses ("Directory import ... is
+          // not supported"). Remove both once the REST client is packaged as valid Node ESM.
+          inline: [
+            '@edifice.io/react',
+            '@edifice.io/h5p-frontend',
+            '@edifice.io/h5p-client-rest',
+          ],
         },
       },
     },
