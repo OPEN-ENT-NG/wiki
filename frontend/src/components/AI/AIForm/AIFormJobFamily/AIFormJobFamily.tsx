@@ -4,8 +4,8 @@ import AIFormFieldLayout from '../AIFormFieldLayout/AIFormFieldLayout';
 import { Controller } from 'react-hook-form';
 import { useAIFormJobFamily } from './useAIFormJobFamily';
 
-export const AIFormJobFamily = () => {
-  const { control, jobFamilies, handleJobFamilyChange } = useAIFormJobFamily();
+export const AIFormJobFamily = ({ data }: { data: string[] }) => {
+  const { control, handleJobFamilyChange } = useAIFormJobFamily();
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 
@@ -30,7 +30,7 @@ export const AIFormJobFamily = () => {
               }
             />
             <Dropdown.Menu role="listbox">
-              {jobFamilies.map((jobFamily) => (
+              {data.map((jobFamily) => (
                 <Dropdown.Item
                   key={jobFamily}
                   type="action"

@@ -1,6 +1,10 @@
 {
   "apply": "Appliquer",
   "create": "Créer",
+  "college": "Collège",
+  "lycee_general_techno": "Lycée général et techno.",
+  "lycee_agricole": "Lycée agricole",
+  "lycee_pro": "Lycée professionnel",
   "explorer.create.title": "Nouveau Cours",
   "explorer.emptyScreen.app.alt": "Illustration de l'application cours sans ressources",
   "explorer.emptyScreen.label": "Ce dossier est vide pour le moment. Vous pouvez organiser vos cours dedans, dès maintenant !",

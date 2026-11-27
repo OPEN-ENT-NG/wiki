@@ -1,18 +1,15 @@
-import { Button, Flex, useEdificeClient } from '@edifice.io/react';
+import { Button, Flex, Grid, useEdificeClient } from '@edifice.io/react';
 import { useAIFormSubject } from './useAIFormSubject';
 import { useTranslation } from 'react-i18next';
 import { Controller } from 'react-hook-form';
 import SimpleRadioCard from '~/components/SimpleRadioCard/SimpleRadioCard';
 import { IconQuestion } from '@edifice.io/react/icons';
 import AIFormFieldLayout from '../AIFormFieldLayout/AIFormFieldLayout';
+import './AIFormSubject.css';
 
-const AIFormSubject = () => {
-  const {
-    control,
-    subjects,
-    handleSubjectChange,
-    handleSubjectSuggestionClick,
-  } = useAIFormSubject();
+const AIFormSubject = ({ data }: { data: string[] }) => {
+  const { control, handleSubjectChange, handleSubjectSuggestionClick } =
+    useAIFormSubject();
 
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
@@ -21,29 +18,31 @@ const AIFormSubject = () => {
     <AIFormFieldLayout
       title={t('wiki.assistant.ai.step1.subject', { ns: appCode })}
     >
-      <Flex gap="8">
-        {subjects.map((subject) => (
-          <Controller
-            key={subject}
-            name="subject"
-            control={control}
-            rules={{ required: true }}
-            render={({ field: { value, onChange } }) => (
-              <SimpleRadioCard
-                label={subject}
-                value={subject}
-                // TODO image={}
-                groupName="subject"
-                selectedValue={value}
-                onChange={(v) => {
-                  onChange(v);
-                  handleSubjectChange(v);
-                }}
-              />
-            )}
-          />
+      <Grid className="ai-form-subjects gap-12">
+        {data.map((subject) => (
+          <Grid.Col key={subject} sm="2" md="4" xl="3">
+            <Controller
+              key={subject}
+              name="subject"
+              control={control}
+              rules={{ required: true }}
+              render={({ field: { value, onChange } }) => (
+                <SimpleRadioCard
+                  label={subject}
+                  value={subject}
+                  // TODO image={}
+                  groupName="subject"
+                  selectedValue={value}
+                  onChange={(v) => {
+                    onChange(v);
+                    handleSubjectChange(v);
+                  }}
+                />
+              )}
+            />
+          </Grid.Col>
         ))}
-      </Flex>
+      </Grid>
 
       {/* Subject suggestion "card" button */}
       <Flex>

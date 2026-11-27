@@ -13,9 +13,6 @@ export const useAIFormJobFamily = () => {
   const formValues = useSequenceFormValuesStore();
   const { setFormValues } = usePagesAssistantActions();
 
-  // TODO dynamic values
-  const jobFamilies = ['Profession 1', 'Profession 2', 'Profession 3'];
-
   const handleJobFamilyChange = (jobFamily: string) => {
     setFormValues({
       ...formValues,
@@ -25,7 +22,6 @@ export const useAIFormJobFamily = () => {
 
   return {
     control,
-    jobFamilies,
     handleJobFamilyChange,
   };
 };
