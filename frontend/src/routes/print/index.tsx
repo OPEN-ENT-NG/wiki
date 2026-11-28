@@ -10,6 +10,7 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import { MAX_COMMENT_LENGTH } from '~/config';
+import { useH5PExtensions } from '~/features/h5p/useH5PExtensions';
 import { PageHeader } from '~/features/page/PageHeader/PageHeader';
 import { useFilterVisiblePage } from '~/hooks';
 import { Page } from '~/models';
@@ -66,6 +67,9 @@ export const Component = () => {
 
   const filterVisiblePage = useFilterVisiblePage();
 
+  // Without the h5p node in the schema, Tiptap drops the whole page content.
+  const h5p = useH5PExtensions('print');
+
   const [searchParams] = useSearchParams();
 
   const isPrintComment = searchParams.get('printComment') === 'true';
@@ -87,6 +91,7 @@ export const Component = () => {
             mode="read"
             variant="ghost"
             visibility="protected"
+            extensions={h5p.extensions}
           />
 
           {isPrintComment && (
