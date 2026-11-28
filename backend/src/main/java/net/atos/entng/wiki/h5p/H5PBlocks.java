@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  * holding it, and never attaches an activity to another wiki by synchronization. A page copied
  * to another wiki therefore cannot keep the block of its source: it would display but nobody
  * would have any right on it. Until the service can copy the activity for the target wiki
- * (see the contract proposed in the commit message), the copy goes without its H5P blocks.
+ * (a service contract is still to be defined), the copy goes without its H5P blocks.
  * </p>
  */
 public final class H5PBlocks {
