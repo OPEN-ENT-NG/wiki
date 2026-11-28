@@ -38,6 +38,7 @@ import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
 import net.atos.entng.wiki.Wiki;
 import net.atos.entng.wiki.explorer.WikiExplorerPlugin;
+import net.atos.entng.wiki.h5p.H5PBlocks;
 import net.atos.entng.wiki.h5p.H5PContentIds;
 import net.atos.entng.wiki.h5p.H5PPageReferences;
 import net.atos.entng.wiki.h5p.H5PReferences;
@@ -1219,6 +1220,16 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 				final JsonArray allPages = new JsonArray().add(newPage);
 				allPages.addAll(newSubPages);
 
+				// An H5P activity belongs to its wiki: in another wiki the copied blocks would be dead
+				final boolean sameWiki = targetWikiId.equals(sourceWikiId);
+				if (!sameWiki) {
+					final int removedBlocks = removeH5PBlocks(allPages);
+					if (removedBlocks > 0) {
+						log.warn("Page " + sourcePageId + " of wiki " + sourceWikiId + " duplicated to wiki " + targetWikiId
+								+ " without its " + removedBlocks + " H5P activity block(s): an activity cannot be shared between wikis");
+					}
+				}
+
 				// Create the query with JsonObject
 				final JsonObject update = new JsonObject()
 						.put("$push", new JsonObject()
@@ -1243,7 +1254,8 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 					return Future.future(updatePromise -> {
 						mongo.update(collection, MongoQueryBuilder.build(query), update, res -> {
 							if ("ok".equals(res.body().getString("status"))) {
-								// the copies hold the same H5P activities as the source pages
+								// in the same wiki the copies hold the same H5P activities as the source pages;
+								// in another wiki they hold none (blocks removed above)
 								H5PPageReferences.pagesCreated(h5pReferences, targetWikiId, allPages);
 								updatePromise.complete();
 							} else {
@@ -1263,6 +1275,15 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 		});
 
 		return globalPromise.future();
+	}
+
+	/** Removes the H5P blocks of the page copies; returns the number of activities removed. */
+	private static int removeH5PBlocks(final JsonArray pages) {
+		int removed = 0;
+		for (final Object page : pages) {
+			removed += H5PBlocks.removeFromPage((JsonObject) page).size();
+		}
+		return removed;
 	}
 
 	/**

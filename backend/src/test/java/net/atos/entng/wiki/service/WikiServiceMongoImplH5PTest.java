@@ -60,6 +60,8 @@ public class WikiServiceMongoImplH5PTest {
 	/** Status of the next updates ("ok" or "error"). */
 	private String updateStatus;
 	private UserInfos owner;
+	/** Last update of the fake persistor. */
+	private JsonObject lastUpdate;
 
 	@Before
 	public void setUp() {
@@ -182,12 +184,28 @@ public class WikiServiceMongoImplH5PTest {
 	}
 
 	@Test
-	public void duplicatedPageSendsTheActivitiesOfTheCopy(final TestContext context) {
-		service.duplicatePage(owner, "wiki", "withActivity", Collections.singletonList("target"), false)
+	public void pageDuplicatedInTheSameWikiSendsTheActivitiesOfTheCopy(final TestContext context) {
+		service.duplicatePage(owner, "wiki", "withActivity", Collections.singletonList("wiki"), false)
 				.onComplete(context.asyncAssertSuccess(newPages -> {
 					final String copyId = newPages.get(0).getPageId();
-					context.assertEquals(Collections.singletonList("sync target " + copyId + " [" + ID_1 + "]"),
+					context.assertEquals(Collections.singletonList("sync wiki " + copyId + " [" + ID_1 + "]"),
 							references.calls);
+					context.assertTrue(pushedPages().encode().contains(ID_1));
+				}));
+	}
+
+	@Test
+	public void pageDuplicatedInAnotherWikiLosesItsBlocksAndSendsNothing(final TestContext context) {
+		service.duplicatePage(owner, "wiki", "withActivity", Collections.singletonList("target"), false)
+				.onComplete(context.asyncAssertSuccess(newPages -> {
+					// the H5P service would refuse to attach the activity to another wiki
+					context.assertEquals(Collections.emptyList(), references.calls);
+					final JsonArray pushed = pushedPages();
+					context.assertEquals(1, pushed.size());
+					context.assertFalse(pushed.encode().contains(ID_1));
+					context.assertFalse(pushed.encode().contains("h5p"));
+					// the rest of the page is kept
+					context.assertTrue(pushed.getJsonObject(0).getString("content").contains("withActivity"));
 				}));
 	}
 
@@ -229,6 +247,11 @@ public class WikiServiceMongoImplH5PTest {
 	}
 
 	// ---------------------------------------------------------------- helpers
+
+	/** Pages pushed to the target wiki by the last update. */
+	private JsonArray pushedPages() {
+		return lastUpdate.getJsonObject("objNew").getJsonObject("$push").getJsonObject("pages").getJsonArray("$each");
+	}
 
 	private static JsonObject newPage(final String content) {
 		return new JsonObject().put("_id", "newPage").put("title", "New").put("content", content).put("isVisible", true);
@@ -302,6 +325,9 @@ public class WikiServiceMongoImplH5PTest {
 				}
 				case "update":
 				case "delete":
+					if ("update".equals(action)) {
+						lastUpdate = body;
+					}
 					message.reply("ok".equals(updateStatus)
 							? new JsonObject().put("status", "ok").put("number", 1)
 							: new JsonObject().put("status", "error").put("message", "write failed"));

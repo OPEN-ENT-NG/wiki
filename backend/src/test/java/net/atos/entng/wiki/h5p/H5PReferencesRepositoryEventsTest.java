@@ -34,11 +34,18 @@ public class H5PReferencesRepositoryEventsTest {
 	private RecordingH5PReferences references;
 	private H5PReferencesRepositoryEvents events;
 	private JsonObject findQuery;
+	private final List<JsonObject> updates = new java.util.concurrent.CopyOnWriteArrayList<>();
 
 	@Before
 	public void setUp() {
 		vertx = Vertx.vertx();
+		updates.clear();
 		vertx.eventBus().<JsonObject>consumer(MONGO_ADDRESS, message -> {
+			if ("update".equals(message.body().getString("action"))) {
+				updates.add(message.body());
+				message.reply(new JsonObject().put("status", "ok").put("number", 1));
+				return;
+			}
 			findQuery = message.body();
 			message.reply(new JsonObject().put("status", "ok").put("results", new JsonArray()
 					.add(new JsonObject().put("_id", "importedWiki").put("pages", new JsonArray()
@@ -63,7 +70,7 @@ public class H5PReferencesRepositoryEventsTest {
 		final JsonObject report = new JsonObject()
 				.put("resourcesNumber", "1")
 				.put("resourcesIdsMap", new JsonObject()
-						.put("wiki", new JsonObject().put("archivedWiki", "importedWiki"))
+						.put("wiki", new JsonObject().put("importedWiki", "importedWiki"))
 						.put("wikiRevisions", new JsonObject().put("rev", "rev2")));
 		doAnswer(invocation -> {
 			final Handler<JsonObject> handler = invocation.getArgument(8);
@@ -84,6 +91,44 @@ public class H5PReferencesRepositoryEventsTest {
 				}
 			});
 		});
+	}
+
+	@Test
+	public void wikiImportedUnderANewIdLosesTheBlocksOfItsSource(final TestContext context) {
+		final JsonObject report = new JsonObject().put("resourcesIdsMap", new JsonObject()
+				.put("wiki", new JsonObject().put("archivedWiki", "importedWiki")));
+		doAnswer(invocation -> {
+			final Handler<JsonObject> handler = invocation.getArgument(8);
+			handler.handle(report);
+			return null;
+		}).when(delegate).importResources(anyString(), anyString(), anyString(), anyString(), anyString(),
+				anyString(), anyString(), anyBoolean(), any());
+
+		final Async async = context.async();
+		events.importResources("import", "user", "login", "User", "/path", "fr", "host", true, result ->
+				vertx.setPeriodic(10, id -> {
+					if (!updates.isEmpty()) {
+						vertx.cancelTimer(id);
+						context.assertEquals(1, updates.size());
+						final JsonObject set = updates.get(0).getJsonObject("objNew").getJsonObject("$set");
+						context.assertEquals("importedWiki", updates.get(0).getJsonObject("criteria").getString("_id"));
+						context.assertEquals("page1", updates.get(0).getJsonObject("criteria").getString("pages._id"));
+						context.assertFalse(set.getJsonObject("pages.$.jsonContent").encode().contains(ID_1));
+						context.assertFalse(set.containsKey("pages.$.content"));
+						// nothing is sent to the H5P service: it would refuse to attach the activity
+						context.assertEquals(Collections.emptyList(), references.calls);
+						async.complete();
+					}
+				}));
+	}
+
+	@Test
+	public void duplicatedIdsAreTheOnesWhoseIdChanged() {
+		final JsonObject report = new JsonObject().put("resourcesIdsMap", new JsonObject()
+				.put("wiki", new JsonObject().put("a", "a").put("b", "b-duplicate")));
+		org.junit.Assert.assertEquals(Collections.singletonList("b-duplicate"),
+				H5PReferencesRepositoryEvents.duplicatedIds(report, "wiki"));
+		org.junit.Assert.assertEquals(Collections.emptyList(), H5PReferencesRepositoryEvents.duplicatedIds(null, "wiki"));
 	}
 
 	@Test

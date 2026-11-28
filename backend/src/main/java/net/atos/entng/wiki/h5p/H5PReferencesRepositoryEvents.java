@@ -84,12 +84,17 @@ public class H5PReferencesRepositoryEvents implements RepositoryEvents {
 		});
 	}
 
-	/** The wikis imported (new ids when duplicated): sends the activities of their pages. */
+	/**
+	 * The wikis imported: sends the activities of their pages. A wiki imported under a new id
+	 * (duplication) cannot keep the activities of its source, which belong to the source wiki:
+	 * their blocks are removed from its pages instead.
+	 */
 	private void syncImportedWikis(final JsonObject report) {
 		final List<String> wikiIds = importedIds(report, collection);
 		if (wikiIds.isEmpty()) {
 			return;
 		}
+		final List<String> duplicatedIds = duplicatedIds(report, collection);
 		mongo.find(collection, MongoQueryBuilder.build(in("_id", wikiIds)), null, PAGES_PROJECTION, message -> {
 			final JsonObject body = message.body();
 			if (!"ok".equals(body.getString("status"))) {
@@ -99,10 +104,73 @@ public class H5PReferencesRepositoryEvents implements RepositoryEvents {
 			for (final Object wiki : body.getJsonArray("results", new JsonArray())) {
 				if (wiki instanceof JsonObject) {
 					final JsonObject json = (JsonObject) wiki;
-					H5PPageReferences.pagesCreated(references, json.getString("_id"), json.getJsonArray("pages"));
+					if (duplicatedIds.contains(json.getString("_id"))) {
+						removeBlocksOfDuplicatedWiki(json);
+					} else {
+						H5PPageReferences.pagesCreated(references, json.getString("_id"), json.getJsonArray("pages"));
+					}
 				}
 			}
 		});
+	}
+
+	private void removeBlocksOfDuplicatedWiki(final JsonObject wiki) {
+		final String wikiId = wiki.getString("_id");
+		final JsonArray pages = wiki.getJsonArray("pages");
+		if (pages == null) {
+			return;
+		}
+		for (final Object item : pages) {
+			if (!(item instanceof JsonObject)) {
+				continue;
+			}
+			final JsonObject page = (JsonObject) item;
+			final String pageId = page.getString("_id");
+			if (pageId == null || H5PContentIds.fromPage(page).isEmpty()) {
+				continue;
+			}
+			H5PBlocks.removeFromPage(page);
+			final JsonObject set = new JsonObject();
+			if (page.getValue("content") != null) {
+				set.put("pages.$.content", page.getValue("content"));
+			}
+			if (page.getValue("jsonContent") != null) {
+				set.put("pages.$.jsonContent", page.getValue("jsonContent"));
+			}
+			mongo.update(collection,
+					new JsonObject().put("_id", wikiId).put("pages._id", pageId),
+					new JsonObject().put("$set", set),
+					message -> {
+						if (!"ok".equals(message.body().getString("status"))) {
+							log.warn("Could not remove the H5P blocks of page " + pageId + " of the imported wiki " + wikiId
+									+ ": " + message.body().getString("message"));
+						} else {
+							log.warn("Page " + pageId + " of the imported wiki " + wikiId
+									+ " lost its H5P activity blocks: an activity cannot be shared between wikis");
+						}
+					});
+		}
+	}
+
+	/** Ids of the imported documents of a collection that got a new id (duplication). */
+	static List<String> duplicatedIds(final JsonObject report, final String collection) {
+		final List<String> ids = new ArrayList<>();
+		final JsonObject idsMap = idsMap(report, collection);
+		if (idsMap != null) {
+			for (final String oldId : idsMap.fieldNames()) {
+				final Object newId = idsMap.getValue(oldId);
+				if (newId instanceof String && !newId.equals(oldId)) {
+					ids.add((String) newId);
+				}
+			}
+		}
+		return ids;
+	}
+
+	private static JsonObject idsMap(final JsonObject report, final String collection) {
+		return report == null ? null : Optional.ofNullable(report.getJsonObject("resourcesIdsMap"))
+				.map(map -> map.getJsonObject(collection))
+				.orElse(null);
 	}
 
 	/** Ids of the imported documents of a collection, from the import report. */
