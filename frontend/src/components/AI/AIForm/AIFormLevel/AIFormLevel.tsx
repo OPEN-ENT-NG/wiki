@@ -1,12 +1,21 @@
 import { Flex, useEdificeClient } from '@edifice.io/react';
-import { Controller } from 'react-hook-form';
+import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import SimpleRadioCard from '~/components/SimpleRadioCard/SimpleRadioCard';
-import { useAIFormLevel } from './useAIFormLevel';
 import AIFormFieldLayout from '../AIFormFieldLayout/AIFormFieldLayout';
+import { ChangeEvent } from 'react';
 
-const AIFormLevel = ({ data }: { data: string[] }) => {
-  const { control, handleLevelChange } = useAIFormLevel();
+export interface AIFormLevelValues {
+  level: string;
+}
+
+export interface AIFormLevelProps {
+  data: string[];
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+}
+
+const AIFormLevel = ({ data, onChange: onLevelChange }: AIFormLevelProps) => {
+  const { control } = useFormContext<AIFormLevelValues>();
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 
@@ -27,7 +36,7 @@ const AIFormLevel = ({ data }: { data: string[] }) => {
                 selectedValue={value}
                 onChange={(v) => {
                   onChange(v);
-                  handleLevelChange(v);
+                  onLevelChange(v);
                 }}
               />
             )}

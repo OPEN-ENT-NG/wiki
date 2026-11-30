@@ -1,11 +1,15 @@
 import { FormControl, TextArea, useEdificeClient } from '@edifice.io/react';
 import AIFormFieldLayout from '../../AIFormFieldLayout/AIFormFieldLayout';
-import { useAIFormInclusion } from './useAIFormInclusion';
 import { useTranslation } from 'react-i18next';
 import { MAX_AI_OPTIONAL_FIELDS_LENGTH } from '~/config';
+import { useFormContext } from 'react-hook-form';
+
+export interface AIFormInclusionValues {
+  inclusion: string;
+}
 
 const AIFormInclusion = () => {
-  const { register } = useAIFormInclusion();
+  const { register } = useFormContext<AIFormInclusionValues>();
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 

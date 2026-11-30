@@ -12,6 +12,7 @@ import { useReferentiel } from '../useReferentiel';
 
 export const AISequenceStep2 = () => {
   const { defaultValues, handlePreviousClick, onSubmit } = useAISequenceStep2();
+
   const { sequenceValues } = useReferentiel();
 
   const { appCode } = useEdificeClient();

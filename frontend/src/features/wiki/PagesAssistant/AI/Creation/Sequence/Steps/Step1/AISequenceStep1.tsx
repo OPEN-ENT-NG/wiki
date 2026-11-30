@@ -12,8 +12,16 @@ import AIFormJobFamily from '~/components/AI/AIForm/AIFormJobFamily/AIFormJobFam
 import { useReferentiel } from '../useReferentiel';
 
 export const AISequenceStep1 = () => {
-  const { formValues, defaultValues, onSubmit, handlePreviousClick } =
-    useAISequenceStep1();
+  const {
+    formValues,
+    defaultValues,
+    handleSchoolTypeChange,
+    handleLevelChange,
+    handleJobFamilyChange,
+    handleSubjectChange,
+    onSubmit,
+    handlePreviousClick,
+  } = useAISequenceStep1();
 
   const { schoolTypeValues, levelValues, jobFamilies, subjectValues } =
     useReferentiel();
@@ -36,22 +44,30 @@ export const AISequenceStep1 = () => {
         onSubmit={onSubmit}
       >
         {/* Choose School Type */}
-        <AIFormSchoolType data={schoolTypeValues} />
+        <AIFormSchoolType
+          data={schoolTypeValues}
+          onChange={handleSchoolTypeChange}
+        />
 
         {/* Choose Level */}
-        {formValues.schoolType && <AIFormLevel data={levelValues} />}
+        {formValues.schoolType && (
+          <AIFormLevel data={levelValues} onChange={handleLevelChange} />
+        )}
 
         {/* If Lycee pro, choose Profession */}
         {formValues.level && formValues.schoolType === 'lycee_pro' && (
-          <AIFormJobFamily data={jobFamilies} />
+          <AIFormJobFamily
+            data={jobFamilies}
+            onChange={handleJobFamilyChange}
+          />
         )}
 
         {/* Choose Subject */}
         {formValues.schoolType === 'lycee_pro' && formValues.jobFamily && (
-          <AIFormSubject data={subjectValues} />
+          <AIFormSubject data={subjectValues} onChange={handleSubjectChange} />
         )}
         {formValues.schoolType !== 'lycee_pro' && formValues.level && (
-          <AIFormSubject data={subjectValues} />
+          <AIFormSubject data={subjectValues} onChange={handleSubjectChange} />
         )}
 
         {/* Previous and Next buttons */}

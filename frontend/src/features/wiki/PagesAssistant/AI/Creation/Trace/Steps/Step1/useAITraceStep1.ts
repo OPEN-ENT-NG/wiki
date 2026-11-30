@@ -3,14 +3,14 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { PagesAssistantAIStep1FormValues } from '~/services/api/assistant/assistant.types';
 import { useLevels } from './useLevels';
 import { useSubjects } from './useSubjects';
-import { LevelFormValues } from '~/components/AI/AIForm/AIFormLevel/useAIFormLevel';
-import { SubjectFormValues } from '~/components/AI/AIForm/AIFormSubject/useAIFormSubject';
 import {
   usePagesAssistantActions,
   useTraceFormValuesStore,
 } from '~/store/assistant/trace/traceStore';
+import { AIFormLevelValues } from '~/components/AI/AIForm/AIFormLevel/AIFormLevel';
+import { AIFormSubjectValues } from '~/components/AI/AIForm/AIFormSubject/AIFormSubject';
 
-export type AITraceStep1FormValues = LevelFormValues & SubjectFormValues;
+export type AITraceStep1FormValues = AIFormLevelValues & AIFormSubjectValues;
 
 export const useAITraceStep1 = () => {
   const navigate = useNavigate();

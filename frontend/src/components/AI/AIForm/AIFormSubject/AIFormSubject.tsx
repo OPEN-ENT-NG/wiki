@@ -1,18 +1,35 @@
 import { Button, Flex, Grid, useEdificeClient } from '@edifice.io/react';
-import { useAIFormSubject } from './useAIFormSubject';
 import { useTranslation } from 'react-i18next';
-import { Controller } from 'react-hook-form';
+import { Controller, useFormContext } from 'react-hook-form';
 import SimpleRadioCard from '~/components/SimpleRadioCard/SimpleRadioCard';
 import { IconQuestion } from '@edifice.io/react/icons';
 import AIFormFieldLayout from '../AIFormFieldLayout/AIFormFieldLayout';
 import './AIFormSubject.css';
+import { ChangeEvent } from 'react';
 
-const AIFormSubject = ({ data }: { data: string[] }) => {
-  const { control, handleSubjectChange, handleSubjectSuggestionClick } =
-    useAIFormSubject();
+export interface AIFormSubjectValues {
+  subject: string;
+}
 
+export interface AIFormSubjectProps {
+  data: string[];
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+}
+
+const AIFormSubject = ({
+  data,
+  onChange: handleSubjectChange,
+}: AIFormSubjectProps) => {
+  const { control } = useFormContext<AIFormSubjectValues>();
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
+
+  const handleSubjectSuggestionClick = () => {
+    window.open(
+      'https://survey.edifice.io/index.php/679298?newtest=Y&lang=fr',
+      '_blank',
+    );
+  };
 
   return (
     <AIFormFieldLayout

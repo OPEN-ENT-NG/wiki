@@ -2,11 +2,14 @@ import { FormControl, TextArea, useEdificeClient } from '@edifice.io/react';
 import AIFormFieldLayout from '../../AIFormFieldLayout/AIFormFieldLayout';
 import { MAX_AI_OPTIONAL_FIELDS_LENGTH } from '~/config';
 import { useFormContext } from 'react-hook-form';
-import { AccrocheFormValues } from './useAIFormAccroche';
 import { useTranslation } from 'react-i18next';
 
+export interface AIFormAccrocheValues {
+  accroche: string;
+}
+
 const AIFormAccroche = () => {
-  const { register } = useFormContext<AccrocheFormValues>();
+  const { register } = useFormContext<AIFormAccrocheValues>();
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 

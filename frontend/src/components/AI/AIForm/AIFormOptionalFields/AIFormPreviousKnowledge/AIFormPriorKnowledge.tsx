@@ -1,11 +1,15 @@
 import { FormControl, TextArea, useEdificeClient } from '@edifice.io/react';
 import { MAX_AI_OPTIONAL_FIELDS_LENGTH } from '~/config';
-import { useAIFormPriorKnowledge } from './useAIFormPriorKnowledge';
 import { useTranslation } from 'react-i18next';
 import AIFormFieldLayout from '../../AIFormFieldLayout/AIFormFieldLayout';
+import { useFormContext } from 'react-hook-form';
+
+export interface AIFormPriorKnowledgeValues {
+  priorKnowledge: string;
+}
 
 const AIFormPriorKnowledge = () => {
-  const { register } = useAIFormPriorKnowledge();
+  const { register } = useFormContext<AIFormPriorKnowledgeValues>();
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 

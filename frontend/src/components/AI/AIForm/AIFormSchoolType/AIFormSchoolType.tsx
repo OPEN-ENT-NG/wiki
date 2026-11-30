@@ -1,12 +1,30 @@
 import { Flex, useEdificeClient } from '@edifice.io/react';
-import { Controller } from 'react-hook-form';
+import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import SimpleRadioCard from '~/components/SimpleRadioCard/SimpleRadioCard';
-import { SchoolTypeValue, useAIFormSchoolType } from './useAIFormSchoolType';
 import AIFormFieldLayout from '../AIFormFieldLayout/AIFormFieldLayout';
 
-const AIFormSchoolType = ({ data }: { data: SchoolTypeValue[] }) => {
-  const { control, handleSchoolTypeChange } = useAIFormSchoolType();
+export type SchoolTypeValue =
+  | ''
+  | 'college'
+  | 'lycee_general_techno'
+  | 'lycee_pro'
+  | 'lycee_agricole';
+
+export interface AIFormSchoolTypeValues {
+  schoolType: SchoolTypeValue;
+}
+
+export interface AIFormSchoolTypeProps {
+  data: SchoolTypeValue[];
+  onChange: (schoolTypeValue: SchoolTypeValue) => void;
+}
+
+const AIFormSchoolType = ({
+  data,
+  onChange: onSchoolTypeChange,
+}: AIFormSchoolTypeProps) => {
+  const { control } = useFormContext<AIFormSchoolTypeValues>();
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 
@@ -29,7 +47,7 @@ const AIFormSchoolType = ({ data }: { data: SchoolTypeValue[] }) => {
                 selectedValue={value}
                 onChange={() => {
                   onChange(schoolType);
-                  handleSchoolTypeChange(schoolType);
+                  onSchoolTypeChange(schoolType);
                 }}
               />
             )}

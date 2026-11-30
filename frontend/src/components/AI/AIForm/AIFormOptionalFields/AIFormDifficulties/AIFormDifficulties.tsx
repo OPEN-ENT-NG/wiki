@@ -1,11 +1,15 @@
 import { FormControl, TextArea, useEdificeClient } from '@edifice.io/react';
 import AIFormFieldLayout from '../../AIFormFieldLayout/AIFormFieldLayout';
 import { useTranslation } from 'react-i18next';
-import { useAIFormDifficulties } from './useAIFormDifficulties';
 import { MAX_AI_OPTIONAL_FIELDS_LENGTH } from '~/config';
+import { useFormContext } from 'react-hook-form';
+
+export interface AIFormDifficultiesValues {
+  difficulties: string;
+}
 
 const AIFormDifficulties = () => {
-  const { register } = useAIFormDifficulties();
+  const { register } = useFormContext<AIFormDifficultiesValues>();
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 

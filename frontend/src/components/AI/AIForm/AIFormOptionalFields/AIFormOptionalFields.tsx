@@ -1,19 +1,23 @@
 import { Alert, useEdificeClient } from '@edifice.io/react';
 import { useTranslation } from 'react-i18next';
-import AIFormPriorKnowledge from './AIFormPreviousKnowledge/AIFormPriorKnowledge';
-import { PriorKnowledgeFormValues } from './AIFormPreviousKnowledge/useAIFormPriorKnowledge';
+import AIFormPriorKnowledge, {
+  AIFormPriorKnowledgeValues,
+} from './AIFormPreviousKnowledge/AIFormPriorKnowledge';
 import './AIFormOptionalFields.css';
-import { AccrocheFormValues } from './AIFormAccroche/useAIFormAccroche';
-import AIFormAccroche from './AIFormAccroche/AIFormAccroche';
-import AIFormDifficulties from './AIFormDifficulties/AIFormDifficulties';
-import AIFormInclusion from './AIFormInclusion/AIFormInclusion';
-import { DifficultiesFormValues } from './AIFormDifficulties/useAIFormDifficulties';
-import { InclusionFormValues } from './AIFormInclusion/useAIFormInclusion';
+import AIFormAccroche, {
+  AIFormAccrocheValues,
+} from './AIFormAccroche/AIFormAccroche';
+import AIFormDifficulties, {
+  AIFormDifficultiesValues,
+} from './AIFormDifficulties/AIFormDifficulties';
+import AIFormInclusion, {
+  AIFormInclusionValues,
+} from './AIFormInclusion/AIFormInclusion';
 
-export type OptionalFieldsFormValues = PriorKnowledgeFormValues &
-  AccrocheFormValues &
-  DifficultiesFormValues &
-  InclusionFormValues;
+export type OptionalFieldsFormValues = AIFormPriorKnowledgeValues &
+  AIFormAccrocheValues &
+  AIFormDifficultiesValues &
+  AIFormInclusionValues;
 
 const AIFormOptionalFields = () => {
   const { appCode } = useEdificeClient();

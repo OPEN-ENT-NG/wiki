@@ -1,11 +1,22 @@
 import { Dropdown, useEdificeClient } from '@edifice.io/react';
 import { useTranslation } from 'react-i18next';
 import AIFormFieldLayout from '../AIFormFieldLayout/AIFormFieldLayout';
-import { Controller } from 'react-hook-form';
-import { useAIFormJobFamily } from './useAIFormJobFamily';
+import { Controller, useFormContext } from 'react-hook-form';
 
-export const AIFormJobFamily = ({ data }: { data: string[] }) => {
-  const { control, handleJobFamilyChange } = useAIFormJobFamily();
+export interface AIFormJobFamily {
+  jobFamily: string;
+}
+
+export interface AIFormJobFamilyProps {
+  data: string[];
+  onChange: (jobFamily: string) => void;
+}
+
+export const AIFormJobFamily = ({
+  data,
+  onChange: handleJobFamilyChange,
+}: AIFormJobFamilyProps) => {
+  const { control } = useFormContext<AIFormJobFamily>();
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 

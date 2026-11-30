@@ -1,6 +1,6 @@
-import { SchoolTypeValue } from '~/components/AI/AIForm/AIFormSchoolType/useAIFormSchoolType';
 import { useSequenceFormValuesStore } from '~/store/assistant/sequence/sequenceStore';
 import referentielJson from './referentiel_2026-2027.json';
+import { SchoolTypeValue } from '~/components/AI/AIForm/AIFormSchoolType/AIFormSchoolType';
 
 export const useReferentiel = () => {
   // get the Form Values from the Store

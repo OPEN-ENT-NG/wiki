@@ -1,15 +1,13 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { ObjectivesFormValues } from '~/components/AI/AIForm/AIFormObjectives/useAIFormObjectives';
 import { OptionalFieldsFormValues } from '~/components/AI/AIForm/AIFormOptionalFields/AIFormOptionalFields';
-import { SequenceFieldFormValues } from '~/components/AI/AIForm/AIFormSequenceField/useAIFormSequenceField';
+import { AIFormSequenceFieldValues } from '~/components/AI/AIForm/AIFormSequenceField/AIFormSequenceField';
 import {
   usePagesAssistantActions,
   useSequenceFormValuesStore,
 } from '~/store/assistant/sequence/sequenceStore';
 
-export type AIFormSequenceType = 'program' | 'theme';
-
-export type AISequenceStep2FormValues = SequenceFieldFormValues &
+export type AISequenceStep2FormValues = AIFormSequenceFieldValues &
   ObjectivesFormValues &
   OptionalFieldsFormValues;
 

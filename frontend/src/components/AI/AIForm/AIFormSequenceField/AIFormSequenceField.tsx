@@ -9,17 +9,32 @@ import {
   useEdificeClient,
 } from '@edifice.io/react';
 import { IconPlus } from '@edifice.io/react/icons';
-import { Controller } from 'react-hook-form';
+import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useAIFormSequenceField } from './useAIFormSequenceField';
 import { MAX_AI_SEQUENCE_THEME_LENGTH } from '~/config';
 import { NumberStepper } from '~/components/NumberStepper/NumberStepper';
 import './AIFormSequenceField.css';
 import AIFormFieldLayout from '../AIFormFieldLayout/AIFormFieldLayout';
+import { useState } from 'react';
 
-const AIFormSequenceField = ({ data }: { data: string[] }) => {
-  const { control, formValues, register, handleSequenceTypeChange } =
-    useAIFormSequenceField();
+export type AIFormSequenceType = 'program' | 'theme';
+
+export interface AIFormSequenceFieldValues {
+  sequenceType: AIFormSequenceType;
+  sequenceContentProgram: string;
+  sequenceContentTheme: string;
+  seancesCount: number;
+  seancesDuration: number;
+}
+
+export interface AIFormSequenceFieldProps {
+  data: string[];
+}
+
+const AIFormSequenceField = ({ data }: AIFormSequenceFieldProps) => {
+  const [sequenceType, setSequenceType] =
+    useState<AIFormSequenceType>('program');
+  const { control, register } = useFormContext<AIFormSequenceFieldValues>();
 
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
@@ -59,7 +74,7 @@ const AIFormSequenceField = ({ data }: { data: string[] }) => {
                   selectedValue={value}
                   onChange={(v) => {
                     onChange(v);
-                    handleSequenceTypeChange(v);
+                    setSequenceType(v.target.value as AIFormSequenceType);
                   }}
                 />
               </Flex>
@@ -90,7 +105,7 @@ const AIFormSequenceField = ({ data }: { data: string[] }) => {
                   selectedValue={value}
                   onChange={(v) => {
                     onChange(v);
-                    handleSequenceTypeChange(v);
+                    setSequenceType(v.target.value as AIFormSequenceType);
                   }}
                 />
               </Flex>
@@ -100,7 +115,7 @@ const AIFormSequenceField = ({ data }: { data: string[] }) => {
       </Grid>
 
       {/* Sequence Program Dropdown */}
-      {formValues.sequenceType === 'program' && (
+      {sequenceType === 'program' && (
         <Controller
           name="sequenceContentProgram"
           control={control}
@@ -149,7 +164,7 @@ const AIFormSequenceField = ({ data }: { data: string[] }) => {
         />
       )}
 
-      {formValues.sequenceType === 'theme' && (
+      {sequenceType === 'theme' && (
         <FormControl id="ai-form-sequence-theme" isRequired>
           <TextArea
             data-testid="ai-form-sequence-theme-textarea"

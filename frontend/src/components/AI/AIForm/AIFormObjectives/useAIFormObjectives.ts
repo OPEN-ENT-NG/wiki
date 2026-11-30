@@ -1,7 +1,6 @@
 import { useEdificeClient } from '@edifice.io/react';
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useSequenceFormValuesStore } from '~/store/assistant/sequence/sequenceStore';
 
 export interface Objective {
   verb: string;
@@ -14,7 +13,6 @@ export interface ObjectivesFormValues {
 
 export const useAIFormObjectives = () => {
   const { control, register } = useFormContext<ObjectivesFormValues>();
-  const formValues = useSequenceFormValuesStore();
 
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
@@ -30,7 +28,6 @@ export const useAIFormObjectives = () => {
 
   return {
     control,
-    formValues,
     objectives,
     register,
   };
