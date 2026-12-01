@@ -85,6 +85,7 @@ const SimpleRadioCard = forwardRef(
           restProps.className,
         )}
         onKeyDown={handleKeyDown}
+        title={label.length >= 60 ? label : ''}
         {...restProps}
       >
         <Flex
