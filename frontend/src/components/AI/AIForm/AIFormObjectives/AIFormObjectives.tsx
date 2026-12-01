@@ -71,9 +71,11 @@ const AIFormObjectives = () => {
               </Dropdown>
             )}
           />
-          <FormControl id={`objectiveText-${field.id}`}>
+          <FormControl
+            id={`objectiveText-${field.id}`}
+            className="ai-form-objectives__input"
+          >
             <Input
-              className="ai-form-objectives__input"
               maxLength={MAX_AI_OBJECTIVE_LENGTH}
               placeholder={t(
                 'wiki.assistant.ai.form.objectives.input.placeholder',
