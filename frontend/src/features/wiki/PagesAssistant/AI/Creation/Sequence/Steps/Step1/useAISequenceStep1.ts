@@ -68,7 +68,6 @@ export const useAISequenceStep1 = () => {
   // - add form values to FormValues Store
   // - navigate to step 2
   const onSubmit = async (step1FormValues: AISequenceStep1FormValues) => {
-    console.log('step1FormValues', step1FormValues);
     setFormValues({ ...formValues, ...step1FormValues });
     navigate(`/id/${params.wikiId}/pages/assistant/ai/creation/sequence/step2`);
   };

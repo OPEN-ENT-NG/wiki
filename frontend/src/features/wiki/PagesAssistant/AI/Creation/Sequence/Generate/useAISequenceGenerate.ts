@@ -45,8 +45,6 @@ export const useAISequenceGenerate = () => {
   };
 
   useEffect(() => {
-    console.log('formValues', formValues);
-
     let intervalId: NodeJS.Timeout | null = null;
 
     const generate = async () => {

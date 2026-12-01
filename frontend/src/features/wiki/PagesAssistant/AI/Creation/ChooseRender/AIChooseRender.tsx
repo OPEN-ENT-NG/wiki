@@ -31,7 +31,6 @@ export const AIChooseRender = () => {
   };
 
   const handleNextButton = () => {
-    console.log(type);
     switch (type) {
       case 'sequence':
         navigate(

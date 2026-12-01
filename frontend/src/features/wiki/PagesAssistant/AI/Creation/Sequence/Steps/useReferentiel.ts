@@ -10,7 +10,6 @@ export const useReferentiel = () => {
   const schoolTypeValues: SchoolTypeValue[] = Object.keys(
     referentielJson,
   ) as SchoolTypeValue[];
-  console.log(schoolTypeValues);
 
   // Data corresponding to the Selected School Type
   const selectedSchoolTypeAsKey =
@@ -29,7 +28,6 @@ export const useReferentiel = () => {
       return schoolType.value;
     });
   }
-  console.log('levelValues', levelValues);
 
   // JobFamily values ("Tronc commun", "Métiers de la construction durable, du bâtiment et des travaux publics", ...)
   const hasJobFamilyData = selectedLevel && 'families' in selectedLevel;
@@ -51,7 +49,6 @@ export const useReferentiel = () => {
     (formValues.schoolType && formValues.level && hasNoJobFamilyData
       ? selectedLevel.subjects.map((subject) => subject.value)
       : selectedJobFamily?.subjects.map((subject) => subject.value)) || [];
-  console.log('subjectValues', subjectValues);
 
   // Sequence values (ex: "Les nombres entiers et décimaux", "Les fractions", ...)
   let selectedSubject = null;
@@ -67,7 +64,6 @@ export const useReferentiel = () => {
     );
   }
   const sequenceValues = selectedSubject?.sequences ?? [];
-  console.log('sequenceValues', sequenceValues);
 
   return {
     schoolTypeValues,

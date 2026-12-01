@@ -36,7 +36,6 @@ export const useAISequenceStep2 = () => {
   // - add values to store
   // - navigate to wiki generation
   const onSubmit = async (step2FormValues: AISequenceStep2FormValues) => {
-    console.log('step2FormValues', step2FormValues);
     setFormValues({ ...formValues, ...step2FormValues });
     navigate(
       `/id/${params.wikiId}/pages/assistant/ai/creation/sequence/generate`,
