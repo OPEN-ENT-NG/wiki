@@ -37,7 +37,7 @@ const AIFormSubject = ({
     >
       <Grid className="ai-form-subjects gap-12">
         {data.map((subject) => (
-          <Grid.Col key={subject} sm="2" md="4" xl="3">
+          <Grid.Col key={subject} sm="2" md="4">
             <Controller
               key={subject}
               name="subject"
