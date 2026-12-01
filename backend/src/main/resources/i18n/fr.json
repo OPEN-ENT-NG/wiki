@@ -112,7 +112,7 @@
   "wiki.assistant.ai.form.jobFamily.dropdown": "-- Choisir une famille de métiers --",
   "wiki.assistant.ai.form.sequence.title": "Séquence",
   "wiki.assistant.ai.form.sequence.program.choose.label": "Choisir dans le programme",
-  "wiki.assistant.ai.form.sequence.program.choose.description": "Diplôme • Module • Capacité",
+  "wiki.assistant.ai.form.sequence.program.choose.description": "À partir du programme officiel",
   "wiki.assistant.ai.form.sequence.program.select": "-- Choisir une séquence --",
   "wiki.assistant.ai.form.sequence.program.button.add.sequence": "Suggérer une séquence",
   "wiki.assistant.ai.form.sequence.theme.choose.label": "Décrire mon thème",
