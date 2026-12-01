@@ -1,5 +1,6 @@
 import { Flex } from '@edifice.io/react';
 import './AIFormFieldLayout.css';
+import NumberLabel from '~/components/NumberLabel/NumberLabel';
 
 export interface AIFormFieldLayoutProps {
   title: string;
@@ -20,8 +21,10 @@ const AIFormFieldLayout = ({
 
   return (
     <div className={`ai-form-field ${extraClasses}`}>
-      <Flex>
-        {number && <span className="ai-form-field__number">{number}</span>}
+      <Flex align="center">
+        {number && (
+          <NumberLabel number={number} className="ai-form-field__number" />
+        )}
         <h3 className="ai-form-field__title">{title}</h3>
       </Flex>
       {description && (
