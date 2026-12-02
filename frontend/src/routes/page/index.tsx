@@ -28,8 +28,7 @@ import {
   MAX_REPLIES,
   MAX_REPLY_LENGTH,
 } from '~/config';
-import { useH5PExtensions } from '~/features/h5p/useH5PExtensions';
-import { WikiH5PHost } from '~/features/h5p/WikiH5PHost';
+import { useExercicesExtensions } from '~/features/exercices/useExercicesExtensions';
 import { DuplicateModal } from '~/features/page/DuplicateModal/DuplicateModal';
 import { MoveModal } from '~/features/page/MoveModal/MoveModal';
 import { PageHeader } from '~/features/page/PageHeader/PageHeader';
@@ -166,7 +165,7 @@ export const Page = () => {
 
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
-  const h5p = useH5PExtensions('read');
+  const extensions = useExercicesExtensions(params.wikiId!);
   const { setSelectedNodeId } = useTreeActions();
   const { getPageVersionFromRoute, getPageFromRoute } = useRevision();
   const { isPending, error, data, showComments, isRevision } =
@@ -296,18 +295,15 @@ export const Page = () => {
         </div>
       )}
       <div className="wiki-page-content">
-        {/* Route page id: on a revision, data._id is the revision id. */}
-        <WikiH5PHost wikiId={params.wikiId!} pageId={params.pageId!}>
-          <Editor
-            ref={editorRef}
-            content={data?.jsonContent ?? data?.content ?? ''}
-            mode="read"
-            variant="ghost"
-            visibility="protected"
-            focus={null}
-            extensions={h5p.extensions}
-          />
-        </WikiH5PHost>
+        <Editor
+          ref={editorRef}
+          content={data?.jsonContent ?? data?.content ?? ''}
+          mode="read"
+          variant="ghost"
+          visibility="protected"
+          focus={null}
+          extensions={extensions}
+        />
       </div>
       <Flex justify="end">
         {canSeeViewsCounter && (
