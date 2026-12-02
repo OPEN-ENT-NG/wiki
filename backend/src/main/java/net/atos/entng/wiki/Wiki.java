@@ -30,13 +30,6 @@ import net.atos.entng.wiki.broker.AIWikiGeneratorListenerImpl;
 import net.atos.entng.wiki.config.WikiConfig;
 import net.atos.entng.wiki.controllers.WikiController;
 import net.atos.entng.wiki.explorer.WikiExplorerPlugin;
-import net.atos.entng.wiki.h5p.DefaultH5PHostStore;
-import net.atos.entng.wiki.h5p.H5PHostBrokerListenerImpl;
-import net.atos.entng.wiki.h5p.H5PHostService;
-import net.atos.entng.wiki.h5p.H5PHostStore;
-import net.atos.entng.wiki.h5p.H5PReferences;
-import net.atos.entng.wiki.h5p.H5PReferencesRepositoryEvents;
-import net.atos.entng.wiki.h5p.NatsH5PReferences;
 import net.atos.entng.wiki.listeners.ResourceBrokerListenerImpl;
 import net.atos.entng.wiki.service.WikiRepositoryEvents;
 import net.atos.entng.wiki.service.WikiSearchingEvents;
@@ -80,9 +73,6 @@ public class Wiki extends BaseServer {
 
     public static final String PDF_CONTENT_TYPE = "application/pdf";
 
-    /** Milliseconds to wait for the H5P service when telling it where its activities are used. */
-    private static final long H5P_REFERENCES_TIMEOUT = 10000L;
-
 	private WikiExplorerPlugin plugin;
 
 	private MessageConsumer<Object> audienceRightChecker;
@@ -113,11 +103,6 @@ public class Wiki extends BaseServer {
 		WikiConfig wikiConfig = new WikiConfig(config);
         WorkspaceHelper workspaceHelper = new WorkspaceHelper(vertx.eventBus(), workspaceStorage.getStorage());
 
-		// Where the H5P activities embedded in pages are used, told to the H5P service (edifice-h5p)
-		final H5PReferences h5pReferences = isH5PBrokerEnabled()
-				? new NatsH5PReferences(vertx, config.getLong("h5p-references-timeout", H5P_REFERENCES_TIMEOUT))
-				: H5PReferences.NOOP;
-
 		// Set Explorer Plugin
         final IExplorerPluginClient mainClient = IExplorerPluginClient.withBus(vertx, APPLICATION, WIKI_TYPE);
 		final Map<String, IExplorerPluginClient> pluginClientPerCollection = new HashMap<>();
@@ -126,7 +111,7 @@ public class Wiki extends BaseServer {
         // Set Repository Events
 		final RepositoryEvents explorerRepository = new ExplorerRepositoryEvents(new WikiRepositoryEvents(vertx), pluginClientPerCollection, mainClient);
 		final RepositoryEvents resourceRepository = new ResourceBrokerRepositoryEvents(explorerRepository, vertx, APPLICATION, WIKI_TYPE);
-        setRepositoryEvents(new H5PReferencesRepositoryEvents(resourceRepository, h5pReferences, WIKI_COLLECTION));
+        setRepositoryEvents(resourceRepository);
 		
         // Set Searching Events
         if (config.getBoolean("searching-event", true)) {
@@ -139,7 +124,7 @@ public class Wiki extends BaseServer {
 		final IContentTransformerClient contentTransformerClient = ContentTransformerFactoryProvider.getFactory("wiki", contentTransformerConfig).create();
 		final IContentTransformerEventRecorder contentTransformerEventRecorder = new ContentTransformerEventRecorderFactory("wiki", contentTransformerConfig).create();
 
-        return WikiExplorerPlugin.create(securedActions, h5pReferences).compose(p -> {
+        return WikiExplorerPlugin.create(securedActions).compose(p -> {
             this.plugin = p;
 
             // Audience Helper
@@ -148,8 +133,7 @@ public class Wiki extends BaseServer {
             final String platformId = config.getString("platform-name", "unnamed-pf");
             // Pass the Explorer plugin, the Tiptap transformer and the event recorder to the Wiki Service
             WikiService wikiService = new WikiServiceMongoImpl(vertx, platformId, WIKI_COLLECTION, this.plugin,
-                contentTransformerClient, contentTransformerEventRecorder, audienceHelper, workspaceHelper, wikiGenStorage.getStorage(),
-                h5pReferences);
+                contentTransformerClient, contentTransformerEventRecorder, audienceHelper, workspaceHelper, wikiGenStorage.getStorage());
 
             // Add Wiki Controller
             final WikiController wikiController = new WikiController(WIKI_COLLECTION, wikiConfig, this.plugin, wikiService);
@@ -171,22 +155,9 @@ public class Wiki extends BaseServer {
             BrokerProxyUtils.addBrokerProxy(new ShareBrokerListenerImpl(this.securedActions, shareService), vertx, new AddressParameter("application", "wiki"));
             // add broker listener for wiki ai service
             listeners.add(new AIWikiGeneratorListenerImpl(vertx, platformId, wikiService));
-            // add broker listener for the rights of the H5P service on the activities of wiki pages
-            if (isH5PBrokerEnabled()) {
-                final H5PHostStore h5pHostStore = new DefaultH5PHostStore(WIKI_COLLECTION, this.plugin.getSecuredActions());
-                listeners.add(new H5PHostBrokerListenerImpl(vertx, new H5PHostService(h5pHostStore)));
-            }
             List<Future<Void>> futureListeners = listeners.stream().map(ENTBrokerListener::start).collect(Collectors.toList());
             return Future.all(futureListeners).mapEmpty();
         });
-    }
-
-    /**
-     * H5P activities in wiki pages talk to the H5P service (edifice-h5p) over NATS: off when the
-     * broker is disabled, or with {@code "h5p-enabled": false} on platforms without that service.
-     */
-    private boolean isH5PBrokerEnabled() {
-        return config.getBoolean("broker-enabled", true) && config.getBoolean("h5p-enabled", true);
     }
 
     private Optional<JsonObject> getContentTransformerConfig(final String contentTransformerRawConfig) {

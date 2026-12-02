@@ -38,9 +38,6 @@ import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
 import net.atos.entng.wiki.Wiki;
 import net.atos.entng.wiki.explorer.WikiExplorerPlugin;
-import net.atos.entng.wiki.h5p.H5PContentIds;
-import net.atos.entng.wiki.h5p.H5PPageReferences;
-import net.atos.entng.wiki.h5p.H5PReferences;
 import net.atos.entng.wiki.to.*;
 import org.bson.conversions.Bson;
 import org.entcore.broker.api.dto.resources.ResourcesDeletedDTO;
@@ -79,7 +76,7 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 	private final ShareNormalizer shareNormalizer;
 
 	private final IContentTransformerClient contentTransformerClient;
-	/** Optional transformer extensions used by wiki pages: H5P activity blocks (edifice-h5p). */
+	/** Optional transformer extensions used by wiki pages: H5P activity blocks (Exercices). */
 	private static final Set<String> TRANSFORMATION_EXTENSIONS = Collections.singleton("h5p");
 
 	private final IContentTransformerEventRecorder contentTransformerEventRecorder;
@@ -94,19 +91,14 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 
     private final String plateformId;
 
-	/** Where the H5P activities embedded in pages are used (edifice-h5p). */
-	private final H5PReferences h5pReferences;
-
 	public WikiServiceMongoImpl(final Vertx vertx, final String pfId,
                                 final String collection, final WikiExplorerPlugin plugin,
 								final IContentTransformerClient contentTransformerClient,
 								final IContentTransformerEventRecorder contentTransformerEventRecorder,
 								final AudienceHelper audienceHelper,
                                 final WorkspaceHelper workspaceHelper,
-                                final Storage wikiGenStorage,
-                                final H5PReferences h5pReferences) {
+                                final Storage wikiGenStorage) {
 		super(collection);
-		this.h5pReferences = h5pReferences;
 		this.collection = collection;
 		this.mongo = MongoDb.getInstance();
 		this.wikiExplorerPlugin = plugin;
@@ -372,7 +364,6 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 				// Notify resource deletion via broker and don't wait for completion
 				final ResourcesDeletedDTO notification = ResourcesDeletedDTO.forSingleResource(idWiki, Wiki.WIKI_TYPE);
 				resourcePublisher.notifyResourcesDeleted(notification);
-				H5PPageReferences.wikisDeleted(h5pReferences, Collections.singletonList(idWiki));
 				// Notify EUR and Wait for explorer notifications to complete
 				wikiExplorerPlugin.notifyDeleteById(user, new IdAndVersion(idWiki, System.currentTimeMillis()))
 						.onSuccess(e -> {
@@ -563,9 +554,6 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 							modifier.build(),
 							res -> {
 								if (res.body() != null && "ok".equals(res.body().getString("status"))) {
-									// tell the H5P service which activities the new page holds
-									H5PPageReferences.pageSaved(h5pReferences, wikiId, page.getString("_id"),
-											Collections.emptyList(), H5PContentIds.fromPage(page));
 									// notify Explorer that wiki has been updated
 									wiki.getJsonArray("pages").add(page);
 									wiki.put("modified", mongoNow);
@@ -685,12 +673,6 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 							updateResult -> {
 								if (updateResult.body() != null
 										&& "ok".equals(updateResult.body().getString("status"))) {
-									// tell the H5P service which activities the page holds now
-									// (the content is only replaced when the transformer answered)
-									if (transformerResponse.succeeded() && transformerResponse.result() != null) {
-										H5PPageReferences.pageSaved(h5pReferences, idWiki, idPage, H5PContentIds.fromPage(dbPage),
-												H5PPageReferences.contentIdsOf(transformerResponse.result()));
-									}
 									// if page visibility has changed then we update visibility for sub pages too
 									final List<Future> futures = new ArrayList<>();
 									if (Boolean.compare(
@@ -924,8 +906,6 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 						// Notify audience of deletion
 						audienceHelper.notifyResourcesDeletion("wiki", "page", new HashSet<>(pageIDsToDelete))
 								.onFailure(th -> log.error("Failed to notify audience of post deletion", th));
-						// Delete the references of the H5P activities of these pages
-						H5PPageReferences.pagesDeleted(h5pReferences, wiki.getString("_id"), pageIDsToDelete);
 						// Complete promise
 						subpagesDeletePromise.complete();
 					} else {
@@ -1243,8 +1223,6 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 					return Future.future(updatePromise -> {
 						mongo.update(collection, MongoQueryBuilder.build(query), update, res -> {
 							if ("ok".equals(res.body().getString("status"))) {
-								// the copies hold the same H5P activities as the source pages
-								H5PPageReferences.pagesCreated(h5pReferences, targetWikiId, allPages);
 								updatePromise.complete();
 							} else {
 								updatePromise.fail(res.body().getString("message"));
@@ -1734,8 +1712,6 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 				final JsonObject updateBody = message.body();
 				if ("ok".equals(updateBody.getString("status"))) {
 					log.info("Wiki structure updated successfully for wiki: " + wikiId);
-					// the generated pages replace the previous ones and their H5P activities
-					H5PPageReferences.pagesReplaced(h5pReferences, wikiId, wiki.getJsonArray("pages"), pages);
 
 					// Create UserInfos from owner
 					final UserInfos user = new UserInfos();
@@ -1933,13 +1909,6 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 						.put("contentGeneratedDate", now);
 				generatedPage.put("aiMetadata", pageAIMetadata);
 
-				// H5P activities of the page before generation (the merge below modifies it)
-				final List<String> contentIdsBefore = existingPages.stream()
-						.filter(page -> page instanceof JsonObject && pageId.equals(((JsonObject) page).getString("_id")))
-						.findFirst()
-						.map(page -> H5PContentIds.fromPage((JsonObject) page))
-						.orElse(Collections.emptyList());
-
 				// Create a JsonArray of pages from the existing pages with the generated page
 				JsonArray updatedPages = new JsonArray(
 					existingPages.stream()
@@ -1976,8 +1945,6 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 					final JsonObject updateBody = message.body();
 					if ("ok".equals(updateBody.getString("status"))) {
 						log.info("Wiki content updated successfully for wiki: " + wikiId);
-						H5PPageReferences.pageSaved(h5pReferences, wikiId, pageId, contentIdsBefore,
-								H5PContentIds.fromPage(generatedPage));
 						promise.complete();
 					} else {
 						final String error = updateBody.getString("message", "Unknown error");

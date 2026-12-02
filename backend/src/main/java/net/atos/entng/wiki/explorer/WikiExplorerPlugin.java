@@ -1,13 +1,9 @@
 package net.atos.entng.wiki.explorer;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import net.atos.entng.wiki.h5p.H5PPageReferences;
-import net.atos.entng.wiki.h5p.H5PReferences;
 
 import org.entcore.broker.api.dto.resources.ResourcesDeletedDTO;
 import org.entcore.broker.api.publisher.BrokerPublisherFactory;
@@ -40,21 +36,17 @@ public class WikiExplorerPlugin extends ExplorerPluginResourceMongo {
     private final MongoClient mongoClient;
     private ShareService shareService;
     private final ResourceBrokerPublisher resourcePublisher;
-    private final H5PReferences h5pReferences;
 
-    public static Future<WikiExplorerPlugin> create(final Map<String, SecuredAction> securedActions,
-                                                    final H5PReferences h5pReferences) {
+    public static Future<WikiExplorerPlugin> create(final Map<String, SecuredAction> securedActions) {
         return ExplorerPluginFactory.createMongoPlugin((params)->{
-            return new WikiExplorerPlugin(params.getCommunication(), params.getDb(), securedActions, h5pReferences);
+            return new WikiExplorerPlugin(params.getCommunication(), params.getDb(), securedActions);
         }).map(plugin -> (WikiExplorerPlugin) plugin);
     }
 
-    protected WikiExplorerPlugin(final IExplorerPluginCommunication communication, final MongoClient mongoClient,
-                                 final Map<String, SecuredAction> securedActions, final H5PReferences h5pReferences) {
+    protected WikiExplorerPlugin(final IExplorerPluginCommunication communication, final MongoClient mongoClient, final Map<String, SecuredAction> securedActions) {
         super(communication, mongoClient);
         this.mongoClient = mongoClient;
         this.securedActions = securedActions;
-        this.h5pReferences = h5pReferences;
         // Initialize resource publisher for deletion notifications
         this.resourcePublisher = BrokerPublisherFactory.create(
                 ResourceBrokerPublisher.class,
@@ -134,14 +126,6 @@ public class WikiExplorerPlugin extends ExplorerPluginResourceMongo {
             // Notify resource deletion via broker and dont wait for completion
             final ResourcesDeletedDTO notification = new ResourcesDeletedDTO(ids, Wiki.WIKI_TYPE);
             resourcePublisher.notifyResourcesDeleted(notification);
-            // Delete the references of the H5P activities of the deleted wikis
-            final List<String> deletedIds = new ArrayList<>();
-            for (int i = 0; i < ids.size() && i < result.size(); i++) {
-                if (Boolean.TRUE.equals(result.get(i))) {
-                    deletedIds.add(ids.get(i));
-                }
-            }
-            H5PPageReferences.wikisDeleted(h5pReferences, deletedIds);
         });
     }
 
