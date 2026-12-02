@@ -35,7 +35,7 @@
   "dependencies": {
     "@edifice.io/bootstrap": "feat-h5p",
     "@edifice.io/client": "feat-h5p",
-    "@edifice.io/h5p-frontend": "develop-integration",
+    "@edifice.io/exercices-frontend": "develop-integration",
     "@edifice.io/react": "feat-h5p",
     "@react-spring/web": "9.7.5",
     "@uidotdev/usehooks": "2.4.1",
