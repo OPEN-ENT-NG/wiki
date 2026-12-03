@@ -1,4 +1,5 @@
 import { FormControl, TextArea, useEdificeClient } from '@edifice.io/react';
+import { useEffect, useRef } from 'react';
 import { MAX_AI_OPTIONAL_FIELDS_LENGTH } from '~/config';
 import { useTranslation } from 'react-i18next';
 import AIFormFieldLayout from '../../AIFormFieldLayout/AIFormFieldLayout';
@@ -10,14 +11,28 @@ export interface AIFormPriorKnowledgeValues {
 
 export interface AIFormPriorKnowledgeProps {
   onChangePriorKnowledge?: (priorKnowledge: string) => void;
+  focusOnMount?: boolean;
 }
 
 const AIFormPriorKnowledge = ({
   onChangePriorKnowledge,
+  focusOnMount = false,
 }: AIFormPriorKnowledgeProps) => {
   const { control } = useFormContext<AIFormPriorKnowledgeValues>();
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    if (!focusOnMount) return;
+    const frame = requestAnimationFrame(() => {
+      const textarea = textareaRef.current;
+      if (!textarea) return;
+      textarea.focus({ preventScroll: true });
+      textarea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusOnMount]);
 
   return (
     <AIFormFieldLayout
@@ -36,9 +51,13 @@ const AIFormPriorKnowledge = ({
         name="priorKnowledge"
         control={control}
         rules={{ required: false, maxLength: MAX_AI_OPTIONAL_FIELDS_LENGTH }}
-        render={({ field: { value, onChange } }) => (
+        render={({ field: { value, onChange, ref } }) => (
           <FormControl id="ai-form-priorKnowledge" isOptional>
             <TextArea
+              ref={(node) => {
+                textareaRef.current = node;
+                ref(node);
+              }}
               data-testid="ai-form-priorKnowledge-textarea"
               placeholder={t(
                 'wiki.assistant.ai.form.priorKnowledge.textarea.placeholder',

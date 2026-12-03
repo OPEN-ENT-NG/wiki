@@ -1,3 +1,19 @@
 .ai-form-optional__alert {
   margin-top: var(--edifice-spacer-24);
 }
+
+.ai-form-optional__dropdown {
+  border: 1px solid var(--edifice-gray-300);
+  border-radius: var(--edifice-border-radius);
+  padding: var(--edifice-spacer-24);
+  margin-top: var(--edifice-spacer-24);
+  cursor: pointer;
+}
+
+.ai-form-optional__dropdown--expanded {
+  border: 2px solid var(--edifice-secondary);
+} 
+
+.ai-form-optional__dropdown-iconSettings {
+  color: var(--edifice-secondary);
+}

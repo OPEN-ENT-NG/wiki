@@ -137,6 +137,7 @@
   "wiki.assistant.ai.form.objectives.add": "Ajouter un objectif",
   "wiki.assistant.ai.form.objectives.bloom.link": "Taxonomie de Bloom",
   "wiki.assistant.ai.form.objectives.bloom.description": "Le verbe cadre le niveau de compétence visé.",
+  "wiki.assistant.ai.form.optional.advanced": "Options avancées",
   "wiki.assistant.ai.form.optional.alert.info": "Les champs ci-dessous sont facultatifs. Vous connaissez vos élèves mieux que personne. Si vous le souhaitez, quelques précisions permettront d'ajuster la séquence à vos élèves.",
   "wiki.assistant.ai.form.priorKnowledge.title": "Connaissances antérieures",
   "wiki.assistant.ai.form.priorKnowledge.description": "Les prérequis indispensables et acquis mobilisables qui vont aider à calibrer la séquence.",
