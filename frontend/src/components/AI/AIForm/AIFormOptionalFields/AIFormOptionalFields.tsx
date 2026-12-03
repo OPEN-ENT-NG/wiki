@@ -19,7 +19,19 @@ export type OptionalFieldsFormValues = AIFormPriorKnowledgeValues &
   AIFormDifficultiesValues &
   AIFormInclusionValues;
 
-const AIFormOptionalFields = () => {
+export interface AIFormOptionalFieldsProps {
+  onChangePriorKnowledge?: (priorKnowledge: string) => void;
+  onChangeAccroche?: (accroche: string) => void;
+  onChangeDifficulties?: (difficulties: string) => void;
+  onChangeInclusion?: (inclusion: string) => void;
+}
+
+const AIFormOptionalFields = ({
+  onChangePriorKnowledge,
+  onChangeAccroche,
+  onChangeDifficulties,
+  onChangeInclusion,
+}: AIFormOptionalFieldsProps) => {
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 
@@ -34,10 +46,10 @@ const AIFormOptionalFields = () => {
       </Alert>
 
       {/* Optional fields */}
-      <AIFormPriorKnowledge />
-      <AIFormAccroche />
-      <AIFormDifficulties />
-      <AIFormInclusion />
+      <AIFormPriorKnowledge onChangePriorKnowledge={onChangePriorKnowledge} />
+      <AIFormAccroche onChangeAccroche={onChangeAccroche} />
+      <AIFormDifficulties onChangeDifficulties={onChangeDifficulties} />
+      <AIFormInclusion onChangeInclusion={onChangeInclusion} />
     </div>
   );
 };

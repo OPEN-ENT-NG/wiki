@@ -15,7 +15,6 @@ import { MAX_AI_SEQUENCE_THEME_LENGTH } from '~/config';
 import { NumberStepper } from '~/components/NumberStepper/NumberStepper';
 import './AIFormSequenceField.css';
 import AIFormFieldLayout from '../AIFormFieldLayout/AIFormFieldLayout';
-import { useState } from 'react';
 
 export type AIFormSequenceType = 'program' | 'theme';
 
@@ -29,12 +28,24 @@ export interface AIFormSequenceFieldValues {
 
 export interface AIFormSequenceFieldProps {
   data: string[];
+  sequenceType: AIFormSequenceType;
+  onChangeSequenceType?: (sequenceType: AIFormSequenceType) => void;
+  onChangeSequenceProgram?: (sequenceProgram: string) => void;
+  onChangeSequenceTheme?: (sequenceTheme: string) => void;
+  onChangeSeanceCount?: (seanceCount: number) => void;
+  onChangeSeanceDuration?: (seanceDuration: number) => void;
 }
 
-const AIFormSequenceField = ({ data }: AIFormSequenceFieldProps) => {
-  const [sequenceType, setSequenceType] =
-    useState<AIFormSequenceType>('program');
-  const { control, register } = useFormContext<AIFormSequenceFieldValues>();
+const AIFormSequenceField = ({
+  data,
+  sequenceType,
+  onChangeSequenceType,
+  onChangeSequenceProgram,
+  onChangeSequenceTheme,
+  onChangeSeanceCount,
+  onChangeSeanceDuration,
+}: AIFormSequenceFieldProps) => {
+  const { control } = useFormContext<AIFormSequenceFieldValues>();
 
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
@@ -74,7 +85,9 @@ const AIFormSequenceField = ({ data }: AIFormSequenceFieldProps) => {
                   selectedValue={value}
                   onChange={(v) => {
                     onChange(v);
-                    setSequenceType(v.target.value as AIFormSequenceType);
+                    onChangeSequenceType?.(
+                      v.target.value as AIFormSequenceType,
+                    );
                   }}
                 />
               </Flex>
@@ -105,7 +118,9 @@ const AIFormSequenceField = ({ data }: AIFormSequenceFieldProps) => {
                   selectedValue={value}
                   onChange={(v) => {
                     onChange(v);
-                    setSequenceType(v.target.value as AIFormSequenceType);
+                    onChangeSequenceType?.(
+                      v.target.value as AIFormSequenceType,
+                    );
                   }}
                 />
               </Flex>
@@ -137,7 +152,10 @@ const AIFormSequenceField = ({ data }: AIFormSequenceFieldProps) => {
                   <Dropdown.Item
                     key={sequence}
                     type="action"
-                    onClick={() => onChange(sequence)}
+                    onClick={() => {
+                      onChange(sequence);
+                      onChangeSequenceProgram?.(sequence);
+                    }}
                   >
                     {sequence}
                   </Dropdown.Item>
@@ -164,23 +182,32 @@ const AIFormSequenceField = ({ data }: AIFormSequenceFieldProps) => {
         />
       )}
 
+      {/* Sequence Theme Textarea */}
       {sequenceType === 'theme' && (
-        <FormControl id="ai-form-sequence-theme" isRequired>
-          <TextArea
-            data-testid="ai-form-sequence-theme-textarea"
-            placeholder={t(
-              'wiki.assistant.ai.form.sequence.theme.placeholder',
-              'Ex: La division cellulaire de la mitose et de la méiose',
-            )}
-            size="md"
-            maxLength={MAX_AI_SEQUENCE_THEME_LENGTH}
-            {...register('sequenceContentTheme', {
-              required: true,
-              maxLength: MAX_AI_SEQUENCE_THEME_LENGTH,
-            })}
-            showCounter
-          />
-        </FormControl>
+        <Controller
+          name="sequenceContentTheme"
+          control={control}
+          rules={{ required: true, maxLength: MAX_AI_SEQUENCE_THEME_LENGTH }}
+          render={({ field: { value, onChange } }) => (
+            <FormControl id="ai-form-sequence-theme" isRequired>
+              <TextArea
+                data-testid="ai-form-sequence-theme-textarea"
+                placeholder={t(
+                  'wiki.assistant.ai.form.sequence.theme.placeholder',
+                  'Ex: La division cellulaire de la mitose et de la méiose',
+                )}
+                size="md"
+                maxLength={MAX_AI_SEQUENCE_THEME_LENGTH}
+                showCounter
+                value={value}
+                onChange={(v) => {
+                  onChange(v);
+                  onChangeSequenceTheme?.(v.target.value);
+                }}
+              />
+            </FormControl>
+          )}
+        />
       )}
 
       {/* Seances */}
@@ -206,16 +233,15 @@ const AIFormSequenceField = ({ data }: AIFormSequenceFieldProps) => {
         </Grid.Col>
       </Grid>
 
+      {/* Seances number */}
       <Grid className="">
         <Grid.Col sm="4" xl="6">
-          {/* Seances number */}
           <Controller
             name="seancesCount"
             control={control}
             rules={{ required: true, min: 1, max: 10 }}
-            render={({ field }) => (
+            render={({ field: { value, onChange } }) => (
               <NumberStepper
-                {...field}
                 id="ai-form-sequence-seances-count"
                 min={1}
                 max={6}
@@ -232,19 +258,24 @@ const AIFormSequenceField = ({ data }: AIFormSequenceFieldProps) => {
                     ? `${count} ${t('wiki.assistant.ai.form.sequence.seance', 'séance')}`
                     : `${count} ${t('wiki.assistant.ai.form.sequence.seances', 'séances')}`
                 }
+                value={value}
+                onChange={(v) => {
+                  onChange(v);
+                  onChangeSeanceCount?.(v);
+                }}
               />
             )}
           />
         </Grid.Col>
+
+        {/* Seances duration */}
         <Grid.Col sm="4" xl="6">
-          {/* Seances duration */}
           <Controller
             name="seancesDuration"
             control={control}
             rules={{ required: true, min: 1, max: 2 }}
-            render={({ field }) => (
+            render={({ field: { value, onChange } }) => (
               <NumberStepper
-                {...field}
                 id="ai-form-sequence-seances-duration"
                 min={1}
                 max={2}
@@ -259,6 +290,11 @@ const AIFormSequenceField = ({ data }: AIFormSequenceFieldProps) => {
                 formatValue={(count) =>
                   `${count} ${t('wiki.assistant.ai.form.sequence.seances.duration', 'heure(s)')}`
                 }
+                value={value}
+                onChange={(v) => {
+                  onChange(v);
+                  onChangeSeanceDuration?.(v);
+                }}
               />
             )}
           />

@@ -2,14 +2,20 @@ import { FormControl, TextArea, useEdificeClient } from '@edifice.io/react';
 import AIFormFieldLayout from '../../AIFormFieldLayout/AIFormFieldLayout';
 import { useTranslation } from 'react-i18next';
 import { MAX_AI_OPTIONAL_FIELDS_LENGTH } from '~/config';
-import { useFormContext } from 'react-hook-form';
+import { Controller, useFormContext } from 'react-hook-form';
 
 export interface AIFormDifficultiesValues {
   difficulties: string;
 }
 
-const AIFormDifficulties = () => {
-  const { register } = useFormContext<AIFormDifficultiesValues>();
+export interface AIFormDifficultiesProps {
+  onChangeDifficulties?: (difficulties: string) => void;
+}
+
+const AIFormDifficulties = ({
+  onChangeDifficulties,
+}: AIFormDifficultiesProps) => {
+  const { control } = useFormContext<AIFormDifficultiesValues>();
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 
@@ -26,22 +32,30 @@ const AIFormDifficulties = () => {
       )}
       withBorder={true}
     >
-      <FormControl id="ai-form-difficulties" isOptional>
-        <TextArea
-          data-testid="ai-form-difficulties-textarea"
-          placeholder={t(
-            'wiki.assistant.ai.form.difficulties.textarea.placeholder',
-            'Ex. : confusion fréquente entre mitose et méiose, difficulté à se représenter les chromosomes...',
-          )}
-          size="md"
-          maxLength={MAX_AI_OPTIONAL_FIELDS_LENGTH}
-          {...register('difficulties', {
-            required: false,
-            maxLength: MAX_AI_OPTIONAL_FIELDS_LENGTH,
-          })}
-          showCounter
-        />
-      </FormControl>
+      <Controller
+        name="difficulties"
+        control={control}
+        rules={{ required: false, maxLength: MAX_AI_OPTIONAL_FIELDS_LENGTH }}
+        render={({ field: { value, onChange } }) => (
+          <FormControl id="ai-form-difficulties" isOptional>
+            <TextArea
+              data-testid="ai-form-difficulties-textarea"
+              placeholder={t(
+                'wiki.assistant.ai.form.difficulties.textarea.placeholder',
+                'Ex. : confusion fréquente entre mitose et méiose, difficulté à se représenter les chromosomes...',
+              )}
+              size="md"
+              maxLength={MAX_AI_OPTIONAL_FIELDS_LENGTH}
+              showCounter
+              value={value}
+              onChange={(event) => {
+                onChange(event);
+                onChangeDifficulties?.(event.target.value);
+              }}
+            />
+          </FormControl>
+        )}
+      />
     </AIFormFieldLayout>
   );
 };

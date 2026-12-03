@@ -2,14 +2,18 @@ import { FormControl, TextArea, useEdificeClient } from '@edifice.io/react';
 import AIFormFieldLayout from '../../AIFormFieldLayout/AIFormFieldLayout';
 import { useTranslation } from 'react-i18next';
 import { MAX_AI_OPTIONAL_FIELDS_LENGTH } from '~/config';
-import { useFormContext } from 'react-hook-form';
+import { Controller, useFormContext } from 'react-hook-form';
 
 export interface AIFormInclusionValues {
   inclusion: string;
 }
 
-const AIFormInclusion = () => {
-  const { register } = useFormContext<AIFormInclusionValues>();
+export interface AIFormInclusionProps {
+  onChangeInclusion?: (inclusion: string) => void;
+}
+
+const AIFormInclusion = ({ onChangeInclusion }: AIFormInclusionProps) => {
+  const { control } = useFormContext<AIFormInclusionValues>();
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 
@@ -26,22 +30,30 @@ const AIFormInclusion = () => {
       )}
       withBorder={true}
     >
-      <FormControl id="ai-form-inclusion" isOptional>
-        <TextArea
-          data-testid="ai-form-inclusion-textarea"
-          placeholder={t(
-            'wiki.assistant.ai.form.inclusion.textarea.placeholder',
-            "Ex. : Élèves allophones, présence d'un AESH, écarts de niveau importants dans la classe...",
-          )}
-          size="md"
-          maxLength={MAX_AI_OPTIONAL_FIELDS_LENGTH}
-          {...register('inclusion', {
-            required: false,
-            maxLength: MAX_AI_OPTIONAL_FIELDS_LENGTH,
-          })}
-          showCounter
-        />
-      </FormControl>
+      <Controller
+        name="inclusion"
+        control={control}
+        rules={{ required: false, maxLength: MAX_AI_OPTIONAL_FIELDS_LENGTH }}
+        render={({ field: { value, onChange } }) => (
+          <FormControl id="ai-form-inclusion" isOptional>
+            <TextArea
+              data-testid="ai-form-inclusion-textarea"
+              placeholder={t(
+                'wiki.assistant.ai.form.inclusion.textarea.placeholder',
+                "Ex. : Élèves allophones, présence d'un AESH, écarts de niveau importants dans la classe...",
+              )}
+              size="md"
+              maxLength={MAX_AI_OPTIONAL_FIELDS_LENGTH}
+              showCounter
+              value={value}
+              onChange={(event) => {
+                onChange(event);
+                onChangeInclusion?.(event.target.value);
+              }}
+            />
+          </FormControl>
+        )}
+      />
     </AIFormFieldLayout>
   );
 };

@@ -11,7 +11,23 @@ import AIFormOptionalFields from '~/components/AI/AIForm/AIFormOptionalFields/AI
 import { useReferentiel } from '../useReferentiel';
 
 export const AISequenceStep2 = () => {
-  const { defaultValues, handlePreviousClick, onSubmit } = useAISequenceStep2();
+  const {
+    defaultValues,
+    formValues,
+    objectives,
+    handleSequenceTypeChange,
+    handleSequenceProgramChange,
+    handleSequenceThemeChange,
+    handleSequenceSeanceCountChange,
+    handleSequenceSeanceDurationChange,
+    handleObjectivesChange,
+    handlePriorKnowledgeChange,
+    handleAccrocheChange,
+    handleDifficultiesChange,
+    handleInclusionChange,
+    handlePreviousClick,
+    onSubmit,
+  } = useAISequenceStep2();
 
   const { sequenceValues } = useReferentiel();
 
@@ -32,13 +48,29 @@ export const AISequenceStep2 = () => {
         onSubmit={onSubmit}
       >
         {/* Choose Sequence */}
-        <AIFormSequenceField data={sequenceValues} />
+        <AIFormSequenceField
+          data={sequenceValues}
+          sequenceType={formValues.sequenceType}
+          onChangeSequenceType={handleSequenceTypeChange}
+          onChangeSequenceProgram={handleSequenceProgramChange}
+          onChangeSequenceTheme={handleSequenceThemeChange}
+          onChangeSeanceCount={handleSequenceSeanceCountChange}
+          onChangeSeanceDuration={handleSequenceSeanceDurationChange}
+        />
 
         {/* Choose Objective */}
-        <AIFormObjectives />
+        <AIFormObjectives
+          data={objectives}
+          onChangeObjectives={handleObjectivesChange}
+        />
 
         {/* Facultatives fields */}
-        <AIFormOptionalFields />
+        <AIFormOptionalFields
+          onChangePriorKnowledge={handlePriorKnowledgeChange}
+          onChangeAccroche={handleAccrocheChange}
+          onChangeDifficulties={handleDifficultiesChange}
+          onChangeInclusion={handleInclusionChange}
+        />
 
         {/* Previous and Next buttons */}
         <AIFormNavigation
