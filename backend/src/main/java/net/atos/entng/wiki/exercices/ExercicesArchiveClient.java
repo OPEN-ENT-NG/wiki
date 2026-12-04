@@ -2,6 +2,9 @@ package net.atos.entng.wiki.exercices;
 
 import io.vertx.core.Future;
 import io.vertx.core.buffer.Buffer;
+import io.vertx.core.file.AsyncFile;
+import io.vertx.core.file.FileSystem;
+import io.vertx.core.file.OpenOptions;
 import io.vertx.core.json.JsonObject;
 
 import java.nio.charset.StandardCharsets;
@@ -9,8 +12,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * Packages ({@code .h5p}) of exercises, to and from the Exercices service, for the archives
@@ -29,6 +32,8 @@ import java.util.UUID;
  *   application, resourceId}}, reply {@code {status: "ok", activityId}} or
  *   {@code {status: "rejected", reason}}.</li>
  * </ul>
+ * A package is never held in memory beyond its size limit: the export writes each chunk to
+ * the file as it comes, the import checks the size of the file before reading it.
  */
 public class ExercicesArchiveClient {
 	public static final String EXPORT_SUBJECT = "exercices.archive.export";
@@ -41,37 +46,66 @@ public class ExercicesArchiveClient {
 	private static final String STATUS_OK = "ok";
 	private static final String STATUS_NOT_FOUND = "not-found";
 	private static final String STATUS_REJECTED = "rejected";
+	private static final Pattern SHA256 = Pattern.compile("^[0-9a-f]{64}$");
 
 	private final ExercicesNats nats;
+	private final FileSystem fs;
 	private final long timeout;
 	private final long importTimeout;
 	private final long maxSize;
 
 	/**
+	 * @param fs            where packages are written (export) and read (import)
 	 * @param timeout       milliseconds to wait for a chunk (export or upload)
 	 * @param importTimeout milliseconds to wait for the import of an uploaded package
 	 * @param maxSize       largest package accepted, in bytes, either way
 	 */
-	public ExercicesArchiveClient(final ExercicesNats nats, final long timeout, final long importTimeout,
-								  final long maxSize) {
+	public ExercicesArchiveClient(final ExercicesNats nats, final FileSystem fs, final long timeout,
+								  final long importTimeout, final long maxSize) {
 		this.nats = nats;
+		this.fs = fs;
 		this.timeout = timeout;
 		this.importTimeout = importTimeout;
 		this.maxSize = maxSize;
 	}
 
 	/**
-	 * Package of an exercise hosted by a wiki, chunk after chunk. When the package changes
-	 * during the download (exercise modified), the download starts again once.
+	 * Writes the package of an exercise hosted by a wiki to a new file, chunk after chunk. When
+	 * the package changes during the download (exercise modified), the download starts again
+	 * once. The file is never left incomplete: it is deleted on any failure.
 	 *
-	 * @return the package, empty when the service does not know the exercise as hosted by this
-	 * wiki (unknown, deleted, or hosted elsewhere); fails when the service does not answer, the
-	 * package is invalid or too large, or it keeps changing
+	 * @param path file to create; an existing file is never replaced
+	 * @return true when written, false when the service does not know the exercise as hosted by
+	 * this wiki (unknown, deleted, or hosted elsewhere: nothing written); fails when the service
+	 * does not answer, the package is invalid, empty or too large, keeps changing, or the
+	 * exercise disappears during the download
 	 */
-	public Future<Optional<Buffer>> exportPackage(final String activityId, final String wikiId) {
-		return download(activityId, wikiId).recover(e -> e instanceof PackageChangedException
-				? download(activityId, wikiId)
+	public Future<Boolean> exportPackage(final String activityId, final String wikiId, final String path) {
+		return download(activityId, wikiId, path).recover(e -> e instanceof PackageChangedException
+				? download(activityId, wikiId, path)
 				: Future.failedFuture(e));
+	}
+
+	/**
+	 * Creates a new exercise hosted by a wiki from a package file of an archive: checks the
+	 * file (regular, not a link, not empty, not too large, a ZIP archive), uploads its chunks,
+	 * then asks for the import on behalf of the importer.
+	 *
+	 * @return the id of the new exercise; fails when the file is refused, the service rejects
+	 * the package or does not answer
+	 */
+	public Future<String> importPackageFile(final String path, final String wikiId, final String userId) {
+		return fs.lprops(path).compose(props -> {
+			if (!props.isRegularFile() || props.isSymbolicLink()) {
+				return Future.<Buffer>failedFuture(new IllegalStateException("not a regular file"));
+			}
+			if (props.size() <= 0 || props.size() > maxSize) {
+				return Future.<Buffer>failedFuture(new IllegalStateException("package of " + props.size() + " bytes"));
+			}
+			return fs.readFile(path);
+		}).compose(pkg -> ExercicesArchiveFiles.isZip(pkg)
+				? importPackage(pkg, wikiId, userId)
+				: Future.failedFuture(new IllegalStateException("not a package")));
 	}
 
 	/**
@@ -131,42 +165,63 @@ public class ExercicesArchiveClient {
 				: Future.failedFuture(new IllegalStateException("chunk " + index + " refused: " + reply.getString("status"))));
 	}
 
-	private Future<Optional<Buffer>> download(final String activityId, final String wikiId) {
+	private Future<Boolean> download(final String activityId, final String wikiId, final String path) {
 		return fetch(activityId, wikiId, 0).compose(first -> {
 			if (first == null) {
-				return Future.succeededFuture(Optional.empty());
+				return Future.succeededFuture(false);
 			}
-			if (first.size < 0 || first.size > maxSize) {
+			if (first.size <= 0 || first.size > maxSize) {
 				return Future.failedFuture(new IllegalStateException("package of " + first.size + " bytes"));
 			}
-			return next(activityId, wikiId, first, Buffer.buffer((int) first.size), newDigest(), first);
+			// createNew: never replaces a file, a wiki document could have the same name
+			return fs.open(path, new OpenOptions().setCreateNew(true).setWrite(true)).compose(file ->
+					new Download(activityId, wikiId, first, file).next(first)
+							.compose(v -> file.close())
+							.recover(e -> file.close().recover(closed -> Future.succeededFuture())
+									.compose(closed -> fs.delete(path).recover(deleted -> Future.succeededFuture()))
+									.compose(deleted -> Future.<Void>failedFuture(e)))
+							.map(true));
 		});
 	}
 
-	/** Appends a chunk read at the end of {@code pkg}, then reads the next one, until the end. */
-	private Future<Optional<Buffer>> next(final String activityId, final String wikiId, final Chunk header,
-										  final Buffer pkg, final MessageDigest digest, final Chunk chunk) {
-		if (chunk == null) {
-			// deleted, or moved to another host, during the download
-			return Future.succeededFuture(Optional.empty());
+	/** One download to a file: its chunks are checked, hashed and written in order. */
+	private final class Download {
+		private final String activityId;
+		private final String wikiId;
+		private final Chunk header;
+		private final AsyncFile file;
+		private final MessageDigest digest = newDigest();
+		private long written;
+
+		Download(final String activityId, final String wikiId, final Chunk header, final AsyncFile file) {
+			this.activityId = activityId;
+			this.wikiId = wikiId;
+			this.header = header;
+			this.file = file;
 		}
-		if (chunk.size != header.size || !chunk.sha256.equals(header.sha256)) {
-			return Future.failedFuture(new PackageChangedException());
+
+		Future<Void> next(final Chunk chunk) {
+			if (chunk == null) {
+				return Future.failedFuture(new IllegalStateException("exercise gone during the download"));
+			}
+			if (chunk.size != header.size || !chunk.sha256.equals(header.sha256)) {
+				return Future.failedFuture(new PackageChangedException());
+			}
+			if (chunk.offset != written || chunk.data.length > CHUNK_SIZE || chunk.data.length == 0
+					|| written + chunk.data.length > header.size) {
+				return Future.failedFuture(new IllegalStateException("invalid chunk at offset " + chunk.offset));
+			}
+			digest.update(chunk.data);
+			written += chunk.data.length;
+			return file.write(Buffer.buffer(chunk.data)).compose(v -> {
+				if (written < header.size) {
+					return fetch(activityId, wikiId, written).compose(this::next);
+				}
+				return hex(digest.digest()).equals(header.sha256)
+						? Future.succeededFuture()
+						: Future.failedFuture(new PackageChangedException());
+			});
 		}
-		if (chunk.offset != pkg.length() || chunk.data.length > CHUNK_SIZE
-				|| (chunk.data.length == 0 && pkg.length() < header.size)
-				|| pkg.length() + chunk.data.length > header.size) {
-			return Future.failedFuture(new IllegalStateException("invalid chunk at offset " + chunk.offset));
-		}
-		pkg.appendBytes(chunk.data);
-		digest.update(chunk.data);
-		if (pkg.length() < header.size) {
-			return fetch(activityId, wikiId, pkg.length())
-					.compose(following -> next(activityId, wikiId, header, pkg, digest, following));
-		}
-		return hex(digest.digest()).equals(header.sha256)
-				? Future.succeededFuture(Optional.of(pkg))
-				: Future.failedFuture(new PackageChangedException());
 	}
 
 	/** One chunk; null when the exercise is not found. */
@@ -218,7 +273,7 @@ public class ExercicesArchiveClient {
 		return hex.toString();
 	}
 
-	/** A chunk of {@code exercices.archive.export}. */
+	/** A chunk of {@code exercices.archive.export}; throws when a field is missing or invalid. */
 	private static final class Chunk {
 		final long size;
 		final String sha256;
@@ -230,6 +285,9 @@ public class ExercicesArchiveClient {
 			this.sha256 = reply.getString("sha256").toLowerCase(Locale.ROOT);
 			this.offset = reply.getLong("offset");
 			this.data = Base64.getDecoder().decode(reply.getString("data", "").getBytes(StandardCharsets.US_ASCII));
+			if (!SHA256.matcher(sha256).matches()) {
+				throw new IllegalArgumentException("invalid sha256");
+			}
 		}
 	}
 

@@ -6,7 +6,6 @@ import io.vertx.core.Future;
 import io.vertx.core.Handler;
 import io.vertx.core.Promise;
 import io.vertx.core.Vertx;
-import io.vertx.core.buffer.Buffer;
 import io.vertx.core.file.FileSystem;
 import io.vertx.core.json.DecodeException;
 import io.vertx.core.json.JsonArray;
@@ -141,14 +140,15 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 			return Future.succeededFuture();
 		}
 		final String path = dir + File.separator + fileName.get();
-		return client.exportPackage(activityId, wikiId).compose(pkg -> {
-			if (!pkg.isPresent()) {
+		return client.exportPackage(activityId, wikiId, path).<Void>map(written -> {
+			if (written) {
+				tally.done++;
+			} else {
 				// unknown, deleted, or hosted by another wiki (block copied by hand)
 				log.info("Exercise " + activityId + " of wiki " + wikiId + " not exported: not hosted by this wiki");
 				tally.skipped++;
-				return Future.succeededFuture();
 			}
-			return writeNewFile(path, pkg.get()).onSuccess(v -> tally.done++);
+			return null;
 		}).recover(e -> {
 			tally.failed++;
 			if (e instanceof ExercicesUnavailableException) {
@@ -207,13 +207,6 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 			log.warn("File of the wiki export not read: " + e.getMessage());
 			return Future.succeededFuture(Optional.empty());
 		});
-	}
-
-	/** Never replaces a file: a wiki document could have the same name. */
-	private Future<Void> writeNewFile(final String path, final Buffer content) {
-		return fs.exists(path).compose(exists -> exists
-				? Future.<Void>failedFuture(new IllegalStateException("a file of the same name exists"))
-				: fs.writeFile(path, content));
 	}
 
 	// ------------------------------------------------------------------------------------------
@@ -289,10 +282,7 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 					tally.failed++;
 					return Future.succeededFuture();
 				}
-				return fs.readFile(pkg.getValue())
-						.compose(content -> ExercicesArchiveFiles.isZip(content)
-								? client.importPackage(content, wikiId, userId)
-								: Future.<String>failedFuture(new IllegalStateException("not a package")))
+				return client.importPackageFile(pkg.getValue(), wikiId, userId)
 						.map(newId -> {
 							newIds.put(activityId, newId);
 							tally.done++;

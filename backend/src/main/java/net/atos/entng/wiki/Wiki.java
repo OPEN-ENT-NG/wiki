@@ -127,6 +127,7 @@ public class Wiki extends BaseServer {
         // Exercises travel with the wikis in archives (export, import, duplication)
         if (isExercicesBrokerEnabled()) {
             final ExercicesArchiveClient exercicesArchive = new ExercicesArchiveClient(new BrokerExercicesNats(vertx),
+                    vertx.fileSystem(),
                     config.getLong("exercices-archive-timeout", EXERCICES_ARCHIVE_TIMEOUT),
                     config.getLong("exercices-import-timeout", EXERCICES_IMPORT_TIMEOUT),
                     config.getLong("exercices-archive-max-size", EXERCICES_ARCHIVE_MAX_SIZE));
