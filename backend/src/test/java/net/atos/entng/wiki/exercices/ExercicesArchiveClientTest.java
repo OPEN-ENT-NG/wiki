@@ -292,6 +292,110 @@ public class ExercicesArchiveClientTest {
 	}
 
 	// ------------------------------------------------------------------------------------------
+	// Replies of the service (raw JSON, no envelope)
+	// ------------------------------------------------------------------------------------------
+
+	/** The service, with a fixed reply on one subject. */
+	private ExercicesArchiveClient replying(final String subject, final JsonObject reply) {
+		return client((requested, message, timeout) -> {
+			if (subject.equals(requested)) {
+				service.requests.add(new JsonObject().put("subject", requested).put("message", message));
+				return io.vertx.core.Future.succeededFuture(reply.copy());
+			}
+			return service.request(requested, message, timeout);
+		});
+	}
+
+	private static JsonObject rejected(final String reason) {
+		return new JsonObject().put("status", "rejected").put("reason", reason);
+	}
+
+	private static final JsonObject ERROR = new JsonObject().put("status", "error");
+
+	/** A failure of this exercise only, which tells its reason. */
+	private static void assertOnlyThisExercise(final TestContext context, final Throwable e, final String reason) {
+		context.assertFalse(e instanceof ExercicesUnavailableException, e.getMessage());
+		context.assertFalse(e instanceof ExercicesTimeoutException, e.getMessage());
+		context.assertTrue(e.getMessage().contains(reason), e.getMessage());
+	}
+
+	@Test
+	public void exportRejectedOrInErrorFailsThisExerciseOnly(final TestContext context) {
+		service.host(ACTIVITY, WIKI, FakeExercicesService.packageOf("quiz", 100));
+		for (final JsonObject reply : new JsonObject[]{rejected("archive.request_invalid"),
+				rejected("archive.offset_invalid"), ERROR}) {
+			final String reason = reply.getString("reason", "error");
+			replying(ExercicesArchiveClient.EXPORT_SUBJECT, reply).exportPackage(ACTIVITY, WIKI, path())
+					.onComplete(context.asyncAssertFailure(e -> {
+						assertOnlyThisExercise(context, e, reason);
+						context.assertFalse(target.exists());
+					}));
+		}
+	}
+
+	@Test
+	public void uploadRejectedOrInErrorFailsThisExerciseOnly(final TestContext context) {
+		for (final JsonObject reply : new JsonObject[]{rejected("archive.request_invalid"), rejected("archive.too_large"),
+				ERROR}) {
+			final String reason = reply.getString("reason", "error");
+			replying(ExercicesArchiveClient.UPLOAD_SUBJECT, reply)
+					.importPackage(FakeExercicesService.packageOf("quiz", 10), WIKI, "importer")
+					.onComplete(context.asyncAssertFailure(e -> assertOnlyThisExercise(context, e, reason)));
+		}
+		// the import is never asked for
+		context.assertTrue(service.requests(ExercicesArchiveClient.IMPORT_SUBJECT).isEmpty());
+	}
+
+	@Test
+	public void importRejectedOrInErrorFailsThisExerciseOnly(final TestContext context) {
+		for (final JsonObject reply : new JsonObject[]{rejected("archive.request_invalid"),
+				rejected("archive.upload_incomplete"), rejected("archive.size_mismatch"),
+				rejected("archive.sha256_mismatch"), rejected("archive.too_large"), rejected("import.type_unsupported"),
+				ERROR}) {
+			final String reason = reply.getString("reason", "error");
+			replying(ExercicesArchiveClient.IMPORT_SUBJECT, reply)
+					.importPackage(FakeExercicesService.packageOf("quiz", 10), WIKI, "importer")
+					.onComplete(context.asyncAssertFailure(e -> assertOnlyThisExercise(context, e, reason)));
+		}
+	}
+
+	@Test
+	public void importReplyWithoutValidIdFails(final TestContext context) {
+		replying(ExercicesArchiveClient.IMPORT_SUBJECT, new JsonObject().put("status", "ok").put("activityId", "nope"))
+				.importPackage(FakeExercicesService.packageOf("quiz", 10), WIKI, "importer")
+				.onComplete(context.asyncAssertFailure(e -> assertOnlyThisExercise(context, e, "ok")));
+	}
+
+	@Test
+	public void exportNeverAsksPastTheEndOfThePackage(final TestContext context) {
+		// the service would answer ok with no data at offset == size: the client never asks
+		final Buffer pkg = FakeExercicesService.packageOf("quiz", 2 * CHUNK);
+		service.host(ACTIVITY, WIKI, pkg);
+		client.exportPackage(ACTIVITY, WIKI, path()).onComplete(context.asyncAssertSuccess(written -> {
+			context.assertEquals(pkg, read(target));
+			context.assertEquals(2, service.requests(ExercicesArchiveClient.EXPORT_SUBJECT).size());
+		}));
+	}
+
+	@Test
+	public void upperCaseHashOfTheServiceIsAccepted(final TestContext context) {
+		final Buffer pkg = FakeExercicesService.packageOf("quiz", 100);
+		service.host(ACTIVITY, WIKI, pkg);
+		lying(reply -> reply.put("sha256", reply.getString("sha256").toUpperCase()))
+				.exportPackage(ACTIVITY, WIKI, path()).onComplete(context.asyncAssertSuccess(written ->
+						context.assertEquals(pkg, read(target))));
+	}
+
+	@Test
+	public void upperCaseIdOfANewExerciseIsLowered(final TestContext context) {
+		final String upper = "AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE";
+		replying(ExercicesArchiveClient.IMPORT_SUBJECT, new JsonObject().put("status", "ok").put("activityId", upper))
+				.importPackage(FakeExercicesService.packageOf("quiz", 10), WIKI, "importer")
+				.onComplete(context.asyncAssertSuccess(activityId ->
+						context.assertEquals(upper.toLowerCase(), activityId)));
+	}
+
+	// ------------------------------------------------------------------------------------------
 	// Failures of the service
 	// ------------------------------------------------------------------------------------------
 

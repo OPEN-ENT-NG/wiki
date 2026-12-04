@@ -220,6 +220,29 @@ public class ExercicesArchiveRepositoryEventsTest {
 	}
 
 	@Test
+	public void exportInErrorForOneExerciseGoesOnWithTheNext(final TestContext context) throws IOException {
+		final File dir = exportFolder();
+		service.host(ID_1, WIKI, FakeExercicesService.packageOf("quiz", 100));
+		service.host(ID_2, WIKI_2, FakeExercicesService.packageOf("dictation", 100));
+		delegateExportsInto(dir, true);
+		// the service fails on ID_1 (database or S3)
+		final ExercicesNats failingOnId1 = (subject, message, timeout) -> ID_1.equals(message.getString("activityId"))
+				? Future.succeededFuture(new JsonObject().put("status", "error"))
+				: service.request(subject, message, timeout);
+		events = new ExercicesArchiveRepositoryEvents(delegate,
+				new ExercicesArchiveClient(failingOnId1, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki",
+				vertx.fileSystem(), MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis, explorer);
+
+		final Async async = context.async();
+		events.exportResources(new JsonArray().add(WIKI).add(WIKI_2), true, true, "export", "user", new JsonArray(),
+				folder.getRoot().getAbsolutePath(), "fr", "host", result -> {
+					context.assertEquals(Arrays.asList("Autre wiki", "Documents", "Mon wiki",
+							"exercice_" + WIKI_2 + "_" + ID_2 + ".h5p"), sortedNames(dir));
+					async.complete();
+				});
+	}
+
+	@Test
 	public void exportWithoutTheServiceAnswersAfterOneRequest(final TestContext context) throws IOException {
 		final File dir = exportFolder();
 		service.unavailable = true;
