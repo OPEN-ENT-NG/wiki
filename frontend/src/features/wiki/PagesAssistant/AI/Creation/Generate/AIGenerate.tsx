@@ -2,14 +2,28 @@ import { Flex, Stepper, useEdificeClient } from '@edifice.io/react';
 import { useTranslation } from 'react-i18next';
 import { IconClock } from '@edifice.io/react/icons';
 import Lottie from 'lottie-react';
-import loadingAnimation from '../../../../../../../animations/AILoading.json';
-import { useAISequenceGenerate } from './useAISequenceGenerate';
+import loadingAnimation from '../../../../../../animations/AILoading.json';
+import { AICreationType, useAIGenerate } from './useAIGenerate';
 
-export const AISequenceGenerate = () => {
-  const { structureLoading } = useAISequenceGenerate();
+const STEPPER_CONFIG: Record<
+  AICreationType,
+  { currentStep: number; nbSteps: number }
+> = {
+  sequence: { currentStep: 3, nbSteps: 4 },
+  trace: { currentStep: 1, nbSteps: 3 },
+};
+
+export interface AIGenerateProps {
+  type: AICreationType;
+}
+
+export const AIGenerate = ({ type }: AIGenerateProps) => {
+  const { structureLoading } = useAIGenerate(type);
 
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
+
+  const { currentStep, nbSteps } = STEPPER_CONFIG[type];
 
   return (
     <Flex justify="center">
@@ -17,7 +31,7 @@ export const AISequenceGenerate = () => {
         <div className="my-24">
           {structureLoading && (
             <div>
-              <Stepper currentStep={3} nbSteps={4} />
+              <Stepper currentStep={currentStep} nbSteps={nbSteps} />
               <h2 className="mt-16">
                 {t('wiki.assistant.ai.step3.structure.loading.title', {
                   ns: appCode,
