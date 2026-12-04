@@ -375,7 +375,7 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 					tally.failed++;
 					return Future.succeededFuture();
 				}
-				return client.importPackageFile(pkg.getValue(), wikiId, userId)
+				return client.importPackageFile(pkg.getValue(), wikiId, userId, tally.deadline)
 						.map(newId -> {
 							newIds.put(activityId, newId);
 							tally.done++;
@@ -538,7 +538,8 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 	/** Exercises of one export or import, for the logs. */
 	private static final class Tally {
 		private final LongSupplier clock;
-		private final long deadline;
+		/** Time (of the clock) after which no exercise starts. */
+		final long deadline;
 		private final String what;
 		int done;
 		int skipped;

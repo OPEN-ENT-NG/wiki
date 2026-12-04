@@ -1,6 +1,8 @@
 package net.atos.entng.wiki.exercices;
 
 import io.vertx.core.Future;
+import io.vertx.core.Promise;
+import io.vertx.core.Vertx;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.file.AsyncFile;
 import io.vertx.core.file.FileSystem;
@@ -13,6 +15,8 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 
 /**
@@ -35,6 +39,9 @@ import java.util.regex.Pattern;
  * On the three subjects, {@code {status: "rejected", reason}} (invalid request, chunk over the
  * limit, refused package…) and {@code {status: "error"}} (failure of the service) only fail
  * the exercise concerned. Ids and hashes are compared in lower case.
+ * The import is idempotent by upload: a full import queue ({@code archive.busy}) is asked
+ * again after 2, 5 then 10 seconds, and an import without reply in time once more, with the
+ * same upload and without sending its chunks again, as long as the deadline allows.
  * A package is never held in memory beyond its size limit: the export writes each chunk to
  * the file as it comes, the import checks the size of the file before reading it.
  */
@@ -49,23 +56,43 @@ public class ExercicesArchiveClient {
 	private static final String STATUS_OK = "ok";
 	private static final String STATUS_NOT_FOUND = "not-found";
 	private static final Pattern SHA256 = Pattern.compile("^[0-9a-f]{64}$");
+	/** Waits before asking again an import refused with {@code archive.busy}. */
+	static final long[] BUSY_DELAYS = {2000L, 5000L, 10000L};
+	private static final String REASON_BUSY = "archive.busy";
 
 	private final ExercicesNats nats;
 	private final FileSystem fs;
+	private final Function<Long, Future<Void>> sleep;
+	private final LongSupplier clock;
+	private final long[] busyDelays;
 	private final long timeout;
 	private final long importTimeout;
 	private final long maxSize;
 
 	/**
-	 * @param fs            where packages are written (export) and read (import)
+	 * @param vertx         its file system holds the packages (written on export, read on
+	 *                      import), its timers space the imports asked again
 	 * @param timeout       milliseconds to wait for a chunk (export or upload)
 	 * @param importTimeout milliseconds to wait for the import of an uploaded package
 	 * @param maxSize       largest package accepted, in bytes, either way
 	 */
-	public ExercicesArchiveClient(final ExercicesNats nats, final FileSystem fs, final long timeout,
+	public ExercicesArchiveClient(final ExercicesNats nats, final Vertx vertx, final long timeout,
 								  final long importTimeout, final long maxSize) {
+		this(nats, vertx.fileSystem(), delay -> {
+			final Promise<Void> waited = Promise.promise();
+			vertx.setTimer(delay, id -> waited.complete());
+			return waited.future();
+		}, System::currentTimeMillis, BUSY_DELAYS, timeout, importTimeout, maxSize);
+	}
+
+	ExercicesArchiveClient(final ExercicesNats nats, final FileSystem fs, final Function<Long, Future<Void>> sleep,
+						   final LongSupplier clock, final long[] busyDelays, final long timeout,
+						   final long importTimeout, final long maxSize) {
 		this.nats = nats;
 		this.fs = fs;
+		this.sleep = sleep;
+		this.clock = clock;
+		this.busyDelays = busyDelays;
 		this.timeout = timeout;
 		this.importTimeout = importTimeout;
 		this.maxSize = maxSize;
@@ -96,7 +123,8 @@ public class ExercicesArchiveClient {
 	 * @return the id of the new exercise; fails when the file is refused, the service rejects
 	 * the package or does not answer
 	 */
-	public Future<String> importPackageFile(final String path, final String wikiId, final String userId) {
+	public Future<String> importPackageFile(final String path, final String wikiId, final String userId,
+											final long deadline) {
 		return fs.lprops(path).compose(props -> {
 			if (!props.isRegularFile() || props.isSymbolicLink()) {
 				return Future.<Buffer>failedFuture(new IllegalStateException("not a regular file"));
@@ -106,7 +134,7 @@ public class ExercicesArchiveClient {
 			}
 			return fs.readFile(path);
 		}).compose(pkg -> ExercicesArchiveFiles.isZip(pkg)
-				? importPackage(pkg, wikiId, userId)
+				? importPackage(pkg, wikiId, userId, deadline)
 				: Future.failedFuture(new IllegalStateException("not a package")));
 	}
 
@@ -118,6 +146,14 @@ public class ExercicesArchiveClient {
 	 * not answer
 	 */
 	public Future<String> importPackage(final Buffer pkg, final String wikiId, final String userId) {
+		return importPackage(pkg, wikiId, userId, Long.MAX_VALUE);
+	}
+
+	/**
+	 * @param deadline time (of the clock) after which an import is no longer asked again
+	 */
+	public Future<String> importPackage(final Buffer pkg, final String wikiId, final String userId,
+										final long deadline) {
 		if (pkg == null || pkg.length() == 0) {
 			return Future.failedFuture(new IllegalStateException("empty package"));
 		}
@@ -129,21 +165,43 @@ public class ExercicesArchiveClient {
 		// hashed chunk by chunk, so that a large package does not hold the event loop at once
 		final MessageDigest digest = newDigest();
 		return upload(uploadId, pkg, 0, chunks, digest)
-				.compose(v -> nats.request(IMPORT_SUBJECT, new JsonObject()
+				.compose(v -> requestImport(new JsonObject()
 						.put("uploadId", uploadId)
 						.put("chunks", chunks)
 						.put("size", pkg.length())
 						.put("sha256", hex(digest.digest()))
 						.put("userId", userId)
 						.put("application", APPLICATION)
-						.put("resourceId", wikiId), importTimeout))
-				.compose(reply -> {
-					final String activityId = reply.getString("activityId");
-					if (STATUS_OK.equals(reply.getString("status")) && ExercicesActivityIds.isActivityId(activityId)) {
-						return Future.succeededFuture(activityId.toLowerCase(Locale.ROOT));
-					}
-					return Future.failedFuture(refused(IMPORT_SUBJECT, reply));
-				});
+						.put("resourceId", wikiId), deadline, 0, false));
+	}
+
+	/**
+	 * Asks for the import of an uploaded package. The service keeps the chunks and answers the
+	 * same for the same upload: a full queue is asked again after a growing delay, a missing
+	 * reply once, within the deadline.
+	 *
+	 * @param busy     times the queue was full so far
+	 * @param timedOut whether one request already got no reply in time
+	 */
+	private Future<String> requestImport(final JsonObject request, final long deadline, final int busy,
+										 final boolean timedOut) {
+		return nats.request(IMPORT_SUBJECT, request, importTimeout).transform(ar -> {
+			if (ar.failed()) {
+				return ar.cause() instanceof ExercicesTimeoutException && !timedOut && clock.getAsLong() < deadline
+						? requestImport(request, deadline, busy, true)
+						: Future.failedFuture(ar.cause());
+			}
+			final JsonObject reply = ar.result();
+			final String activityId = reply.getString("activityId");
+			if (STATUS_OK.equals(reply.getString("status")) && ExercicesActivityIds.isActivityId(activityId)) {
+				return Future.succeededFuture(activityId.toLowerCase(Locale.ROOT));
+			}
+			if (REASON_BUSY.equals(reply.getString("reason")) && busy < busyDelays.length
+					&& clock.getAsLong() + busyDelays[busy] <= deadline) {
+				return sleep.apply(busyDelays[busy]).compose(v -> requestImport(request, deadline, busy + 1, timedOut));
+			}
+			return Future.failedFuture(refused(IMPORT_SUBJECT, reply));
+		});
 	}
 
 	private Future<Void> upload(final String uploadId, final Buffer pkg, final int index, final int chunks,

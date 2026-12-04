@@ -92,7 +92,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 				.thenReturn(Future.succeededFuture(new IExplorerPluginClient.IndexResponse(1, 0)));
 		service = new FakeExercicesService();
 		events = new ExercicesArchiveRepositoryEvents(delegate,
-				new ExercicesArchiveClient(service, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
+				new ExercicesArchiveClient(service, vertx, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
 				MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis, explorer);
 	}
 
@@ -205,7 +205,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 		service.host(ID_2, WIKI_2, FakeExercicesService.packageOf("dictation", 100));
 		delegateExportsInto(dir, true);
 		events = new ExercicesArchiveRepositoryEvents(delegate,
-				new ExercicesArchiveClient(service, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
+				new ExercicesArchiveClient(service, vertx, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
 				MongoDb.getInstance(), 1, 60000L, System::currentTimeMillis, explorer);
 
 		final Async async = context.async();
@@ -230,7 +230,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 				? Future.succeededFuture(new JsonObject().put("status", "error"))
 				: service.request(subject, message, timeout);
 		events = new ExercicesArchiveRepositoryEvents(delegate,
-				new ExercicesArchiveClient(failingOnId1, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki",
+				new ExercicesArchiveClient(failingOnId1, vertx, 1000L, 5000L, 10L * CHUNK), "wiki",
 				vertx.fileSystem(), MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis, explorer);
 
 		final Async async = context.async();
@@ -365,19 +365,19 @@ public class ExercicesArchiveRepositoryEventsTest {
 		delegateImports(WIKI, NEW_WIKI);
 		storedWiki = new JsonObject().put("_id", NEW_WIKI).put("pages", new JsonArray().add(page("p1", ID_1, ID_2)));
 		final int[] imports = {0};
-		// the first import gets no reply in time, the next one goes on
+		// the first import gets no reply in time, twice (it is asked once more), the next one goes on
 		final ExercicesNats slowFirstImport = (subject, message, timeout) ->
-				ExercicesArchiveClient.IMPORT_SUBJECT.equals(subject) && imports[0]++ == 0
+				ExercicesArchiveClient.IMPORT_SUBJECT.equals(subject) && imports[0]++ < 2
 						? io.vertx.core.Future.failedFuture(new ExercicesTimeoutException("no reply in time", null))
 						: service.request(subject, message, timeout);
 		events = new ExercicesArchiveRepositoryEvents(delegate,
-				new ExercicesArchiveClient(slowFirstImport, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
+				new ExercicesArchiveClient(slowFirstImport, vertx, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
 				MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis, explorer);
 
 		final Async async = context.async();
 		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,
 				result -> {
-					context.assertEquals(2, imports[0]);
+					context.assertEquals(3, imports[0]);
 					context.assertEquals(1, service.hosts.size());
 					final String newId = service.hosts.keySet().iterator().next();
 					final String set = updates().get(0).getJsonObject("objNew").getJsonObject("$set").encode();
@@ -436,7 +436,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 			return service.request(subject, message, timeout);
 		};
 		return new ExercicesArchiveRepositoryEvents(delegate,
-				new ExercicesArchiveClient(slow, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
+				new ExercicesArchiveClient(slow, vertx, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
 				MongoDb.getInstance(), 200, timeLimit, () -> now[0], explorer);
 	}
 
@@ -562,7 +562,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 		delegateImports(WIKI, NEW_WIKI);
 		storedWiki = new JsonObject().put("_id", NEW_WIKI).put("pages", new JsonArray().add(page("p1", ID_1, ID_2)));
 		events = new ExercicesArchiveRepositoryEvents(delegate,
-				new ExercicesArchiveClient(service, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
+				new ExercicesArchiveClient(service, vertx, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
 				MongoDb.getInstance(), 1, 60000L, System::currentTimeMillis, explorer);
 
 		final Async async = context.async();
