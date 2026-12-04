@@ -29,6 +29,9 @@ import io.vertx.core.json.JsonObject;
 import net.atos.entng.wiki.broker.AIWikiGeneratorListenerImpl;
 import net.atos.entng.wiki.config.WikiConfig;
 import net.atos.entng.wiki.controllers.WikiController;
+import net.atos.entng.wiki.exercices.DefaultExercicesHostStore;
+import net.atos.entng.wiki.exercices.ExercicesHostBrokerListenerImpl;
+import net.atos.entng.wiki.exercices.ExercicesHostService;
 import net.atos.entng.wiki.explorer.WikiExplorerPlugin;
 import net.atos.entng.wiki.listeners.ResourceBrokerListenerImpl;
 import net.atos.entng.wiki.service.WikiRepositoryEvents;
@@ -155,9 +158,22 @@ public class Wiki extends BaseServer {
             BrokerProxyUtils.addBrokerProxy(new ShareBrokerListenerImpl(this.securedActions, shareService), vertx, new AddressParameter("application", "wiki"));
             // add broker listener for wiki ai service
             listeners.add(new AIWikiGeneratorListenerImpl(vertx, platformId, wikiService));
+            // add broker listener for the rights of the Exercices service on the exercises of a wiki
+            if (isExercicesBrokerEnabled()) {
+                listeners.add(new ExercicesHostBrokerListenerImpl(vertx, new ExercicesHostService(
+                        new DefaultExercicesHostStore(WIKI_COLLECTION, this.plugin.getSecuredActions()))));
+            }
             List<Future<Void>> futureListeners = listeners.stream().map(ENTBrokerListener::start).collect(Collectors.toList());
             return Future.all(futureListeners).mapEmpty();
         });
+    }
+
+    /**
+     * Exercises in wiki pages talk to the Exercices service over NATS: off when the broker is
+     * disabled, or with {@code "exercices-enabled": false} on platforms without that service.
+     */
+    private boolean isExercicesBrokerEnabled() {
+        return config.getBoolean("broker-enabled", true) && config.getBoolean("exercices-enabled", true);
     }
 
     private Optional<JsonObject> getContentTransformerConfig(final String contentTransformerRawConfig) {
