@@ -32,6 +32,9 @@ import java.util.regex.Pattern;
  *   application, resourceId}}, reply {@code {status: "ok", activityId}} or
  *   {@code {status: "rejected", reason}}.</li>
  * </ul>
+ * On the three subjects, {@code {status: "rejected", reason}} (invalid request, chunk over the
+ * limit, refused package…) and {@code {status: "error"}} (failure of the service) only fail
+ * the exercise concerned. Ids and hashes are compared in lower case.
  * A package is never held in memory beyond its size limit: the export writes each chunk to
  * the file as it comes, the import checks the size of the file before reading it.
  */
@@ -45,7 +48,6 @@ public class ExercicesArchiveClient {
 
 	private static final String STATUS_OK = "ok";
 	private static final String STATUS_NOT_FOUND = "not-found";
-	private static final String STATUS_REJECTED = "rejected";
 	private static final Pattern SHA256 = Pattern.compile("^[0-9a-f]{64}$");
 
 	private final ExercicesNats nats;
@@ -136,15 +138,11 @@ public class ExercicesArchiveClient {
 						.put("application", APPLICATION)
 						.put("resourceId", wikiId), importTimeout))
 				.compose(reply -> {
-					final String status = reply.getString("status");
 					final String activityId = reply.getString("activityId");
-					if (STATUS_OK.equals(status) && ExercicesActivityIds.isActivityId(activityId)) {
-						return Future.succeededFuture(activityId);
+					if (STATUS_OK.equals(reply.getString("status")) && ExercicesActivityIds.isActivityId(activityId)) {
+						return Future.succeededFuture(activityId.toLowerCase(Locale.ROOT));
 					}
-					if (STATUS_REJECTED.equals(status)) {
-						return Future.failedFuture(new IllegalStateException("rejected: " + reply.getString("reason")));
-					}
-					return Future.failedFuture(new IllegalStateException("unexpected import reply " + status));
+					return Future.failedFuture(refused(IMPORT_SUBJECT, reply));
 				});
 	}
 
@@ -162,7 +160,7 @@ public class ExercicesArchiveClient {
 				.put("data", Base64.getEncoder().encodeToString(data));
 		return chunkRequest(UPLOAD_SUBJECT, request).compose(reply -> STATUS_OK.equals(reply.getString("status"))
 				? upload(uploadId, pkg, index + 1, chunks, digest)
-				: Future.failedFuture(new IllegalStateException("chunk " + index + " refused: " + reply.getString("status"))));
+				: Future.failedFuture(refused(UPLOAD_SUBJECT + " (chunk " + index + ")", reply)));
 	}
 
 	private Future<Boolean> download(final String activityId, final String wikiId, final String path) {
@@ -237,7 +235,7 @@ public class ExercicesArchiveClient {
 				return Future.succeededFuture(null);
 			}
 			if (!STATUS_OK.equals(status)) {
-				return Future.failedFuture(new IllegalStateException("unexpected export reply " + status));
+				return Future.failedFuture(refused(EXPORT_SUBJECT + " (offset " + offset + ")", reply));
 			}
 			try {
 				return Future.succeededFuture(new Chunk(reply));
@@ -245,6 +243,16 @@ public class ExercicesArchiveClient {
 				return Future.failedFuture(new IllegalStateException("invalid export reply at offset " + offset));
 			}
 		});
+	}
+
+	/**
+	 * A reply other than {@code ok}: {@code rejected} with its reason, {@code error}, or
+	 * anything unexpected. It only fails the exercise concerned.
+	 */
+	private static IllegalStateException refused(final String subject, final JsonObject reply) {
+		final String status = reply.getString("status");
+		final String reason = reply.getString("reason");
+		return new IllegalStateException(subject + ": " + status + (reason == null ? "" : " " + reason));
 	}
 
 	/**
