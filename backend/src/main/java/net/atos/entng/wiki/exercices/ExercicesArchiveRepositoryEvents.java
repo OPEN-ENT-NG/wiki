@@ -12,11 +12,15 @@ import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
+import org.entcore.common.explorer.IExplorerPluginClient;
+import org.entcore.common.explorer.to.ExplorerReindexResourcesRequest;
 import org.entcore.common.user.ExportResourceResult;
 import org.entcore.common.user.RepositoryEvents;
+import org.entcore.common.user.UserInfos;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,7 +28,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.LongSupplier;
 
-import static com.mongodb.client.model.Filters.and;
 import static com.mongodb.client.model.Filters.eq;
 
 /**
@@ -47,10 +50,14 @@ import static com.mongodb.client.model.Filters.eq;
  */
 public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 	private static final Logger log = LoggerFactory.getLogger(ExercicesArchiveRepositoryEvents.class);
+	/** As ExplorerRepositoryEvents after an import. */
+	private static final int REINDEX_TIMES = 5;
+	private static final int REINDEX_DELAY = 1000;
 	private static final JsonObject PAGES_PROJECTION = new JsonObject()
 			.put("pages._id", 1)
 			.put("pages.content", 1)
-			.put("pages.jsonContent", 1);
+			.put("pages.jsonContent", 1)
+			.put("pages.modified", 1);
 
 	private final RepositoryEvents delegate;
 	private final ExercicesArchiveClient client;
@@ -60,23 +67,26 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 	private final int maxPerWiki;
 	private final long timeLimit;
 	private final LongSupplier clock;
+	private final IExplorerPluginClient explorer;
 
 	/**
 	 * @param maxPerWiki most exercises exported or imported for one wiki; the next ones are
 	 *                   given up
 	 * @param timeLimit  milliseconds for all the exercises of one export or import; the
 	 *                   exercises not started by then are given up
+	 * @param explorer   explorer of the wikis, told when the pages of an imported wiki change
 	 */
 	public ExercicesArchiveRepositoryEvents(final RepositoryEvents delegate, final ExercicesArchiveClient client,
 											final String collection, final Vertx vertx, final int maxPerWiki,
-											final long timeLimit) {
+											final long timeLimit, final IExplorerPluginClient explorer) {
 		this(delegate, client, collection, vertx.fileSystem(), MongoDb.getInstance(), maxPerWiki, timeLimit,
-				System::currentTimeMillis);
+				System::currentTimeMillis, explorer);
 	}
 
 	ExercicesArchiveRepositoryEvents(final RepositoryEvents delegate, final ExercicesArchiveClient client,
 									 final String collection, final FileSystem fs, final MongoDb mongo,
-									 final int maxPerWiki, final long timeLimit, final LongSupplier clock) {
+									 final int maxPerWiki, final long timeLimit, final LongSupplier clock,
+									 final IExplorerPluginClient explorer) {
 		this.delegate = delegate;
 		this.client = client;
 		this.collection = collection;
@@ -85,6 +95,7 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 		this.maxPerWiki = maxPerWiki;
 		this.timeLimit = timeLimit;
 		this.clock = clock;
+		this.explorer = explorer;
 	}
 
 	// ------------------------------------------------------------------------------------------
@@ -238,7 +249,11 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 				report -> {
 					Future<Void> imported;
 					try {
-						imported = importPackages(importPath, userId, report);
+						final UserInfos importer = new UserInfos();
+						importer.setUserId(userId);
+						importer.setLogin(userLogin);
+						importer.setFirstName(userName);
+						imported = importPackages(importPath, importer, report);
 					} catch (RuntimeException e) {
 						imported = Future.failedFuture(e);
 					}
@@ -255,7 +270,7 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 	 * Imports the packages of the archive for the wikis imported, then replaces the old ids
 	 * of the imported exercises in the pages of each new wiki.
 	 */
-	Future<Void> importPackages(final String importPath, final String userId, final JsonObject report) {
+	Future<Void> importPackages(final String importPath, final UserInfos importer, final JsonObject report) {
 		final Map<String, String> wikiIds = importedWikiIds(report, collection);
 		if (wikiIds.isEmpty() || importPath == null) {
 			return Future.succeededFuture();
@@ -274,7 +289,7 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 			for (final Map.Entry<String, Map<String, String>> wiki : packagesByWiki.entrySet()) {
 				final String newWikiId = wikiIds.get(wiki.getKey());
 				chain = chain
-						.compose(v -> importWiki(newWikiId, wiki.getValue(), userId, tally))
+						.compose(v -> importWiki(newWikiId, wiki.getValue(), importer, tally))
 						// already logged: the next wikis go on
 						.recover(e -> Future.succeededFuture());
 			}
@@ -293,7 +308,7 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 	 *
 	 * @param packages package file by former exercise id
 	 */
-	private Future<Void> importWiki(final String wikiId, final Map<String, String> packages, final String userId,
+	private Future<Void> importWiki(final String wikiId, final Map<String, String> packages, final UserInfos importer,
 									final Tally tally) {
 		return readPages(wikiId).compose(pages -> {
 			if (pages == null) {
@@ -317,8 +332,8 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 			for (final String activityId : limited(wikiId, referenced, tally)) {
 				selected.put(activityId, packages.get(activityId));
 			}
-			return importWikiPackages(wikiId, selected, userId, tally)
-					.compose(newIds -> replaceInWiki(wikiId, pages, newIds));
+			return importWikiPackages(wikiId, selected, importer.getUserId(), tally)
+					.compose(newIds -> replaceInWiki(wikiId, pages, newIds, importer));
 		});
 	}
 
@@ -383,43 +398,122 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 		return chain.map(v -> newIds);
 	}
 
-	/** Replaces the old ids by the new ones in the pages of a wiki, page by page. */
-	private Future<Void> replaceInWiki(final String wikiId, final JsonArray pages, final Map<String, String> newIds) {
+	/**
+	 * Replaces the old ids by the new ones in the pages of a wiki, page by page, then tells the
+	 * explorer, as a page update of the wiki does.
+	 */
+	private Future<Void> replaceInWiki(final String wikiId, final JsonArray pages, final Map<String, String> newIds,
+									   final UserInfos importer) {
 		if (newIds.isEmpty()) {
 			return Future.succeededFuture();
 		}
+		final List<Boolean> updated = new ArrayList<>();
 		Future<Void> chain = Future.succeededFuture();
 		for (final Object page : pages) {
-			if (page instanceof JsonObject && ((JsonObject) page).getValue("_id") instanceof String
-					&& ExercicesActivityIds.replaceInPage((JsonObject) page, newIds)) {
-				chain = chain.compose(v -> updatePage(wikiId, (JsonObject) page).recover(e -> {
-					log.error("Ids of the exercises imported in wiki " + wikiId + " not replaced in "
-							+ e.getMessage());
-					return Future.succeededFuture();
+			if (page instanceof JsonObject && ((JsonObject) page).getValue("_id") instanceof String) {
+				chain = chain.compose(v -> replaceInPage(wikiId, (JsonObject) page, newIds, true).map(done -> {
+					updated.add(done);
+					return (Void) null;
 				}));
 			}
 		}
-		return chain;
+		return chain.onSuccess(v -> {
+			if (updated.contains(true)) {
+				reindex(wikiId, importer);
+			}
+		});
 	}
 
-	private Future<Void> updatePage(final String wikiId, final JsonObject page) {
-		final JsonObject set = new JsonObject();
-		if (page.getValue("content") != null) {
-			set.put("pages.$.content", page.getValue("content"));
+	/**
+	 * Replaces the ids in one page, only if it has not changed since it was read
+	 * ({@code content} and {@code modified}, which every write of a page content sets); when
+	 * it has, reads it again and tries once more.
+	 *
+	 * @return whether the page was updated
+	 */
+	private Future<Boolean> replaceInPage(final String wikiId, final JsonObject page, final Map<String, String> newIds,
+										  final boolean retry) {
+		final JsonObject replaced = page.copy();
+		if (!ExercicesActivityIds.replaceInPage(replaced, newIds)) {
+			return Future.succeededFuture(false);
 		}
-		if (page.getValue("jsonContent") != null) {
-			set.put("pages.$.jsonContent", page.getValue("jsonContent"));
+		final String pageId = page.getString("_id");
+		return compareAndSetPage(wikiId, page, replaced).compose(done -> {
+			if (done || !retry) {
+				if (!done) {
+					log.error("Ids of the exercises imported in wiki " + wikiId + " not replaced in page " + pageId
+							+ ": it keeps changing");
+				}
+				return Future.succeededFuture(done);
+			}
+			return readPages(wikiId).compose(pages -> {
+				final JsonObject fresh = findPage(pages, pageId);
+				return fresh == null ? Future.succeededFuture(false) : replaceInPage(wikiId, fresh, newIds, false);
+			});
+		}).recover(e -> {
+			log.error("Ids of the exercises imported in wiki " + wikiId + " not replaced in page " + pageId + ": "
+					+ e.getMessage());
+			return Future.succeededFuture(false);
+		});
+	}
+
+	/** @return whether the page, still as read, was updated */
+	private Future<Boolean> compareAndSetPage(final String wikiId, final JsonObject read, final JsonObject replaced) {
+		final JsonObject criteria = new JsonObject()
+				.put("_id", wikiId)
+				.put("pages", new JsonObject().put("$elemMatch", new JsonObject()
+						.put("_id", read.getString("_id"))
+						// null also matches a missing field
+						.put("content", read.getValue("content"))
+						.put("modified", read.getValue("modified"))));
+		final JsonObject now = MongoDb.now();
+		final JsonObject set = new JsonObject()
+				.put("pages.$.modified", now)
+				.put("modified", now);
+		if (replaced.getValue("content") != null) {
+			set.put("pages.$.content", replaced.getValue("content"));
 		}
-		final Promise<Void> promise = Promise.promise();
-		mongo.update(collection, MongoQueryBuilder.build(and(eq("_id", wikiId), eq("pages._id", page.getString("_id")))),
-				new JsonObject().put("$set", set), message -> {
-					if ("ok".equals(message.body().getString("status"))) {
-						promise.complete();
-					} else {
-						promise.fail("page " + page.getString("_id") + " not updated: " + message.body().getString("message"));
-					}
-				});
+		if (replaced.getValue("jsonContent") != null) {
+			set.put("pages.$.jsonContent", replaced.getValue("jsonContent"));
+		}
+		final Promise<Boolean> promise = Promise.promise();
+		mongo.update(collection, criteria, new JsonObject().put("$set", set), message -> {
+			final JsonObject body = message.body();
+			if ("ok".equals(body.getString("status"))) {
+				final Object number = body.getValue("number");
+				promise.complete(number instanceof Number && ((Number) number).longValue() > 0);
+			} else {
+				promise.fail(body.getString("message", "page not updated"));
+			}
+		});
 		return promise.future();
+	}
+
+	private static JsonObject findPage(final JsonArray pages, final String pageId) {
+		if (pages != null) {
+			for (final Object page : pages) {
+				if (page instanceof JsonObject && pageId.equals(((JsonObject) page).getValue("_id"))) {
+					return (JsonObject) page;
+				}
+			}
+		}
+		return null;
+	}
+
+	/** The wiki modification date changed: the explorer indexes it (never its page contents). */
+	private void reindex(final String wikiId, final UserInfos importer) {
+		if (explorer == null) {
+			return;
+		}
+		try {
+			final Future<?> reindexed = explorer.tryReindex(importer,
+					new ExplorerReindexResourcesRequest(Collections.singleton(wikiId)), REINDEX_TIMES, REINDEX_DELAY);
+			if (reindexed != null) {
+				reindexed.onFailure(e -> log.warn("Wiki " + wikiId + " not reindexed after its exercises: " + e.getMessage()));
+			}
+		} catch (RuntimeException e) {
+			log.warn("Wiki " + wikiId + " not reindexed after its exercises: " + e.getMessage());
+		}
 	}
 
 	/** Former id to new id of the documents imported in a collection, from the import report. */

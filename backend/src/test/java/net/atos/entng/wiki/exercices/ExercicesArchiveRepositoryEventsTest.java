@@ -9,6 +9,8 @@ import io.vertx.core.json.JsonObject;
 import io.vertx.ext.unit.Async;
 import io.vertx.ext.unit.TestContext;
 import io.vertx.ext.unit.junit.VertxUnitRunner;
+import io.vertx.core.Future;
+import org.entcore.common.explorer.IExplorerPluginClient;
 import org.entcore.common.user.ExportResourceResult;
 import org.entcore.common.user.RepositoryEvents;
 import org.junit.After;
@@ -21,7 +23,10 @@ import org.junit.runner.RunWith;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -29,8 +34,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @RunWith(VertxUnitRunner.class)
 public class ExercicesArchiveRepositoryEventsTest {
@@ -56,6 +66,11 @@ public class ExercicesArchiveRepositoryEventsTest {
 	private JsonObject storedWiki;
 	/** Requests received by the fake persistor. */
 	private final List<JsonObject> mongoRequests = new ArrayList<>();
+	/** Documents modified by the next updates (1 when empty). */
+	private final Deque<Integer> updated = new ArrayDeque<>();
+	/** Run after each update, before its reply. */
+	private Runnable afterUpdate = () -> {};
+	private IExplorerPluginClient explorer;
 
 	@Before
 	public void setUp() {
@@ -65,15 +80,20 @@ public class ExercicesArchiveRepositoryEventsTest {
 			if ("findone".equals(message.body().getString("action"))) {
 				message.reply(new JsonObject().put("status", "ok").put("result", storedWiki));
 			} else {
-				message.reply(new JsonObject().put("status", "ok").put("number", 1));
+				final int number = updated.isEmpty() ? 1 : updated.poll();
+				afterUpdate.run();
+				message.reply(new JsonObject().put("status", "ok").put("number", (long) number));
 			}
 		});
 		MongoDb.getInstance().init(vertx.eventBus(), MONGO_ADDRESS);
 		delegate = mock(RepositoryEvents.class);
+		explorer = mock(IExplorerPluginClient.class);
+		when(explorer.tryReindex(any(), any(), anyInt(), anyInt()))
+				.thenReturn(Future.succeededFuture(new IExplorerPluginClient.IndexResponse(1, 0)));
 		service = new FakeExercicesService();
 		events = new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(service, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis);
+				MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis, explorer);
 	}
 
 	@After
@@ -186,7 +206,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 		delegateExportsInto(dir, true);
 		events = new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(service, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance(), 1, 60000L, System::currentTimeMillis);
+				MongoDb.getInstance(), 1, 60000L, System::currentTimeMillis, explorer);
 
 		final Async async = context.async();
 		events.exportResources(new JsonArray().add(WIKI).add(WIKI_2), true, true, "export", "user", new JsonArray(),
@@ -301,7 +321,17 @@ public class ExercicesArchiveRepositoryEventsTest {
 					final JsonObject expected = page("p1", newId, ID_2);
 					context.assertEquals(expected.getString("content"), set.getString("pages.$.content"));
 					context.assertEquals(expected.getJsonObject("jsonContent"), set.getJsonObject("pages.$.jsonContent"));
-					context.assertFalse(updates.get(0).encode().contains(ID_1));
+					context.assertFalse(updates.get(0).getJsonObject("objNew").encode().contains(ID_1));
+					// only if the page has not changed since it was read
+					final JsonObject read = storedWiki.getJsonArray("pages").getJsonObject(0);
+					context.assertEquals(new JsonObject().put("_id", NEW_WIKI).put("pages", new JsonObject()
+							.put("$elemMatch", new JsonObject().put("_id", "p1").put("content", read.getString("content"))
+									.put("modified", read.getValue("modified")))), criteria);
+					// dated as any page update, and told to the explorer
+					context.assertTrue(set.getValue("pages.$.modified") instanceof JsonObject);
+					context.assertEquals(set.getValue("pages.$.modified"), set.getValue("modified"));
+					verify(explorer).tryReindex(any(), argThat(request -> request.getIds().equals(
+							Collections.singleton(NEW_WIKI))), anyInt(), anyInt());
 					async.complete();
 				});
 	}
@@ -319,7 +349,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 						: service.request(subject, message, timeout);
 		events = new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(slowFirstImport, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis);
+				MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis, explorer);
 
 		final Async async = context.async();
 		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,
@@ -384,7 +414,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 		};
 		return new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(slow, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance(), 200, timeLimit, () -> now[0]);
+				MongoDb.getInstance(), 200, timeLimit, () -> now[0], explorer);
 	}
 
 	@Test
@@ -420,6 +450,52 @@ public class ExercicesArchiveRepositoryEventsTest {
 				folder.getRoot().getAbsolutePath(), "fr", "host", result -> {
 					context.assertTrue(result.isOk());
 					context.assertEquals(1, service.requests.size());
+					async.complete();
+				});
+	}
+
+	@Test
+	public void pageChangedMeanwhileIsReadAgainBeforeItsIdsAreReplaced(final TestContext context) throws IOException {
+		final File dir = importFolder(FakeExercicesService.packageOf("quiz", 10), FakeExercicesService.packageOf("quiz2", 10));
+		delegateImports(WIKI, NEW_WIKI);
+		storedWiki = new JsonObject().put("_id", NEW_WIKI).put("pages", new JsonArray().add(page("p1", ID_1)));
+		// edited between the read and the update: the update finds nothing
+		final JsonObject edited = page("p1", ID_1).put("content", block(ID_1) + "<p>edited</p>")
+				.put("modified", new JsonObject().put("$date", 1700000000000L));
+		updated.add(0);
+		afterUpdate = () -> storedWiki = new JsonObject().put("_id", NEW_WIKI).put("pages", new JsonArray().add(edited));
+
+		final Async async = context.async();
+		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,
+				result -> {
+					final String newId = service.hosts.keySet().iterator().next();
+					final List<JsonObject> updates = updates();
+					context.assertEquals(2, updates.size());
+					final JsonObject retried = updates.get(1);
+					context.assertEquals(block(ID_1) + "<p>edited</p>", retried.getJsonObject("criteria")
+							.getJsonObject("pages").getJsonObject("$elemMatch").getString("content"));
+					context.assertEquals(new JsonObject().put("$date", 1700000000000L), retried.getJsonObject("criteria")
+							.getJsonObject("pages").getJsonObject("$elemMatch").getValue("modified"));
+					context.assertEquals(block(newId) + "<p>edited</p>",
+							retried.getJsonObject("objNew").getJsonObject("$set").getString("pages.$.content"));
+					async.complete();
+				});
+	}
+
+	@Test
+	public void pageThatKeepsChangingKeepsItsIds(final TestContext context) throws IOException {
+		final File dir = importFolder(FakeExercicesService.packageOf("quiz", 10), FakeExercicesService.packageOf("quiz2", 10));
+		delegateImports(WIKI, NEW_WIKI);
+		storedWiki = new JsonObject().put("_id", NEW_WIKI).put("pages", new JsonArray().add(page("p1", ID_1)));
+		updated.add(0);
+		updated.add(0);
+
+		final Async async = context.async();
+		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,
+				result -> {
+					// read, update refused, read again, update refused: given up, nothing to reindex
+					context.assertEquals(2, updates().size());
+					verify(explorer, never()).tryReindex(any(), any(), anyInt(), anyInt());
 					async.complete();
 				});
 	}
@@ -464,7 +540,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 		storedWiki = new JsonObject().put("_id", NEW_WIKI).put("pages", new JsonArray().add(page("p1", ID_1, ID_2)));
 		events = new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(service, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance(), 1, 60000L, System::currentTimeMillis);
+				MongoDb.getInstance(), 1, 60000L, System::currentTimeMillis, explorer);
 
 		final Async async = context.async();
 		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,
