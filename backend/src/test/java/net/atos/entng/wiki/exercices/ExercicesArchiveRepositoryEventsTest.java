@@ -72,7 +72,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 		delegate = mock(RepositoryEvents.class);
 		service = new FakeExercicesService();
 		events = new ExercicesArchiveRepositoryEvents(delegate,
-				new ExercicesArchiveClient(service, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
+				new ExercicesArchiveClient(service, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
 				MongoDb.getInstance());
 	}
 
@@ -296,7 +296,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 						? io.vertx.core.Future.failedFuture(new ExercicesTimeoutException("no reply in time", null))
 						: service.request(subject, message, timeout);
 		events = new ExercicesArchiveRepositoryEvents(delegate,
-				new ExercicesArchiveClient(slowFirstImport, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
+				new ExercicesArchiveClient(slowFirstImport, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
 				MongoDb.getInstance());
 
 		final Async async = context.async();
