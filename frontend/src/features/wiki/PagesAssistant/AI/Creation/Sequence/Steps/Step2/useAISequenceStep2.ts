@@ -105,7 +105,7 @@ export const useAISequenceStep2 = () => {
     );
   };
 
-  const handlePreviousClick = () => {
+  const handleBackButtonClick = () => {
     navigate(`/id/${params.wikiId}/pages/assistant/ai/creation/sequence/step1`);
   };
 
@@ -123,7 +123,7 @@ export const useAISequenceStep2 = () => {
     handleAccrocheChange,
     handleDifficultiesChange,
     handleInclusionChange,
-    handlePreviousClick,
+    handleBackButtonClick,
     onSubmit,
   };
 };

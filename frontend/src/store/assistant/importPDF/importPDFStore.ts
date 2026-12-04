@@ -1,14 +1,14 @@
 import { createStore, useStore } from 'zustand';
-import { PageStructure } from '~/services/api/assistant/assistant.types';
+import { GeneratedPageStructure } from '~/services/api/assistant/assistant.types';
 
 interface State {
-  pagesStructure: PageStructure[];
+  pagesStructure: GeneratedPageStructure[];
   pdfFileId: string;
 }
 
 type Action = {
   actions: {
-    setPagesStructure: (pagesStructure: PageStructure[]) => void;
+    setPagesStructure: (pagesStructure: GeneratedPageStructure[]) => void;
     setPdfFileId: (pdfFileId: string) => void;
   };
 };
@@ -23,7 +23,7 @@ const initialState: State = {
 const store = createStore<State & Action>()((set) => ({
   ...initialState,
   actions: {
-    setPagesStructure: (pagesStructure: PageStructure[]) =>
+    setPagesStructure: (pagesStructure: GeneratedPageStructure[]) =>
       set({ pagesStructure }),
     setPdfFileId: (pdfFileId: string) => set({ pdfFileId }),
   },

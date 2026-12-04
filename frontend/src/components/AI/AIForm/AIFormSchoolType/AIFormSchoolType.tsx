@@ -17,11 +17,13 @@ export interface AIFormSchoolTypeValues {
 
 export interface AIFormSchoolTypeProps {
   data: SchoolTypeValue[];
+  positionNumber?: number;
   onChange: (schoolTypeValue: SchoolTypeValue) => void;
 }
 
 const AIFormSchoolType = ({
   data,
+  positionNumber,
   onChange: onSchoolTypeChange,
 }: AIFormSchoolTypeProps) => {
   const { control } = useFormContext<AIFormSchoolTypeValues>();
@@ -31,6 +33,7 @@ const AIFormSchoolType = ({
   return (
     <AIFormFieldLayout
       title={t('wiki.assistant.ai.step1.schoolType', "Type d'établissement")}
+      positionNumber={positionNumber}
     >
       <Flex gap="8">
         {data.map((schoolType) => (

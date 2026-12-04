@@ -10,13 +10,15 @@ export interface AIFormPriorKnowledgeValues {
 }
 
 export interface AIFormPriorKnowledgeProps {
-  onChangePriorKnowledge?: (priorKnowledge: string) => void;
+  positionNumber?: number;
   focusOnMount?: boolean;
+  onChangePriorKnowledge?: (priorKnowledge: string) => void;
 }
 
 const AIFormPriorKnowledge = ({
-  onChangePriorKnowledge,
+  positionNumber,
   focusOnMount = false,
+  onChangePriorKnowledge,
 }: AIFormPriorKnowledgeProps) => {
   const { control } = useFormContext<AIFormPriorKnowledgeValues>();
   const { appCode } = useEdificeClient();
@@ -36,7 +38,7 @@ const AIFormPriorKnowledge = ({
 
   return (
     <AIFormFieldLayout
-      number={3}
+      positionNumber={positionNumber}
       title={t(
         'wiki.assistant.ai.form.priorKnowledge.title',
         'Connaisssances antérieures',

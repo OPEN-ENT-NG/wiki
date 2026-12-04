@@ -9,15 +9,17 @@ import { useFormContext } from 'react-hook-form';
 import './AIFormNavigation.css';
 import AIButton from '../../AIButton/AIButton';
 
+export interface AIFormNavigationProps {
+  isFirstStep?: boolean;
+  isFinalStep?: boolean;
+  handleBackButtonClick: () => void;
+}
+
 const AIFormNavigation = ({
   isFirstStep = false,
   isFinalStep = false,
-  handlePreviousClick,
-}: {
-  isFirstStep?: boolean;
-  isFinalStep?: boolean;
-  handlePreviousClick: () => void;
-}) => {
+  handleBackButtonClick,
+}: AIFormNavigationProps) => {
   const { formState } = useFormContext();
 
   const { t } = useTranslation();
@@ -31,7 +33,7 @@ const AIFormNavigation = ({
             variant="ghost"
             color="tertiary"
             leftIcon={<IconRafterLeft />}
-            onClick={handlePreviousClick}
+            onClick={handleBackButtonClick}
           >
             {t('previous')}
           </Button>

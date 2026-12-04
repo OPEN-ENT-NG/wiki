@@ -72,7 +72,7 @@ export const useAISequenceStep1 = () => {
     navigate(`/id/${params.wikiId}/pages/assistant/ai/creation/sequence/step2`);
   };
 
-  const handlePreviousClick = () => {
+  const handleBackButtonClick = () => {
     navigate(`/id/${params.wikiId}/pages/assistant/ai/creation/choose`);
   };
 
@@ -83,7 +83,7 @@ export const useAISequenceStep1 = () => {
     handleLevelChange,
     handleJobFamilyChange,
     handleSubjectChange,
-    handlePreviousClick,
+    handleBackButtonClick,
     onSubmit,
   };
 };

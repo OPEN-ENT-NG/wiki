@@ -29,6 +29,8 @@ export interface AIFormSequenceFieldValues {
 export interface AIFormSequenceFieldProps {
   data: string[];
   sequenceType: AIFormSequenceType;
+  withSeances?: boolean;
+  positionNumber?: number;
   onChangeSequenceType?: (sequenceType: AIFormSequenceType) => void;
   onChangeSequenceProgram?: (sequenceProgram: string) => void;
   onChangeSequenceTheme?: (sequenceTheme: string) => void;
@@ -39,6 +41,8 @@ export interface AIFormSequenceFieldProps {
 const AIFormSequenceField = ({
   data,
   sequenceType,
+  withSeances = true,
+  positionNumber: number,
   onChangeSequenceType,
   onChangeSequenceProgram,
   onChangeSequenceTheme,
@@ -53,7 +57,7 @@ const AIFormSequenceField = ({
   return (
     <AIFormFieldLayout
       title={t('wiki.assistant.ai.form.sequence.title', 'Séquence')}
-      number={1}
+      positionNumber={number}
       withBorder={true}
     >
       {/*
@@ -210,96 +214,99 @@ const AIFormSequenceField = ({
         />
       )}
 
-      {/* Seances */}
-      <Grid className="ai-form-sequence-seances__label">
-        <Grid.Col sm="4" xl="6">
-          <label
-            htmlFor="ai-form-sequence-seances-count"
-            className="ai-form-sequence-seances-nb-label"
-          >
-            {t(
-              'wiki.assistant.ai.form.sequence.seances.nb.label',
-              'Nombre de séances',
-            )}
-          </label>
-        </Grid.Col>
-        <Grid.Col sm="4" xl="6">
-          <span className="ai-form-sequence-seances-duration-label">
-            {t(
-              'wiki.assistant.ai.form.sequence.seances.duration.label',
-              'Durée des séances',
-            )}
-          </span>
-        </Grid.Col>
-      </Grid>
-
-      {/* Seances number */}
-      <Grid className="">
-        <Grid.Col sm="4" xl="6">
-          <Controller
-            name="seancesCount"
-            control={control}
-            rules={{ required: true, min: 1, max: 10 }}
-            render={({ field: { value, onChange } }) => (
-              <NumberStepper
-                id="ai-form-sequence-seances-count"
-                min={1}
-                max={6}
-                decrementLabel={t(
-                  'wiki.assistant.ai.form.sequence.seances.decrement',
-                  'Diminuer',
+      {withSeances && (
+        <>
+          {/* Seances */}
+          <Grid className="ai-form-sequence-seances__label">
+            <Grid.Col sm="4" xl="6">
+              <label
+                htmlFor="ai-form-sequence-seances-count"
+                className="ai-form-sequence-seances-nb-label"
+              >
+                {t(
+                  'wiki.assistant.ai.form.sequence.seances.nb.label',
+                  'Nombre de séances',
                 )}
-                incrementLabel={t(
-                  'wiki.assistant.ai.form.sequence.seances.increment',
-                  'Augmenter',
+              </label>
+            </Grid.Col>
+            <Grid.Col sm="4" xl="6">
+              <span className="ai-form-sequence-seances-duration-label">
+                {t(
+                  'wiki.assistant.ai.form.sequence.seances.duration.label',
+                  'Durée des séances',
                 )}
-                formatValue={(count) =>
-                  count === 1
-                    ? `${count} ${t('wiki.assistant.ai.form.sequence.seance', 'séance')}`
-                    : `${count} ${t('wiki.assistant.ai.form.sequence.seances', 'séances')}`
-                }
-                value={value}
-                onChange={(v) => {
-                  onChange(v);
-                  onChangeSeanceCount?.(v);
-                }}
+              </span>
+            </Grid.Col>
+          </Grid>
+          {/* Seances number */}
+          <Grid className="">
+            <Grid.Col sm="4" xl="6">
+              <Controller
+                name="seancesCount"
+                control={control}
+                rules={{ required: true, min: 1, max: 10 }}
+                render={({ field: { value, onChange } }) => (
+                  <NumberStepper
+                    id="ai-form-sequence-seances-count"
+                    min={1}
+                    max={6}
+                    decrementLabel={t(
+                      'wiki.assistant.ai.form.sequence.seances.decrement',
+                      'Diminuer',
+                    )}
+                    incrementLabel={t(
+                      'wiki.assistant.ai.form.sequence.seances.increment',
+                      'Augmenter',
+                    )}
+                    formatValue={(count) =>
+                      count === 1
+                        ? `${count} ${t('wiki.assistant.ai.form.sequence.seance', 'séance')}`
+                        : `${count} ${t('wiki.assistant.ai.form.sequence.seances', 'séances')}`
+                    }
+                    value={value}
+                    onChange={(v) => {
+                      onChange(v);
+                      onChangeSeanceCount?.(v);
+                    }}
+                  />
+                )}
               />
-            )}
-          />
-        </Grid.Col>
+            </Grid.Col>
 
-        {/* Seances duration */}
-        <Grid.Col sm="4" xl="6">
-          <Controller
-            name="seancesDuration"
-            control={control}
-            rules={{ required: true, min: 1, max: 2 }}
-            render={({ field: { value, onChange } }) => (
-              <NumberStepper
-                id="ai-form-sequence-seances-duration"
-                min={1}
-                max={2}
-                decrementLabel={t(
-                  'wiki.assistant.ai.form.sequence.seances.decrement',
-                  'Diminuer',
+            {/* Seances duration */}
+            <Grid.Col sm="4" xl="6">
+              <Controller
+                name="seancesDuration"
+                control={control}
+                rules={{ required: true, min: 1, max: 2 }}
+                render={({ field: { value, onChange } }) => (
+                  <NumberStepper
+                    id="ai-form-sequence-seances-duration"
+                    min={1}
+                    max={2}
+                    decrementLabel={t(
+                      'wiki.assistant.ai.form.sequence.seances.decrement',
+                      'Diminuer',
+                    )}
+                    incrementLabel={t(
+                      'wiki.assistant.ai.form.sequence.seances.increment',
+                      'Augmenter',
+                    )}
+                    formatValue={(count) =>
+                      `${count} ${t('wiki.assistant.ai.form.sequence.seances.duration', 'heure(s)')}`
+                    }
+                    value={value}
+                    onChange={(v) => {
+                      onChange(v);
+                      onChangeSeanceDuration?.(v);
+                    }}
+                  />
                 )}
-                incrementLabel={t(
-                  'wiki.assistant.ai.form.sequence.seances.increment',
-                  'Augmenter',
-                )}
-                formatValue={(count) =>
-                  `${count} ${t('wiki.assistant.ai.form.sequence.seances.duration', 'heure(s)')}`
-                }
-                value={value}
-                onChange={(v) => {
-                  onChange(v);
-                  onChangeSeanceDuration?.(v);
-                }}
               />
-            )}
-          />
-        </Grid.Col>
-      </Grid>
+            </Grid.Col>
+          </Grid>
+        </>
+      )}
     </AIFormFieldLayout>
   );
 };

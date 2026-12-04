@@ -2,7 +2,7 @@ import { odeServices } from '@edifice.io/client';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { WikiDto } from '~/models';
-import { assistantService } from '~/services/api/assistant/assistant.service';
+import { AIService } from '~/services/api/assistant/assistant.service';
 import { GenerateSequenceRequestDto } from '~/services/api/assistant/assistant.types';
 import {
   AISequenceFormValues,
@@ -53,7 +53,7 @@ export const useAISequenceGenerate = () => {
       const generateSequenceRequestDto: GenerateSequenceRequestDto =
         formValuesToDto(formValues);
 
-      await assistantService.generateSequence(generateSequenceRequestDto);
+      await AIService.generateSequence(generateSequenceRequestDto);
 
       intervalId = setInterval(async () => {
         const wikiResponse = await odeServices

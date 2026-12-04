@@ -24,11 +24,13 @@ export interface ObjectivesFormValues {
 
 export interface AIFormObjectiveProps {
   data: string[];
+  positionNumber?: number;
   onChangeObjectives?: (objectives: Objective[]) => void;
 }
 
 const AIFormObjectives = ({
   data,
+  positionNumber,
   onChangeObjectives,
 }: AIFormObjectiveProps) => {
   const { control, register, getValues } =
@@ -52,7 +54,7 @@ const AIFormObjectives = ({
         'wiki.assistant.ai.form.objectives.description',
         "À la fin du cours, l'élève sera capable de...",
       )}
-      number={2}
+      positionNumber={positionNumber}
       withBorder={true}
     >
       {fields.map((field, index) => {

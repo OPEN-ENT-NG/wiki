@@ -20,7 +20,7 @@ export const AISequenceStep1 = () => {
     handleJobFamilyChange,
     handleSubjectChange,
     onSubmit,
-    handlePreviousClick,
+    handleBackButtonClick,
   } = useAISequenceStep1();
 
   const { schoolTypeValues, levelValues, jobFamilies, subjectValues } =
@@ -71,7 +71,7 @@ export const AISequenceStep1 = () => {
         )}
 
         {/* Previous and Next buttons */}
-        <AIFormNavigation handlePreviousClick={handlePreviousClick} />
+        <AIFormNavigation handleBackButtonClick={handleBackButtonClick} />
       </AIForm>
     </AIStepLayout>
   );

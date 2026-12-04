@@ -1,5 +1,5 @@
 import { useSequenceFormValuesStore } from '~/store/assistant/sequence/sequenceStore';
-import referentielJson from './referentiel_2026-2027.json';
+import referentielJson from '../../referentiel_2026-2027.json';
 import { SchoolTypeValue } from '~/components/AI/AIForm/AIFormSchoolType/AIFormSchoolType';
 
 export const useReferentiel = () => {

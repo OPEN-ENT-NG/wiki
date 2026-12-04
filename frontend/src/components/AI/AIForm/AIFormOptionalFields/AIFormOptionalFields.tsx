@@ -9,7 +9,7 @@ import { animated, useTransition } from '@react-spring/web';
 import { useTranslation } from 'react-i18next';
 import AIFormPriorKnowledge, {
   AIFormPriorKnowledgeValues,
-} from './AIFormPreviousKnowledge/AIFormPriorKnowledge';
+} from './AIFormPriorKnowledge/AIFormPriorKnowledge';
 import './AIFormOptionalFields.css';
 import AIFormAccroche, {
   AIFormAccrocheValues,
@@ -145,12 +145,22 @@ const AIFormOptionalFields = ({
 
               {/* Optional fields */}
               <AIFormPriorKnowledge
-                onChangePriorKnowledge={onChangePriorKnowledge}
+                positionNumber={3}
                 focusOnMount
+                onChangePriorKnowledge={onChangePriorKnowledge}
               />
-              <AIFormAccroche onChangeAccroche={onChangeAccroche} />
-              <AIFormDifficulties onChangeDifficulties={onChangeDifficulties} />
-              <AIFormInclusion onChangeInclusion={onChangeInclusion} />
+              <AIFormAccroche
+                positionNumber={4}
+                onChangeAccroche={onChangeAccroche}
+              />
+              <AIFormDifficulties
+                positionNumber={5}
+                onChangeDifficulties={onChangeDifficulties}
+              />
+              <AIFormInclusion
+                positionNumber={6}
+                onChangeInclusion={onChangeInclusion}
+              />
             </animated.div>
           ),
       )}

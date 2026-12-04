@@ -1,9 +1,9 @@
 import {
-  AssistantGenerateRequest,
-  AssistantGenerateResponse,
-  AssistantImportPDFRequest,
-  AssistantImportPDFResponse,
+  GenerateTraceRequestDto,
+  ImportPDFRequestDto,
+  ImportPDFResponseDto,
   GenerateSequenceRequestDto,
+  GenerateResponseDto,
 } from './assistant.types';
 import { odeServices } from '@edifice.io/client';
 
@@ -12,17 +12,17 @@ import { odeServices } from '@edifice.io/client';
  * @param baseURL app base URL
  * @returns services methods for Assistant API
  */
-const createAssistantService = (baseURL: string) => ({
+const createAIService = (baseURL: string) => ({
   /**
    * Generate the wiki pages and then the pages content.
    * @returns a Promise of PagesStructureResponse
    */
-  async generate(
-    requestPayload: AssistantGenerateRequest,
-  ): Promise<AssistantGenerateResponse> {
+  async generateTrace(
+    requestPayload: GenerateTraceRequestDto,
+  ): Promise<GenerateResponseDto> {
     const response = await odeServices
       .http()
-      .post<AssistantGenerateResponse>(`${baseURL}/generate`, requestPayload);
+      .post<GenerateResponseDto>(`${baseURL}/generate`, requestPayload);
     return response;
   },
 
@@ -32,10 +32,10 @@ const createAssistantService = (baseURL: string) => ({
    */
   async generateSequence(
     requestPayload: GenerateSequenceRequestDto,
-  ): Promise<AssistantGenerateResponse> {
+  ): Promise<GenerateResponseDto> {
     const response = await odeServices
       .http()
-      .post<AssistantGenerateResponse>(
+      .post<GenerateResponseDto>(
         `${baseURL}/generate-sequence`,
         requestPayload,
       );
@@ -48,14 +48,14 @@ const createAssistantService = (baseURL: string) => ({
    * @returns
    */
   async importPDF(
-    requestPayload: AssistantImportPDFRequest,
-  ): Promise<AssistantImportPDFResponse> {
+    requestPayload: ImportPDFRequestDto,
+  ): Promise<ImportPDFResponseDto> {
     const response = await odeServices
       .http()
-      .post<AssistantImportPDFResponse>(`${baseURL}/pdfimport`, requestPayload);
+      .post<ImportPDFResponseDto>(`${baseURL}/pdfimport`, requestPayload);
     return response;
   },
 });
 
 export const baseURL = '/wiki';
-export const assistantService = createAssistantService(baseURL);
+export const AIService = createAIService(baseURL);

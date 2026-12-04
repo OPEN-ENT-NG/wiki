@@ -22,7 +22,7 @@ import { pageEditAction } from './page/pageEditAction';
 import { AssistantHome } from '~/features/wiki/PagesAssistant/AssistantHome/AssistantHome';
 import { ImportPDFGenerate } from '~/features/wiki/PagesAssistant/AI/ImportPDF/Generate/ImportPDFGenerate';
 import { ImportPDFResults } from '~/features/wiki/PagesAssistant/AI/ImportPDF/Results/ImportPDFResults';
-import { AIChooseRender } from '~/features/wiki/PagesAssistant/AI/Creation/ChooseRender/AIChooseRender';
+import { AIChooseCreationType } from '~/features/wiki/PagesAssistant/AI/Creation/ChooseCreationType/AIChooseCreationType';
 import { AITraceStep1 } from '~/features/wiki/PagesAssistant/AI/Creation/Trace/Steps/Step1/AITraceStep1';
 import { AITraceStep2 } from '~/features/wiki/PagesAssistant/AI/Creation/Trace/Steps/Step2/AITraceStep2';
 import { AITraceGenerate } from '~/features/wiki/PagesAssistant/AI/Creation/Trace/Generate/AITraceGenerate';
@@ -54,7 +54,7 @@ export const wikiRoutes = (queryClient: QueryClient): RouteObject[] => [
       },
       {
         path: 'pages/assistant/ai/creation/choose',
-        element: <AIChooseRender />,
+        element: <AIChooseCreationType />,
       },
       {
         path: 'pages/assistant/ai/creation/sequence/step1',

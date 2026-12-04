@@ -11,16 +11,24 @@ export interface AIFormLevelValues {
 
 export interface AIFormLevelProps {
   data: string[];
+  positionNumber?: number;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
 }
 
-const AIFormLevel = ({ data, onChange: onLevelChange }: AIFormLevelProps) => {
+const AIFormLevel = ({
+  data,
+  positionNumber,
+  onChange: onLevelChange,
+}: AIFormLevelProps) => {
   const { control } = useFormContext<AIFormLevelValues>();
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 
   return (
-    <AIFormFieldLayout title={t('wiki.assistant.ai.step1.level')}>
+    <AIFormFieldLayout
+      title={t('wiki.assistant.ai.step1.level')}
+      positionNumber={positionNumber}
+    >
       <Flex gap="8">
         {data.map((level) => (
           <Controller

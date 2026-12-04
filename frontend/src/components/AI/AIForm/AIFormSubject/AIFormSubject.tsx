@@ -13,11 +13,13 @@ export interface AIFormSubjectValues {
 
 export interface AIFormSubjectProps {
   data: string[];
+  positionNumber?: number;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
 }
 
 const AIFormSubject = ({
   data,
+  positionNumber,
   onChange: handleSubjectChange,
 }: AIFormSubjectProps) => {
   const { control } = useFormContext<AIFormSubjectValues>();
@@ -34,6 +36,7 @@ const AIFormSubject = ({
   return (
     <AIFormFieldLayout
       title={t('wiki.assistant.ai.step1.subject', { ns: appCode })}
+      positionNumber={positionNumber}
     >
       <Grid className="ai-form-subjects gap-12">
         {data.map((subject) => (

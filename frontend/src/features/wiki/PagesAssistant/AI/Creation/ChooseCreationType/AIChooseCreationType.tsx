@@ -6,18 +6,18 @@ import {
   useEdificeClient,
 } from '@edifice.io/react';
 import { useTranslation } from 'react-i18next';
-import { AIRenderSequencePreview } from './AIRenderPreviews/AIRenderSequencePreview';
+import { AISequencePreview } from './AICreationTypePreviews/AISequencePreview';
 import { useState } from 'react';
-import { AIRenderTracePreview } from './AIRenderPreviews/AIRenderTracePreview';
-import './AIChooseRender.css';
+import { AITracePreview } from './AICreationTypePreviews/AITracePreview';
 import { IconRafterRight } from '@edifice.io/react/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AIStepLayout } from '~/components/AI/AIStepLayout/AIStepLayout';
 import { AIStepHeader } from '~/components/AI/AIStepHeader/AIStepHeader';
+import './AIChooseCreationType.css';
 
 export type RenderType = 'sequence' | 'trace';
 
-export const AIChooseRender = () => {
+export const AIChooseCreationType = () => {
   const [type, setType] = useState<RenderType>('sequence');
   const params = useParams();
   const navigate = useNavigate();
@@ -49,7 +49,7 @@ export const AIChooseRender = () => {
 
   return (
     <AIStepLayout>
-      <Grid className="ai-choose-render">
+      <Grid className="ai-choose-creationType">
         {/* Render Choice Radios */}
         <Grid.Col sm="5" xl="7">
           <AIStepHeader
@@ -64,13 +64,17 @@ export const AIChooseRender = () => {
             currentStep={0}
             nbSteps={4}
           />
-          <div className="ai-choose-render__question">
+          <div className="ai-choose-creationType__question">
             {t(
               'wiki.assistant.ai.choose.render.question',
               'Quel type de rendu souhaitez-vous ?',
             )}
           </div>
-          <Flex direction="column" className="ai-choose-render__radios" fill>
+          <Flex
+            direction="column"
+            className="ai-choose-creationType__radios"
+            fill
+          >
             <RadioCard
               selectedValue={type}
               value="sequence"
@@ -125,9 +129,9 @@ export const AIChooseRender = () => {
 
         {/* Render Previews */}
         <Grid.Col sm="3" xl="5">
-          <div className="ai-choose-render__preview">
-            {type === 'sequence' && <AIRenderSequencePreview />}
-            {type === 'trace' && <AIRenderTracePreview />}
+          <div className="ai-choose-creationType__preview">
+            {type === 'sequence' && <AISequencePreview />}
+            {type === 'trace' && <AITracePreview />}
           </div>
         </Grid.Col>
       </Grid>

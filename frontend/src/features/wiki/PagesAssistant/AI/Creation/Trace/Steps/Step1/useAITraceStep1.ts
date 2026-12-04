@@ -1,75 +1,90 @@
-import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
-import { PagesAssistantAIStep1FormValues } from '~/services/api/assistant/assistant.types';
-import { useLevels } from './useLevels';
-import { useSubjects } from './useSubjects';
 import {
   usePagesAssistantActions,
   useTraceFormValuesStore,
 } from '~/store/assistant/trace/traceStore';
 import { AIFormLevelValues } from '~/components/AI/AIForm/AIFormLevel/AIFormLevel';
 import { AIFormSubjectValues } from '~/components/AI/AIForm/AIFormSubject/AIFormSubject';
+import {
+  AIFormSchoolTypeValues,
+  SchoolTypeValue,
+} from '~/components/AI/AIForm/AIFormSchoolType/AIFormSchoolType';
+import AIFormJobFamily from '~/components/AI/AIForm/AIFormJobFamily/AIFormJobFamily';
+import { ChangeEvent } from 'react';
 
-export type AITraceStep1FormValues = AIFormLevelValues & AIFormSubjectValues;
+export type AITraceStep1FormValues = AIFormSchoolTypeValues &
+  AIFormLevelValues &
+  AIFormJobFamily &
+  AIFormSubjectValues;
 
 export const useAITraceStep1 = () => {
-  const navigate = useNavigate();
-  const params = useParams();
-
-  const { collegeLevels, lyceeLevels } = useLevels();
   const formValues = useTraceFormValuesStore();
   const { setFormValues } = usePagesAssistantActions();
 
-  const {
-    handleSubmit,
-    setValue,
-    watch,
-    control,
-    formState: { isValid },
-  } = useForm<AITraceStep1FormValues>({
-    defaultValues: {
-      level: formValues.level || '6ème',
-      subject: formValues.subject || '',
-    },
-  });
+  const navigate = useNavigate();
+  const params = useParams();
 
-  const selectedLevel = watch('level');
+  // form defaultValues (from the FormValues store or initialized)
+  const defaultValues: AITraceStep1FormValues = {
+    schoolType: formValues.schoolType,
+    level: formValues.level,
+    jobFamily: formValues.jobFamily,
+    subject: formValues.subject,
+  };
 
-  const { subjects } = useSubjects(selectedLevel);
+  // Form onChange Handlers
+  // -----------------------------------------
+  // SchoolType
+  const handleSchoolTypeChange = (schoolType: SchoolTypeValue) => {
+    setFormValues({
+      ...formValues,
+      schoolType,
+    });
+  };
+  // Level
+  const handleLevelChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setFormValues({
+      ...formValues,
+      level: event.target.value,
+    });
+  };
+  // Job Family
+  const handleJobFamilyChange = (jobFamily: string) => {
+    setFormValues({
+      ...formValues,
+      jobFamily,
+    });
+  };
+  // Subject
+  const handleSubjectChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setFormValues({
+      ...formValues,
+      subject: event.target.value,
+    });
+  };
 
-  const onSubmit = async (step1FormValues: PagesAssistantAIStep1FormValues) => {
+  // submit function called by react hook form
+  // - add form values to FormValues Store
+  // - navigate to step 2
+  const onSubmit = async (step1FormValues: AITraceStep1FormValues) => {
     // Add values to store
     setFormValues({ ...formValues, ...step1FormValues });
     // Navigate to next step
     navigate(`/id/${params.wikiId}/pages/assistant/ai/creation/trace/step2`);
   };
 
-  const handleLevelChange = () => {
-    // Reset subject, sequence when level changes
-    setValue('subject', '');
-  };
-
   const handleBackButtonClick = () => {
     navigate(`/id/${params.wikiId}/pages/assistant/ai/creation/choose`);
   };
 
-  const handleSubjectSuggestionClick = () => {
-    window.open(
-      'https://survey.edifice.io/index.php/679298?newtest=Y&lang=fr',
-      '_blank',
-    );
-  };
-
   return {
-    subjects,
-    collegeLevels,
-    lyceeLevels,
-    control,
-    isValid,
+    defaultValues,
+    formValues,
+    handleSchoolTypeChange,
     handleLevelChange,
-    handleSubjectSuggestionClick,
+    handleJobFamilyChange,
+    handleSubjectChange,
     handleBackButtonClick,
-    handleSubmit,
     onSubmit,
   };
 };

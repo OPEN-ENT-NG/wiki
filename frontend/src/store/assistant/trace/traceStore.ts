@@ -1,29 +1,33 @@
 import { createStore, useStore } from 'zustand';
 import { AITraceStep1FormValues } from '~/features/wiki/PagesAssistant/AI/Creation/Trace/Steps/Step1/useAITraceStep1';
 import { AITraceStep2FormValues } from '~/features/wiki/PagesAssistant/AI/Creation/Trace/Steps/Step2/useAITraceStep2';
-import { PageStructure } from '~/services/api/assistant/assistant.types';
+import { GeneratedPageStructure } from '~/services/api/assistant/assistant.types';
 
 export interface AITraceFormValues
   extends AITraceStep1FormValues, AITraceStep2FormValues {}
 
 interface State {
   formValues: AITraceFormValues;
-  pagesStructure: PageStructure[];
+  pagesStructure: GeneratedPageStructure[];
 }
 
 type Action = {
   actions: {
     setFormValues: (formData: AITraceFormValues) => void;
-    setPagesStructure: (pagesStructure: PageStructure[]) => void;
+    setPagesStructure: (pagesStructure: GeneratedPageStructure[]) => void;
   };
 };
 
 type Params<U> = Parameters<typeof useStore<typeof store, U>>;
 
 export const DEFAULT_AI_FORM_VALUES: AITraceFormValues = {
+  schoolType: '',
   level: '',
+  jobFamily: '',
   subject: '',
-  sequence: '',
+  sequenceType: 'program',
+  sequenceContentProgram: '',
+  sequenceContentTheme: '',
   keywords: '',
 };
 
@@ -37,7 +41,7 @@ const store = createStore<State & Action>()((set) => ({
   actions: {
     setFormValues: (formData: AITraceFormValues) =>
       set({ formValues: formData }),
-    setPagesStructure: (pagesStructure: PageStructure[]) =>
+    setPagesStructure: (pagesStructure: GeneratedPageStructure[]) =>
       set({ pagesStructure }),
   },
 }));

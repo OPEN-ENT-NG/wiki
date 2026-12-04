@@ -9,10 +9,12 @@ export interface AIFormDifficultiesValues {
 }
 
 export interface AIFormDifficultiesProps {
+  positionNumber?: number;
   onChangeDifficulties?: (difficulties: string) => void;
 }
 
 const AIFormDifficulties = ({
+  positionNumber,
   onChangeDifficulties,
 }: AIFormDifficultiesProps) => {
   const { control } = useFormContext<AIFormDifficultiesValues>();
@@ -21,7 +23,7 @@ const AIFormDifficulties = ({
 
   return (
     <AIFormFieldLayout
-      number={5}
+      positionNumber={positionNumber}
       title={t(
         'wiki.assistant.ai.form.difficulties.title',
         'Difficultés fréquentes',

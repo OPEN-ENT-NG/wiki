@@ -2,8 +2,10 @@ import { odeServices } from '@edifice.io/client';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { WikiDto } from '~/models';
-import { assistantService } from '~/services/api/assistant/assistant.service';
+import { AIService } from '~/services/api/assistant/assistant.service';
+import { GenerateTraceRequestDto } from '~/services/api/assistant/assistant.types';
 import {
+  AITraceFormValues,
   usePagesAssistantActions,
   useTraceFormValuesStore,
 } from '~/store/assistant/trace/traceStore';
@@ -18,10 +20,23 @@ import {
  */
 export const useAITraceGenerate = () => {
   const [structureLoading, setStructureLoading] = useState<boolean>(false);
+
+  const formValues = useTraceFormValuesStore();
+  const { setPagesStructure } = usePagesAssistantActions();
+
   const navigate = useNavigate();
   const params = useParams();
-  const { setPagesStructure } = usePagesAssistantActions();
-  const formValues = useTraceFormValuesStore();
+
+  const formValuesToDto = (formValues: AITraceFormValues) => {
+    return {
+      wikiId: params.wikiId || '',
+      level: formValues.level,
+      subject: formValues.subject,
+      sequence:
+        formValues.sequenceContentProgram || formValues.sequenceContentTheme,
+      keywords: formValues.keywords,
+    };
+  };
 
   useEffect(() => {
     let intervalId: NodeJS.Timeout | null = null;
@@ -29,12 +44,10 @@ export const useAITraceGenerate = () => {
     const generate = async () => {
       setStructureLoading(true);
 
-      const generateRequestPayload = {
-        ...formValues,
-        wikiId: params.wikiId || '',
-      };
+      const generateTraceRequestDto: GenerateTraceRequestDto =
+        formValuesToDto(formValues);
 
-      await assistantService.generate(generateRequestPayload);
+      await AIService.generateTrace(generateTraceRequestDto);
 
       intervalId = setInterval(async () => {
         const wikiResponse = await odeServices

@@ -1,20 +1,20 @@
 import { useEdificeClient } from '@edifice.io/react';
 import { useTranslation } from 'react-i18next';
-import { AIRenderPreview } from '~/components/AI/AIRenderPreview/AIRenderPreview';
+import { AIChooseTypePreview } from '~/components/AI/AIChooseTypePreview/AIChooseTypePreview';
 
-export const AIRenderTracePreview = () => {
+export const AITracePreview = () => {
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 
   return (
     <>
-      <AIRenderPreview
+      <AIChooseTypePreview
         title={t('wiki.assistant.ai.render.trace.chapter1', 'Chapitre 1')}
       />
-      <AIRenderPreview
+      <AIChooseTypePreview
         title={t('wiki.assistant.ai.render.trace.chapter2', 'Chapitre 2')}
       />
-      <AIRenderPreview
+      <AIChooseTypePreview
         title={t('wiki.assistant.ai.render.trace.chapter3', 'Chapitre 3')}
       />
     </>

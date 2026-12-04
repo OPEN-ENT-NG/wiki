@@ -4,7 +4,8 @@ import NumberLabel from '~/components/NumberLabel/NumberLabel';
 
 export interface AIFormFieldLayoutProps {
   title: string;
-  number?: number;
+  // the Number to shwo on the left of the Field Title (ex: 1. Sequence)
+  positionNumber?: number;
   description?: string;
   withBorder?: boolean;
   children: React.ReactNode;
@@ -12,7 +13,7 @@ export interface AIFormFieldLayoutProps {
 
 const AIFormFieldLayout = ({
   title,
-  number,
+  positionNumber,
   description,
   withBorder = false,
   children,
@@ -22,8 +23,11 @@ const AIFormFieldLayout = ({
   return (
     <div className={`ai-form-field ${extraClasses}`}>
       <Flex align="center">
-        {number && (
-          <NumberLabel number={number} className="ai-form-field__number" />
+        {positionNumber && (
+          <NumberLabel
+            number={positionNumber}
+            className="ai-form-field__number"
+          />
         )}
         <h3 className="ai-form-field__title">{title}</h3>
       </Flex>

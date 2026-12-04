@@ -9,17 +9,21 @@ export interface AIFormAccrocheValues {
 }
 
 export interface AIFormAccrocheProps {
+  positionNumber?: number;
   onChangeAccroche?: (accroche: string) => void;
 }
 
-const AIFormAccroche = ({ onChangeAccroche }: AIFormAccrocheProps) => {
+const AIFormAccroche = ({
+  positionNumber,
+  onChangeAccroche,
+}: AIFormAccrocheProps) => {
   const { control } = useFormContext<AIFormAccrocheValues>();
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 
   return (
     <AIFormFieldLayout
-      number={4}
+      positionNumber={positionNumber}
       title={t(
         'wiki.assistant.ai.form.accroche.title',
         'Accroche de la séquence',

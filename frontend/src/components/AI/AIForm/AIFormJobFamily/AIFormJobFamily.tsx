@@ -9,11 +9,13 @@ export interface AIFormJobFamily {
 
 export interface AIFormJobFamilyProps {
   data: string[];
+  positionNumber?: number;
   onChange: (jobFamily: string) => void;
 }
 
 export const AIFormJobFamily = ({
   data,
+  positionNumber,
   onChange: handleJobFamilyChange,
 }: AIFormJobFamilyProps) => {
   const { control } = useFormContext<AIFormJobFamily>();
@@ -23,6 +25,7 @@ export const AIFormJobFamily = ({
   return (
     <AIFormFieldLayout
       title={t('wiki.assistant.ai.form.jobFamily.title', 'Famille de métiers')}
+      positionNumber={positionNumber}
     >
       <Controller
         name="jobFamily"

@@ -25,7 +25,7 @@ export const AISequenceStep2 = () => {
     handleAccrocheChange,
     handleDifficultiesChange,
     handleInclusionChange,
-    handlePreviousClick,
+    handleBackButtonClick,
     onSubmit,
   } = useAISequenceStep2();
 
@@ -51,6 +51,7 @@ export const AISequenceStep2 = () => {
         <AIFormSequenceField
           data={sequenceValues}
           sequenceType={formValues.sequenceType}
+          positionNumber={1}
           onChangeSequenceType={handleSequenceTypeChange}
           onChangeSequenceProgram={handleSequenceProgramChange}
           onChangeSequenceTheme={handleSequenceThemeChange}
@@ -61,6 +62,7 @@ export const AISequenceStep2 = () => {
         {/* Choose Objective */}
         <AIFormObjectives
           data={objectives}
+          positionNumber={2}
           onChangeObjectives={handleObjectivesChange}
         />
 
@@ -75,7 +77,7 @@ export const AISequenceStep2 = () => {
         {/* Previous and Next buttons */}
         <AIFormNavigation
           isFinalStep={true}
-          handlePreviousClick={handlePreviousClick}
+          handleBackButtonClick={handleBackButtonClick}
         />
       </AIForm>
     </AIStepLayout>

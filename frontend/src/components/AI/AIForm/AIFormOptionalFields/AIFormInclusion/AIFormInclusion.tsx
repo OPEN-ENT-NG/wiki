@@ -9,17 +9,21 @@ export interface AIFormInclusionValues {
 }
 
 export interface AIFormInclusionProps {
+  positionNumber?: number;
   onChangeInclusion?: (inclusion: string) => void;
 }
 
-const AIFormInclusion = ({ onChangeInclusion }: AIFormInclusionProps) => {
+const AIFormInclusion = ({
+  positionNumber,
+  onChangeInclusion,
+}: AIFormInclusionProps) => {
   const { control } = useFormContext<AIFormInclusionValues>();
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 
   return (
     <AIFormFieldLayout
-      number={6}
+      positionNumber={positionNumber}
       title={t(
         'wiki.assistant.ai.form.inclusion.title',
         'Inclusion et différenciation',

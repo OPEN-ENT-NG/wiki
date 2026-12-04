@@ -1,20 +1,20 @@
 import { createStore, useStore } from 'zustand';
 import { AISequenceStep1FormValues } from '~/features/wiki/PagesAssistant/AI/Creation/Sequence/Steps/Step1/useAISequenceStep1';
 import { AISequenceStep2FormValues } from '~/features/wiki/PagesAssistant/AI/Creation/Sequence/Steps/Step2/useAISequenceStep2';
-import { PageStructure } from '~/services/api/assistant/assistant.types';
+import { GeneratedPageStructure } from '~/services/api/assistant/assistant.types';
 
 export interface AISequenceFormValues
   extends AISequenceStep1FormValues, AISequenceStep2FormValues {}
 
 interface State {
   formValues: AISequenceFormValues;
-  pagesStructure: PageStructure[];
+  pagesStructure: GeneratedPageStructure[];
 }
 
 type Action = {
   actions: {
     setFormValues: (formData: AISequenceFormValues) => void;
-    setPagesStructure: (pagesStructure: PageStructure[]) => void;
+    setPagesStructure: (pagesStructure: GeneratedPageStructure[]) => void;
   };
 };
 
@@ -47,7 +47,7 @@ const store = createStore<State & Action>()((set) => ({
   actions: {
     setFormValues: (formData: AISequenceFormValues) =>
       set({ formValues: formData }),
-    setPagesStructure: (pagesStructure: PageStructure[]) =>
+    setPagesStructure: (pagesStructure: GeneratedPageStructure[]) =>
       set({ pagesStructure }),
   },
 }));
