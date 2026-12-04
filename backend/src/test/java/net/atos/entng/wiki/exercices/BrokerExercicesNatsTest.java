@@ -97,6 +97,42 @@ public class BrokerExercicesNatsTest {
 				}));
 	}
 
+	private void assertBrokerFailure(final TestContext context, final String failure, final Class<?> expected) {
+		final Vertx other = Vertx.vertx();
+		other.eventBus().<JsonObject>consumer(BrokerExercicesNats.BROKER_REQUEST_ADDRESS,
+				message -> message.fail(500, failure));
+		new BrokerExercicesNats(other).request("exercices.archive.export", new JsonObject(), 200L)
+				.onComplete(context.asyncAssertFailure(e -> {
+					context.assertEquals(expected, e.getClass(), failure);
+					other.close();
+				}));
+	}
+
+	@Test
+	public void natsTimeoutThroughTheBrokerIsATimeout(final TestContext context) {
+		// a cancelled NATS request fails without message, or with the jnats timeout message
+		assertBrokerFailure(context, null, ExercicesTimeoutException.class);
+		assertBrokerFailure(context, "Future cancelled, response not registered in time, check connection status.",
+				ExercicesTimeoutException.class);
+		assertBrokerFailure(context, "java.util.concurrent.TimeoutException", ExercicesTimeoutException.class);
+	}
+
+	@Test
+	public void otherBrokerErrorConcernsThisRequestOnly(final TestContext context) {
+		assertBrokerFailure(context, "Subject cannot be empty", IllegalStateException.class);
+	}
+
+	@Test
+	public void silentBrokerIsATimeout(final TestContext context) {
+		final Vertx other = Vertx.vertx();
+		other.eventBus().<JsonObject>consumer(BrokerExercicesNats.BROKER_REQUEST_ADDRESS, message -> {});
+		new BrokerExercicesNats(other).request("exercices.archive.export", new JsonObject(), 100L)
+				.onComplete(context.asyncAssertFailure(e -> {
+					context.assertTrue(e instanceof ExercicesTimeoutException);
+					other.close();
+				}));
+	}
+
 	@Test
 	public void missingBrokerMeansUnavailable(final TestContext context) {
 		final Vertx other = Vertx.vertx();
