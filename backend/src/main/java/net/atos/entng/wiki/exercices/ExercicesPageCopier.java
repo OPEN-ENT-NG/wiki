@@ -1,0 +1,199 @@
+package net.atos.entng.wiki.exercices;
+
+import io.vertx.core.Future;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
+import io.vertx.core.logging.Logger;
+import io.vertx.core.logging.LoggerFactory;
+import org.entcore.common.user.UserInfos;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * New exercises for the pages of a wiki duplicated to other wikis (or the same one): each
+ * exercise embedded in the copied pages becomes a new exercise hosted by each target wiki, so
+ * that the copies do not share the results of the original.
+ * <p>
+ * {@code exercices.activity.copy}, one request per exercise and target wiki, one after the
+ * other:
+ * {@code {activityId, userId, groupIds, application, resourceId}} where {@code resourceId}
+ * is the target wiki and the user the one who duplicates. The Exercices service checks, by
+ * asking the wiki ({@code wiki.exercices.rights}), that this user can read the current host
+ * of the exercise and can contribute to the target wiki. Replies:
+ * </p>
+ * <ul>
+ *   <li>{@code {status: "ok", activityId}}: the new exercise, its id replaces the old one;</li>
+ *   <li>{@code {status: "not-found"}}: unknown, deleted, or its host is not readable by the
+ *   user: the block keeps its id (it shows as unavailable, as before the duplication);</li>
+ *   <li>{@code {status: "rejected", reason: "copy.forbidden"}}: the user cannot contribute to
+ *   the target wiki: the copy fails with {@link #ERROR_FORBIDDEN};</li>
+ *   <li>any other reply ({@code rejected} with another reason, {@code error}, an unknown
+ *   status), no reply in time or nobody to answer: the copy fails with
+ *   {@link #ERROR_UNAVAILABLE}. The old id is never kept silently in that case: the copy
+ *   would share the exercise again.</li>
+ * </ul>
+ * The number of copies of one duplication (distinct exercises times target wikis) is capped:
+ * over it, nothing is copied ({@link #ERROR_TOO_MANY}). The first failure stops the copies,
+ * for every target wiki: the exercises copied before it stay in the Exercices service without
+ * any page (as when a block is removed from a page), until a management screen can clean them
+ * up. Failures are logged without user id.
+ */
+public class ExercicesPageCopier {
+	private static final Logger log = LoggerFactory.getLogger(ExercicesPageCopier.class);
+
+	public static final String COPY_SUBJECT = "exercices.activity.copy";
+	public static final String APPLICATION = "wiki";
+	/** The user cannot contribute to the target wiki. */
+	public static final String ERROR_FORBIDDEN = "wiki.page.duplicate.exercices.forbidden";
+	/** The Exercices service refused or failed a copy, or did not answer. */
+	public static final String ERROR_UNAVAILABLE = "wiki.page.duplicate.exercices.unavailable";
+	/** More copies of exercises for one duplication than the limit. */
+	public static final String ERROR_TOO_MANY = "wiki.page.duplicate.exercices.too.many";
+
+	private static final String STATUS_OK = "ok";
+	private static final String STATUS_NOT_FOUND = "not-found";
+	private static final String STATUS_REJECTED = "rejected";
+	private static final String REASON_FORBIDDEN = "copy.forbidden";
+
+	private final ExercicesNats nats;
+	private final long timeout;
+	private final int maxCopies;
+
+	/**
+	 * @param timeout   milliseconds to wait for the reply to one copy
+	 * @param maxCopies most copies for one duplication: distinct exercises times target wikis;
+	 *                  over it, nothing is copied and the duplication fails
+	 */
+	public ExercicesPageCopier(final ExercicesNats nats, final long timeout, final int maxCopies) {
+		this.nats = nats;
+		this.timeout = timeout;
+		this.maxCopies = maxCopies;
+	}
+
+	/**
+	 * Copies the exercises of pages about to be added to wikis, one wiki after the other, then,
+	 * once every copy is made, replaces their ids in the pages of each wiki ({@code content}
+	 * and {@code jsonContent}). Pages without exercise cost no request.
+	 *
+	 * @param pagesByTargetWiki copies of pages by wiki that receives them (and hosts the new
+	 *                          exercises), modified in place
+	 * @return fails with one of the error keys of this class, every page then unchanged
+	 */
+	public Future<Void> copyInPages(final UserInfos user, final Map<String, JsonArray> pagesByTargetWiki) {
+		final Map<String, List<String>> idsByTargetWiki = new LinkedHashMap<>();
+		int copies = 0;
+		for (final Map.Entry<String, JsonArray> target : pagesByTargetWiki.entrySet()) {
+			final List<String> activityIds = ExercicesActivityIds.fromPages(target.getValue());
+			if (!activityIds.isEmpty()) {
+				idsByTargetWiki.put(target.getKey(), activityIds);
+				copies += activityIds.size();
+			}
+		}
+		if (copies > maxCopies) {
+			log.warn("Exercises of a duplicated page not copied: " + copies + " copies for "
+					+ idsByTargetWiki.size() + " wikis, over the limit of " + maxCopies);
+			return Future.failedFuture(ERROR_TOO_MANY);
+		}
+		final Map<String, Map<String, String>> newIdsByTargetWiki = new LinkedHashMap<>();
+		Future<Void> chain = Future.succeededFuture();
+		for (final Map.Entry<String, List<String>> target : idsByTargetWiki.entrySet()) {
+			chain = chain.compose(v -> copy(user, target.getValue(), target.getKey()).map(newIds -> {
+				newIdsByTargetWiki.put(target.getKey(), newIds);
+				return (Void) null;
+			}));
+		}
+		return chain.map(v -> {
+			for (final Map.Entry<String, Map<String, String>> target : newIdsByTargetWiki.entrySet()) {
+				for (final Object page : pagesByTargetWiki.get(target.getKey())) {
+					if (page instanceof JsonObject) {
+						ExercicesActivityIds.replaceInPage((JsonObject) page, target.getValue());
+					}
+				}
+			}
+			return null;
+		});
+	}
+
+	/**
+	 * Copies exercises to a wiki on behalf of a user, one request after the other.
+	 *
+	 * @param activityIds  ids of the exercises; duplicates and invalid ids are ignored
+	 * @param targetWikiId wiki that hosts the new exercises
+	 * @return new id by old id, both lower case, without the exercises not found; fails with
+	 * {@link #ERROR_TOO_MANY} (more exercises than the limit, no request sent),
+	 * {@link #ERROR_FORBIDDEN} or
+	 * {@link #ERROR_UNAVAILABLE}
+	 */
+	public Future<Map<String, String>> copy(final UserInfos user, final List<String> activityIds,
+											 final String targetWikiId) {
+		final Set<String> ids = new LinkedHashSet<>();
+		if (activityIds != null) {
+			for (final String activityId : activityIds) {
+				if (ExercicesActivityIds.isActivityId(activityId)) {
+					ids.add(activityId.toLowerCase(Locale.ROOT));
+				}
+			}
+		}
+		if (ids.isEmpty()) {
+			return Future.succeededFuture(Collections.emptyMap());
+		}
+		if (ids.size() > maxCopies) {
+			log.warn("Exercises of a duplicated page not copied to wiki " + targetWikiId + ": " + ids.size()
+					+ " exercises, over the limit of " + maxCopies);
+			return Future.failedFuture(ERROR_TOO_MANY);
+		}
+		final JsonArray groupIds = user.getGroupsIds() == null ? new JsonArray() : new JsonArray(user.getGroupsIds());
+		final Map<String, String> newIds = new LinkedHashMap<>();
+		Future<Void> chain = Future.succeededFuture();
+		for (final String activityId : ids) {
+			chain = chain.compose(v -> copyOne(new JsonObject()
+					.put("activityId", activityId)
+					.put("userId", user.getUserId())
+					.put("groupIds", groupIds.copy())
+					.put("application", APPLICATION)
+					.put("resourceId", targetWikiId), targetWikiId, newIds));
+		}
+		return chain.map(v -> newIds);
+	}
+
+	private Future<Void> copyOne(final JsonObject request, final String targetWikiId, final Map<String, String> newIds) {
+		final String activityId = request.getString("activityId");
+		return nats.request(COPY_SUBJECT, request, timeout).transform(ar -> {
+			if (ar.failed()) {
+				final Throwable e = ar.cause();
+				log.error("Exercise " + activityId + " not copied to wiki " + targetWikiId + ": "
+						+ e.getClass().getSimpleName() + " " + e.getMessage());
+				return Future.failedFuture(ERROR_UNAVAILABLE);
+			}
+			final JsonObject reply = ar.result();
+			final String status = string(reply, "status");
+			final String newId = string(reply, "activityId");
+			if (STATUS_OK.equals(status) && ExercicesActivityIds.isActivityId(newId)) {
+				newIds.put(activityId, newId.toLowerCase(Locale.ROOT));
+				return Future.succeededFuture();
+			}
+			if (STATUS_NOT_FOUND.equals(status)) {
+				// unknown, deleted, or hosted by a wiki the user cannot read: the block keeps its id
+				log.info("Exercise " + activityId + " not copied to wiki " + targetWikiId + ": not found");
+				return Future.succeededFuture();
+			}
+			final String reason = string(reply, "reason");
+			log.warn("Exercise " + activityId + " not copied to wiki " + targetWikiId + ": " + status
+					+ (reason == null ? "" : " " + reason));
+			return Future.failedFuture(STATUS_REJECTED.equals(status) && REASON_FORBIDDEN.equals(reason)
+					? ERROR_FORBIDDEN : ERROR_UNAVAILABLE);
+		});
+	}
+
+	/** A string field of a reply, null when missing or of another type. */
+	private static String string(final JsonObject reply, final String field) {
+		final Object value = reply == null ? null : reply.getValue(field);
+		return value instanceof String ? (String) value : null;
+	}
+}
