@@ -14,9 +14,12 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 
 @RunWith(VertxUnitRunner.class)
@@ -106,6 +109,53 @@ public class ExercicesHostBrokerListenerImplTest {
 				async.complete();
 			}, other, context);
 		});
+	}
+
+	@Test
+	public void refusedSubscriptionIsWithdrawnThenRetried(final TestContext context) {
+		final Vertx other = Vertx.vertx();
+		final Async async = context.async();
+		final List<String> calls = new CopyOnWriteArrayList<>();
+		// The broker module records the subject, then fails to subscribe while NATS is not ready
+		other.eventBus().<String>consumer(BrokerSubjectRegistration.ADD_ADDRESS, message -> {
+			calls.add("add");
+			message.reply(calls.contains("remove")
+					? new JsonObject().put("ok", true)
+					: new JsonObject().put("ok", false).put("error", "NATS not ready"));
+		});
+		other.eventBus().<String>consumer(BrokerSubjectRegistration.REMOVE_ADDRESS, message -> {
+			calls.add("remove");
+			context.assertEquals("wiki.exercices.rights", message.body());
+		});
+		final BrokerSubjectRegistration registration = new BrokerSubjectRegistration(other, "wiki.exercices.rights", 20, 20);
+		registration.start();
+		// refused, withdrawn, subscribed, then renewed
+		waitFor(() -> calls.size() >= 5, () -> {
+			registration.stop();
+			context.assertEquals(Arrays.asList("add", "remove", "add", "add", "add"), calls.subList(0, 5));
+			other.close();
+			async.complete();
+		}, other, context);
+	}
+
+	@Test
+	public void replyWithoutOkIsNotTakenForASubscription(final TestContext context) {
+		final Vertx other = Vertx.vertx();
+		final Async async = context.async();
+		final int[] adds = {0};
+		other.eventBus().<String>consumer(BrokerSubjectRegistration.ADD_ADDRESS, message -> {
+			adds[0]++;
+			message.reply(new JsonObject().put("error", "unexpected"));
+		});
+		final BrokerSubjectRegistration registration =
+				new BrokerSubjectRegistration(other, "wiki.exercices.rights", 20, 1000000);
+		registration.start();
+		// retried every 20 ms, where a success would wait for the long renewal period
+		waitFor(() -> adds[0] >= 3, () -> {
+			registration.stop();
+			other.close();
+			async.complete();
+		}, other, context);
 	}
 
 	private static void waitFor(final BooleanSupplier condition, final Runnable done,
