@@ -62,7 +62,7 @@ export const AIChooseCreationType = () => {
               'Choisissez ce que vous souhaitez générer',
             )}
             currentStep={0}
-            nbSteps={4}
+            nbSteps={5}
           />
           <div className="ai-choose-creationType__question">
             {t(

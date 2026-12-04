@@ -36,7 +36,7 @@ export const AIResults = ({ type }: AIResultsProps) => {
     <Flex justify="center">
       <div className="col-12 col-md-10 col-lg-8">
         <div className="my-24">
-          <Stepper currentStep={2} nbSteps={3} />
+          <Stepper currentStep={4} nbSteps={5} />
           <h2 className="mt-16">
             {t('wiki.assistant.ai.step4.structure.result.title', {
               ns: appCode,

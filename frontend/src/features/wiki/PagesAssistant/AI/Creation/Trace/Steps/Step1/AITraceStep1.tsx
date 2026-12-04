@@ -35,7 +35,7 @@ export const AITraceStep1 = () => {
         title={t('wiki.assistant.ai.step1.title')}
         description={t('wiki.assistant.ai.step1.description')}
         currentStep={1}
-        nbSteps={3}
+        nbSteps={5}
       />
       {/* AI Trace Step 1 Form */}
       <AIForm

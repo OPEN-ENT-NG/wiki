@@ -40,7 +40,7 @@ export const AISequenceStep2 = () => {
         title={t('wiki.assistant.ai.step2.title')}
         description={t('wiki.assistant.ai.step2.description')}
         currentStep={2}
-        nbSteps={4}
+        nbSteps={5}
       />
       <AIForm
         id="aiSequenceStep2Form"

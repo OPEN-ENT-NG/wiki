@@ -9,8 +9,8 @@ const STEPPER_CONFIG: Record<
   AICreationType,
   { currentStep: number; nbSteps: number }
 > = {
-  sequence: { currentStep: 3, nbSteps: 4 },
-  trace: { currentStep: 1, nbSteps: 3 },
+  sequence: { currentStep: 3, nbSteps: 5 },
+  trace: { currentStep: 3, nbSteps: 5 },
 };
 
 export interface AIGenerateProps {
