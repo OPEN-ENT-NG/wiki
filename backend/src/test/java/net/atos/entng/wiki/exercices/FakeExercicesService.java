@@ -107,6 +107,9 @@ class FakeExercicesService implements ExercicesNats {
 			return new JsonObject().put("status", "not-found");
 		}
 		final int offset = message.getInteger("offset");
+		if (offset < 0 || offset > pkg.length()) {
+			return new JsonObject().put("status", "rejected").put("reason", "archive.offset_invalid");
+		}
 		final int end = Math.min(pkg.length(), offset + ExercicesArchiveClient.CHUNK_SIZE);
 		return new JsonObject()
 				.put("status", "ok")
@@ -118,6 +121,9 @@ class FakeExercicesService implements ExercicesNats {
 	}
 
 	private JsonObject importPackage(final JsonObject message) {
+		if (!"wiki".equals(message.getString("application"))) {
+			return new JsonObject().put("status", "rejected").put("reason", "archive.request_invalid");
+		}
 		final Map<Integer, Buffer> chunks = uploads.remove(message.getString("uploadId"));
 		final Buffer pkg = Buffer.buffer();
 		if (chunks != null) {

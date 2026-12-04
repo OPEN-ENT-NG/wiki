@@ -50,6 +50,15 @@ public class BrokerExercicesNatsTest {
 	}
 
 	@Test
+	public void rawRefusalOfTheServiceIsAReplyForTheCaller(final TestContext context) {
+		// the serializer of the service sends raw JSON: a refusal is a reply, not a NATS failure
+		reply = "{\"status\":\"rejected\",\"reason\":\"archive.request_invalid\"}";
+		nats.request("exercices.archive.upload", new JsonObject(), 5000L).onComplete(context.asyncAssertSuccess(response ->
+				context.assertEquals(new JsonObject().put("status", "rejected").put("reason", "archive.request_invalid"),
+						response)));
+	}
+
+	@Test
 	public void envelopeIsUnwrapped(final TestContext context) {
 		reply = "{\"response\":{\"status\":\"ok\",\"activityId\":\"a\"},\"err\":null,\"disposed\":false,\"id\":null}";
 		nats.request("exercices.archive.import", new JsonObject(), 5000L).onComplete(context.asyncAssertSuccess(response ->
