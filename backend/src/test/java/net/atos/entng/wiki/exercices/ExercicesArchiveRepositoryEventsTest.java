@@ -73,7 +73,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 		service = new FakeExercicesService();
 		events = new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(service, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance());
+				MongoDb.getInstance(), 200);
 	}
 
 	@After
@@ -170,6 +170,28 @@ public class ExercicesArchiveRepositoryEventsTest {
 					}
 					// the foreign exercise is asked for, then left out
 					context.assertFalse(new File(dir, "exercice_" + WIKI + "_" + FOREIGN + ".h5p").exists());
+					context.assertEquals(Arrays.asList("Autre wiki", "Documents", "Mon wiki",
+							"exercice_" + WIKI + "_" + ID_1 + ".h5p", "exercice_" + WIKI_2 + "_" + ID_2 + ".h5p"),
+							sortedNames(dir));
+					async.complete();
+				});
+	}
+
+	@Test
+	public void exportStopsAtTheLimitPerWiki(final TestContext context) throws IOException {
+		final File dir = exportFolder();
+		service.host(ID_1, WIKI, FakeExercicesService.packageOf("quiz", 100));
+		service.host(FOREIGN, WIKI, FakeExercicesService.packageOf("second", 100));
+		service.host(ID_2, WIKI_2, FakeExercicesService.packageOf("dictation", 100));
+		delegateExportsInto(dir, true);
+		events = new ExercicesArchiveRepositoryEvents(delegate,
+				new ExercicesArchiveClient(service, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
+				MongoDb.getInstance(), 1);
+
+		final Async async = context.async();
+		events.exportResources(new JsonArray().add(WIKI).add(WIKI_2), true, true, "export", "user", new JsonArray(),
+				folder.getRoot().getAbsolutePath(), "fr", "host", result -> {
+					// the first exercise of each wiki
 					context.assertEquals(Arrays.asList("Autre wiki", "Documents", "Mon wiki",
 							"exercice_" + WIKI + "_" + ID_1 + ".h5p", "exercice_" + WIKI_2 + "_" + ID_2 + ".h5p"),
 							sortedNames(dir));
@@ -297,7 +319,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 						: service.request(subject, message, timeout);
 		events = new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(slowFirstImport, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance());
+				MongoDb.getInstance(), 200);
 
 		final Async async = context.async();
 		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,
@@ -340,6 +362,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 	public void importWithoutTheServiceKeepsTheIdsAndAnswers(final TestContext context) throws IOException {
 		final File dir = importFolder(FakeExercicesService.packageOf("quiz", 10), FakeExercicesService.packageOf("quiz2", 10));
 		final JsonObject report = delegateImports(WIKI, NEW_WIKI);
+		storedWiki = new JsonObject().put("_id", NEW_WIKI).put("pages", new JsonArray().add(page("p1", ID_1, ID_2)));
 		service.unavailable = true;
 
 		final Async async = context.async();
@@ -347,7 +370,61 @@ public class ExercicesArchiveRepositoryEventsTest {
 				result -> {
 					context.assertEquals(report, result);
 					context.assertEquals(1, service.requests.size());
-					context.assertTrue(mongoRequests.isEmpty());
+					context.assertTrue(updates().isEmpty());
+					async.complete();
+				});
+	}
+
+	@Test
+	public void wikiMissingAfterItsImportGetsNoExercise(final TestContext context) throws IOException {
+		final File dir = importFolder(FakeExercicesService.packageOf("quiz", 10), FakeExercicesService.packageOf("quiz2", 10));
+		delegateImports(WIKI, NEW_WIKI);
+		// its insertion failed: in the report, not in the database
+		storedWiki = null;
+
+		final Async async = context.async();
+		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,
+				result -> {
+					context.assertTrue(service.requests.isEmpty());
+					context.assertTrue(updates().isEmpty());
+					async.complete();
+				});
+	}
+
+	@Test
+	public void packageInNoPageIsNotImported(final TestContext context) throws IOException {
+		final File dir = importFolder(FakeExercicesService.packageOf("quiz", 10), FakeExercicesService.packageOf("quiz2", 10));
+		delegateImports(WIKI, NEW_WIKI);
+		// the archive carries a package of ID_2, which no page holds
+		storedWiki = new JsonObject().put("_id", NEW_WIKI).put("pages", new JsonArray().add(page("p1", ID_1)));
+
+		final Async async = context.async();
+		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,
+				result -> {
+					context.assertEquals(1, service.requests(ExercicesArchiveClient.IMPORT_SUBJECT).size());
+					context.assertEquals(1, service.hosts.size());
+					context.assertEquals(1, updates().size());
+					async.complete();
+				});
+	}
+
+	@Test
+	public void noMoreExercisesThanTheLimitPerWiki(final TestContext context) throws IOException {
+		final File dir = importFolder(FakeExercicesService.packageOf("quiz", 10), FakeExercicesService.packageOf("quiz2", 10));
+		delegateImports(WIKI, NEW_WIKI);
+		storedWiki = new JsonObject().put("_id", NEW_WIKI).put("pages", new JsonArray().add(page("p1", ID_1, ID_2)));
+		events = new ExercicesArchiveRepositoryEvents(delegate,
+				new ExercicesArchiveClient(service, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
+				MongoDb.getInstance(), 1);
+
+		final Async async = context.async();
+		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,
+				result -> {
+					// the first exercise of the pages only
+					context.assertEquals(1, service.requests(ExercicesArchiveClient.IMPORT_SUBJECT).size());
+					final String set = updates().get(0).getJsonObject("objNew").getJsonObject("$set").encode();
+					context.assertFalse(set.contains(ID_1));
+					context.assertTrue(set.contains(ID_2));
 					async.complete();
 				});
 	}
