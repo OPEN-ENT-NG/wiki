@@ -73,7 +73,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 		service = new FakeExercicesService();
 		events = new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(service, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance(), 200);
+				MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis);
 	}
 
 	@After
@@ -186,7 +186,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 		delegateExportsInto(dir, true);
 		events = new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(service, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance(), 1);
+				MongoDb.getInstance(), 1, 60000L, System::currentTimeMillis);
 
 		final Async async = context.async();
 		events.exportResources(new JsonArray().add(WIKI).add(WIKI_2), true, true, "export", "user", new JsonArray(),
@@ -319,7 +319,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 						: service.request(subject, message, timeout);
 		events = new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(slowFirstImport, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance(), 200);
+				MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis);
 
 		final Async async = context.async();
 		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,
@@ -375,6 +375,55 @@ public class ExercicesArchiveRepositoryEventsTest {
 				});
 	}
 
+	/** Events whose clock moves one second forward on each request to the service. */
+	private ExercicesArchiveRepositoryEvents slowEvents(final long timeLimit) {
+		final long[] now = {0};
+		final ExercicesNats slow = (subject, message, timeout) -> {
+			now[0] += 1000;
+			return service.request(subject, message, timeout);
+		};
+		return new ExercicesArchiveRepositoryEvents(delegate,
+				new ExercicesArchiveClient(slow, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
+				MongoDb.getInstance(), 200, timeLimit, () -> now[0]);
+	}
+
+	@Test
+	public void importGivesUpTheExercisesLeftAtTheTimeLimit(final TestContext context) throws IOException {
+		final File dir = importFolder(FakeExercicesService.packageOf("quiz", 10), FakeExercicesService.packageOf("quiz2", 10));
+		final JsonObject report = delegateImports(WIKI, NEW_WIKI);
+		storedWiki = new JsonObject().put("_id", NEW_WIKI).put("pages", new JsonArray().add(page("p1", ID_1, ID_2)));
+		// the first exercise (an upload and an import) takes 2 s out of 1.5 s
+		events = slowEvents(1500L);
+
+		final Async async = context.async();
+		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,
+				result -> {
+					context.assertEquals(report, result);
+					context.assertEquals(1, service.requests(ExercicesArchiveClient.IMPORT_SUBJECT).size());
+					final String set = updates().get(0).getJsonObject("objNew").getJsonObject("$set").encode();
+					context.assertFalse(set.contains(ID_1));
+					context.assertTrue(set.contains(ID_2));
+					async.complete();
+				});
+	}
+
+	@Test
+	public void exportGivesUpTheExercisesLeftAtTheTimeLimit(final TestContext context) throws IOException {
+		final File dir = exportFolder();
+		service.host(ID_1, WIKI, FakeExercicesService.packageOf("quiz", 100));
+		service.host(ID_2, WIKI_2, FakeExercicesService.packageOf("dictation", 100));
+		delegateExportsInto(dir, true);
+		events = slowEvents(500L);
+
+		final Async async = context.async();
+		events.exportResources(new JsonArray().add(WIKI).add(WIKI_2), true, true, "export", "user", new JsonArray(),
+				folder.getRoot().getAbsolutePath(), "fr", "host", result -> {
+					context.assertTrue(result.isOk());
+					context.assertEquals(1, service.requests.size());
+					async.complete();
+				});
+	}
+
 	@Test
 	public void wikiMissingAfterItsImportGetsNoExercise(final TestContext context) throws IOException {
 		final File dir = importFolder(FakeExercicesService.packageOf("quiz", 10), FakeExercicesService.packageOf("quiz2", 10));
@@ -415,7 +464,7 @@ public class ExercicesArchiveRepositoryEventsTest {
 		storedWiki = new JsonObject().put("_id", NEW_WIKI).put("pages", new JsonArray().add(page("p1", ID_1, ID_2)));
 		events = new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(service, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance(), 1);
+				MongoDb.getInstance(), 1, 60000L, System::currentTimeMillis);
 
 		final Async async = context.async();
 		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,

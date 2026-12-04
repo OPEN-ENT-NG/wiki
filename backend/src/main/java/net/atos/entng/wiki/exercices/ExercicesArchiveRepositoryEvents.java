@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.LongSupplier;
 
 import static com.mongodb.client.model.Filters.and;
 import static com.mongodb.client.model.Filters.eq;
@@ -57,25 +58,33 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 	private final FileSystem fs;
 	private final MongoDb mongo;
 	private final int maxPerWiki;
+	private final long timeLimit;
+	private final LongSupplier clock;
 
 	/**
 	 * @param maxPerWiki most exercises exported or imported for one wiki; the next ones are
 	 *                   given up
+	 * @param timeLimit  milliseconds for all the exercises of one export or import; the
+	 *                   exercises not started by then are given up
 	 */
 	public ExercicesArchiveRepositoryEvents(final RepositoryEvents delegate, final ExercicesArchiveClient client,
-											final String collection, final Vertx vertx, final int maxPerWiki) {
-		this(delegate, client, collection, vertx.fileSystem(), MongoDb.getInstance(), maxPerWiki);
+											final String collection, final Vertx vertx, final int maxPerWiki,
+											final long timeLimit) {
+		this(delegate, client, collection, vertx.fileSystem(), MongoDb.getInstance(), maxPerWiki, timeLimit,
+				System::currentTimeMillis);
 	}
 
 	ExercicesArchiveRepositoryEvents(final RepositoryEvents delegate, final ExercicesArchiveClient client,
 									 final String collection, final FileSystem fs, final MongoDb mongo,
-									 final int maxPerWiki) {
+									 final int maxPerWiki, final long timeLimit, final LongSupplier clock) {
 		this.delegate = delegate;
 		this.client = client;
 		this.collection = collection;
 		this.fs = fs;
 		this.mongo = mongo;
 		this.maxPerWiki = maxPerWiki;
+		this.timeLimit = timeLimit;
+		this.clock = clock;
 	}
 
 	// ------------------------------------------------------------------------------------------
@@ -120,7 +129,7 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 	/** Writes the package of each exercise of the wikis written in {@code dir}. */
 	Future<Void> exportPackages(final String dir) {
 		return exportedWikis(dir).compose(wikis -> {
-			final Tally tally = new Tally();
+			final Tally tally = new Tally(clock, clock.getAsLong() + timeLimit, "exported");
 			Future<Void> chain = Future.succeededFuture();
 			for (final Map.Entry<String, List<String>> wiki : wikis.entrySet()) {
 				final List<String> activityIds = limited(wiki.getKey(), wiki.getValue(), tally);
@@ -137,7 +146,7 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 	}
 
 	private Future<Void> exportPackage(final String dir, final String wikiId, final String activityId, final Tally tally) {
-		if (tally.unavailable) {
+		if (tally.givenUp()) {
 			tally.failed++;
 			return Future.succeededFuture();
 		}
@@ -260,7 +269,7 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 						.ifPresent(file -> packagesByWiki.computeIfAbsent(file.getWikiId(), k -> new LinkedHashMap<>())
 								.put(file.getActivityId(), path));
 			}
-			final Tally tally = new Tally();
+			final Tally tally = new Tally(clock, clock.getAsLong() + timeLimit, "imported");
 			Future<Void> chain = Future.succeededFuture();
 			for (final Map.Entry<String, Map<String, String>> wiki : packagesByWiki.entrySet()) {
 				final String newWikiId = wikiIds.get(wiki.getKey());
@@ -347,7 +356,7 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 		for (final Map.Entry<String, String> pkg : packages.entrySet()) {
 			final String activityId = pkg.getKey();
 			chain = chain.compose(v -> {
-				if (tally.unavailable) {
+				if (tally.givenUp()) {
 					tally.failed++;
 					return Future.succeededFuture();
 				}
@@ -434,10 +443,29 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 
 	/** Exercises of one export or import, for the logs. */
 	private static final class Tally {
+		private final LongSupplier clock;
+		private final long deadline;
+		private final String what;
 		int done;
 		int skipped;
 		int failed;
 		boolean unavailable;
+		private boolean late;
+
+		Tally(final LongSupplier clock, final long deadline, final String what) {
+			this.clock = clock;
+			this.deadline = deadline;
+			this.what = what;
+		}
+
+		/** Whether the next exercises are given up: service unavailable, or time limit reached. */
+		boolean givenUp() {
+			if (!unavailable && !late && clock.getAsLong() > deadline) {
+				late = true;
+				log.error("Time limit reached, the remaining exercises of the " + what + " wikis are given up");
+			}
+			return unavailable || late;
+		}
 
 		int total() {
 			return done + skipped + failed;
