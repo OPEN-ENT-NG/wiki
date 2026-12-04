@@ -85,6 +85,8 @@ public class Wiki extends BaseServer {
     private static final long EXERCICES_IMPORT_TIMEOUT = 120000L;
     /** Largest exercise package in an archive, as the default upload limit of Exercices. */
     private static final long EXERCICES_ARCHIVE_MAX_SIZE = 100L * 1024 * 1024;
+    /** Most exercises exported or imported with one wiki. */
+    private static final int EXERCICES_ARCHIVE_MAX_PER_WIKI = 200;
 
 	private WikiExplorerPlugin plugin;
 
@@ -131,7 +133,8 @@ public class Wiki extends BaseServer {
                     config.getLong("exercices-archive-timeout", EXERCICES_ARCHIVE_TIMEOUT),
                     config.getLong("exercices-import-timeout", EXERCICES_IMPORT_TIMEOUT),
                     config.getLong("exercices-archive-max-size", EXERCICES_ARCHIVE_MAX_SIZE));
-            setRepositoryEvents(new ExercicesArchiveRepositoryEvents(resourceRepository, exercicesArchive, WIKI_COLLECTION, vertx));
+            setRepositoryEvents(new ExercicesArchiveRepositoryEvents(resourceRepository, exercicesArchive, WIKI_COLLECTION, vertx,
+                    config.getInteger("exercices-archive-max-per-wiki", EXERCICES_ARCHIVE_MAX_PER_WIKI)));
         } else {
             setRepositoryEvents(resourceRepository);
         }

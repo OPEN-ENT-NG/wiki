@@ -56,19 +56,26 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 	private final String collection;
 	private final FileSystem fs;
 	private final MongoDb mongo;
+	private final int maxPerWiki;
 
+	/**
+	 * @param maxPerWiki most exercises exported or imported for one wiki; the next ones are
+	 *                   given up
+	 */
 	public ExercicesArchiveRepositoryEvents(final RepositoryEvents delegate, final ExercicesArchiveClient client,
-											final String collection, final Vertx vertx) {
-		this(delegate, client, collection, vertx.fileSystem(), MongoDb.getInstance());
+											final String collection, final Vertx vertx, final int maxPerWiki) {
+		this(delegate, client, collection, vertx.fileSystem(), MongoDb.getInstance(), maxPerWiki);
 	}
 
 	ExercicesArchiveRepositoryEvents(final RepositoryEvents delegate, final ExercicesArchiveClient client,
-									 final String collection, final FileSystem fs, final MongoDb mongo) {
+									 final String collection, final FileSystem fs, final MongoDb mongo,
+									 final int maxPerWiki) {
 		this.delegate = delegate;
 		this.client = client;
 		this.collection = collection;
 		this.fs = fs;
 		this.mongo = mongo;
+		this.maxPerWiki = maxPerWiki;
 	}
 
 	// ------------------------------------------------------------------------------------------
@@ -116,7 +123,8 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 			final Tally tally = new Tally();
 			Future<Void> chain = Future.succeededFuture();
 			for (final Map.Entry<String, List<String>> wiki : wikis.entrySet()) {
-				for (final String activityId : wiki.getValue()) {
+				final List<String> activityIds = limited(wiki.getKey(), wiki.getValue(), tally);
+				for (final String activityId : activityIds) {
 					chain = chain.compose(v -> exportPackage(dir, wiki.getKey(), activityId, tally));
 				}
 			}
@@ -257,8 +265,7 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 			for (final Map.Entry<String, Map<String, String>> wiki : packagesByWiki.entrySet()) {
 				final String newWikiId = wikiIds.get(wiki.getKey());
 				chain = chain
-						.compose(v -> importWikiPackages(newWikiId, wiki.getValue(), userId, tally))
-						.compose(newIds -> replaceInWiki(newWikiId, newIds))
+						.compose(v -> importWiki(newWikiId, wiki.getValue(), userId, tally))
 						// already logged: the next wikis go on
 						.recover(e -> Future.succeededFuture());
 			}
@@ -268,6 +275,68 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 				}
 			});
 		});
+	}
+
+	/**
+	 * Imports the packages of one wiki, once read from the database: nothing when it is not
+	 * there (its insertion failed), and only the exercises its pages hold (an archive may carry
+	 * other packages), up to the limit per wiki.
+	 *
+	 * @param packages package file by former exercise id
+	 */
+	private Future<Void> importWiki(final String wikiId, final Map<String, String> packages, final String userId,
+									final Tally tally) {
+		return readPages(wikiId).compose(pages -> {
+			if (pages == null) {
+				log.warn("Wiki " + wikiId + " not found after its import: its " + packages.size()
+						+ " exercises are not imported");
+				tally.failed += packages.size();
+				return Future.succeededFuture();
+			}
+			final List<String> referenced = new ArrayList<>();
+			for (final String activityId : ExercicesActivityIds.fromPages(pages)) {
+				if (packages.containsKey(activityId)) {
+					referenced.add(activityId);
+				}
+			}
+			if (referenced.size() < packages.size()) {
+				log.info((packages.size() - referenced.size()) + " exercises of the archive of wiki " + wikiId
+						+ " not imported: none of its pages holds them");
+				tally.skipped += packages.size() - referenced.size();
+			}
+			final Map<String, String> selected = new LinkedHashMap<>();
+			for (final String activityId : limited(wikiId, referenced, tally)) {
+				selected.put(activityId, packages.get(activityId));
+			}
+			return importWikiPackages(wikiId, selected, userId, tally)
+					.compose(newIds -> replaceInWiki(wikiId, pages, newIds));
+		});
+	}
+
+	/** The first exercises of a wiki, up to the limit; the next ones are given up. */
+	private List<String> limited(final String wikiId, final List<String> activityIds, final Tally tally) {
+		if (activityIds.size() <= maxPerWiki) {
+			return activityIds;
+		}
+		log.warn("Wiki " + wikiId + " holds " + activityIds.size() + " exercises: only the first " + maxPerWiki
+				+ " go with it");
+		tally.failed += activityIds.size() - maxPerWiki;
+		return activityIds.subList(0, maxPerWiki);
+	}
+
+	/** @return the pages of a wiki ({@code _id}, {@code content}, {@code jsonContent}), null when absent */
+	private Future<JsonArray> readPages(final String wikiId) {
+		final Promise<JsonArray> found = Promise.promise();
+		mongo.findOne(collection, MongoQueryBuilder.build(eq("_id", wikiId)), PAGES_PROJECTION, message -> {
+			final JsonObject body = message.body();
+			if ("ok".equals(body.getString("status"))) {
+				final JsonObject wiki = body.getJsonObject("result");
+				found.complete(wiki == null ? null : wiki.getJsonArray("pages", new JsonArray()));
+			} else {
+				found.fail(body.getString("message", "wiki not read"));
+			}
+		});
+		return found.future().onFailure(e -> log.error("Wiki " + wikiId + " not read after its import: " + e.getMessage()));
 	}
 
 	/** @return new id by old id, for the exercises imported */
@@ -306,38 +375,22 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 	}
 
 	/** Replaces the old ids by the new ones in the pages of a wiki, page by page. */
-	private Future<Void> replaceInWiki(final String wikiId, final Map<String, String> newIds) {
+	private Future<Void> replaceInWiki(final String wikiId, final JsonArray pages, final Map<String, String> newIds) {
 		if (newIds.isEmpty()) {
 			return Future.succeededFuture();
 		}
-		final Promise<JsonObject> found = Promise.promise();
-		mongo.findOne(collection, MongoQueryBuilder.build(eq("_id", wikiId)), PAGES_PROJECTION, message -> {
-			final JsonObject body = message.body();
-			if ("ok".equals(body.getString("status"))) {
-				found.complete(body.getJsonObject("result"));
-			} else {
-				found.fail(body.getString("message", "wiki not read"));
+		Future<Void> chain = Future.succeededFuture();
+		for (final Object page : pages) {
+			if (page instanceof JsonObject && ((JsonObject) page).getValue("_id") instanceof String
+					&& ExercicesActivityIds.replaceInPage((JsonObject) page, newIds)) {
+				chain = chain.compose(v -> updatePage(wikiId, (JsonObject) page).recover(e -> {
+					log.error("Ids of the exercises imported in wiki " + wikiId + " not replaced in "
+							+ e.getMessage());
+					return Future.succeededFuture();
+				}));
 			}
-		});
-		return found.future().compose(wiki -> {
-			final JsonArray pages = wiki == null ? null : wiki.getJsonArray("pages");
-			if (pages == null) {
-				return Future.<Void>failedFuture(new IllegalStateException("wiki " + wikiId + " not found"));
-			}
-			Future<Void> chain = Future.succeededFuture();
-			for (final Object page : pages) {
-				if (page instanceof JsonObject && ((JsonObject) page).getValue("_id") instanceof String
-						&& ExercicesActivityIds.replaceInPage((JsonObject) page, newIds)) {
-					chain = chain.compose(v -> updatePage(wikiId, (JsonObject) page).recover(e -> {
-						log.error("Ids of the exercises imported in wiki " + wikiId + " not replaced in "
-								+ e.getMessage());
-						return Future.succeededFuture();
-					}));
-				}
-			}
-			return chain;
-		}).onFailure(e -> log.error("Ids of the exercises imported in wiki " + wikiId
-				+ " not replaced in its pages: " + e.getMessage()));
+		}
+		return chain;
 	}
 
 	private Future<Void> updatePage(final String wikiId, final JsonObject page) {
@@ -392,7 +445,8 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 
 		@Override
 		public String toString() {
-			return done + " done, " + skipped + " not hosted by their wiki, " + failed + " failed";
+			return done + " done, " + skipped + " left out (not hosted by their wiki, or in no page), "
+					+ failed + " failed or given up";
 		}
 	}
 
