@@ -26,10 +26,9 @@ import { AIChooseCreationType } from '~/features/wiki/PagesAssistant/AI/Creation
 import { AITraceStep1 } from '~/features/wiki/PagesAssistant/AI/Creation/Trace/Steps/Step1/AITraceStep1';
 import { AITraceStep2 } from '~/features/wiki/PagesAssistant/AI/Creation/Trace/Steps/Step2/AITraceStep2';
 import { AIGenerate } from '~/features/wiki/PagesAssistant/AI/Creation/Generate/AIGenerate';
-import { AITraceResults } from '~/features/wiki/PagesAssistant/AI/Creation/Trace/Results/AITraceResults';
+import { AIResults } from '~/features/wiki/PagesAssistant/AI/Creation/Results/AIResults';
 import { AISequenceStep1 } from '~/features/wiki/PagesAssistant/AI/Creation/Sequence/Steps/Step1/AISequenceStep1';
 import { AISequenceStep2 } from '~/features/wiki/PagesAssistant/AI/Creation/Sequence/Steps/Step2/AISequenceStep2';
-import { AISequenceResults } from '~/features/wiki/PagesAssistant/AI/Creation/Sequence/Results/AISequenceResults';
 
 export const wikiRoutes = (queryClient: QueryClient): RouteObject[] => [
   {
@@ -69,7 +68,7 @@ export const wikiRoutes = (queryClient: QueryClient): RouteObject[] => [
       },
       {
         path: 'pages/assistant/ai/creation/sequence/results',
-        element: <AISequenceResults />,
+        element: <AIResults type="sequence" />,
       },
       {
         path: 'pages/assistant/ai/creation/trace/step1',
@@ -84,8 +83,8 @@ export const wikiRoutes = (queryClient: QueryClient): RouteObject[] => [
         element: <AIGenerate type="trace" />,
       },
       {
-        path: 'pages/assistant/ai/creation/results',
-        element: <AITraceResults />,
+        path: 'pages/assistant/ai/creation/trace/results',
+        element: <AIResults type="trace" />,
       },
       {
         path: 'pages/assistant/ai/importPDFGenerate',

@@ -96,7 +96,7 @@ export const useAIGenerate = (type: AICreationType) => {
       generate: () =>
         AIService.generateTrace(traceFormValuesToDto(traceFormValues, wikiId)),
       setPagesStructure: traceActions.setPagesStructure,
-      resultsPath: 'results',
+      resultsPath: 'trace/results',
     },
   };
   const config = configs[type];

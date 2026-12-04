@@ -14,16 +14,21 @@ import {
 } from '@edifice.io/react/icons';
 import { useTranslation } from 'react-i18next';
 import AIButton from '~/components/AI/AIButton/AIButton';
-import { ButtonAIScreebActivate } from '../../../ButtonAIScreebActivate';
-import { useAISequenceResults } from './useAISequenceResults';
+import { ButtonAIScreebActivate } from '../../ButtonAIScreebActivate';
+import { AICreationType } from '../Generate/useAIGenerate';
+import { useAIResults } from './useAIResults';
 
-export const AISequenceResults = () => {
+export interface AIResultsProps {
+  type: AICreationType;
+}
+
+export const AIResults = ({ type }: AIResultsProps) => {
   const {
     contentFinished,
     generatedWiki,
     pagesStructure,
     handleCancelButtonClick,
-  } = useAISequenceResults();
+  } = useAIResults(type);
   const { appCode } = useEdificeClient();
   const { t } = useTranslation();
 
