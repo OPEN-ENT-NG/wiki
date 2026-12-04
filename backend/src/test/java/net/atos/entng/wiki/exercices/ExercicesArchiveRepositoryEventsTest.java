@@ -1,0 +1,335 @@
+package net.atos.entng.wiki.exercices;
+
+import fr.wseduc.mongodb.MongoDb;
+import io.vertx.core.Handler;
+import io.vertx.core.Vertx;
+import io.vertx.core.buffer.Buffer;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
+import io.vertx.ext.unit.Async;
+import io.vertx.ext.unit.TestContext;
+import io.vertx.ext.unit.junit.VertxUnitRunner;
+import org.entcore.common.user.ExportResourceResult;
+import org.entcore.common.user.RepositoryEvents;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+import org.junit.runner.RunWith;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+
+@RunWith(VertxUnitRunner.class)
+public class ExercicesArchiveRepositoryEventsTest {
+	private static final String MONGO_ADDRESS = "test.wiki.exercices.archive.mongo";
+	private static final int CHUNK = ExercicesArchiveClient.CHUNK_SIZE;
+
+	private static final String WIKI = "3f1c7c2a-0d4e-4c3b-9a43-111111111111";
+	private static final String WIKI_2 = "3f1c7c2a-0d4e-4c3b-9a43-222222222222";
+	private static final String OTHER_WIKI = "3f1c7c2a-0d4e-4c3b-9a43-333333333333";
+	private static final String NEW_WIKI = "3f1c7c2a-0d4e-4c3b-9a43-444444444444";
+	private static final String ID_1 = "0b6f9a4e-1c1d-4d8e-9a55-3f2b8c7d6e01";
+	private static final String ID_2 = "7d1e2f30-aaaa-4bbb-8ccc-0123456789ab";
+	private static final String FOREIGN = "11111111-2222-4333-8444-555555555555";
+
+	@Rule
+	public final TemporaryFolder folder = new TemporaryFolder();
+
+	private Vertx vertx;
+	private RepositoryEvents delegate;
+	private FakeExercicesService service;
+	private ExercicesArchiveRepositoryEvents events;
+	/** Wiki returned by the fake persistor. */
+	private JsonObject storedWiki;
+	/** Requests received by the fake persistor. */
+	private final List<JsonObject> mongoRequests = new ArrayList<>();
+
+	@Before
+	public void setUp() {
+		vertx = Vertx.vertx();
+		vertx.eventBus().<JsonObject>consumer(MONGO_ADDRESS, message -> {
+			mongoRequests.add(message.body());
+			if ("findone".equals(message.body().getString("action"))) {
+				message.reply(new JsonObject().put("status", "ok").put("result", storedWiki));
+			} else {
+				message.reply(new JsonObject().put("status", "ok").put("number", 1));
+			}
+		});
+		MongoDb.getInstance().init(vertx.eventBus(), MONGO_ADDRESS);
+		delegate = mock(RepositoryEvents.class);
+		service = new FakeExercicesService();
+		events = new ExercicesArchiveRepositoryEvents(delegate,
+				new ExercicesArchiveClient(service, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
+				MongoDb.getInstance());
+	}
+
+	@After
+	public void tearDown(final TestContext context) {
+		vertx.close().onComplete(context.asyncAssertSuccess());
+	}
+
+	private static String block(final String id) {
+		return "<div data-type=\"h5p\" data-activity-id=\"" + id + "\"><a href=\"/exercices/embed/" + id
+				+ "\">Activité interactive</a></div>";
+	}
+
+	private static JsonObject doc(final String... ids) {
+		final JsonArray content = new JsonArray();
+		for (final String id : ids) {
+			content.add(new JsonObject().put("type", "h5p").put("attrs", new JsonObject().put("activityId", id)));
+		}
+		return new JsonObject().put("type", "doc").put("content", content);
+	}
+
+	private static JsonObject page(final String id, final String... activityIds) {
+		final StringBuilder html = new StringBuilder("<p>page</p>");
+		for (final String activityId : activityIds) {
+			html.append(block(activityId));
+		}
+		return new JsonObject().put("_id", id).put("content", html.toString()).put("jsonContent", doc(activityIds));
+	}
+
+	private static void write(final File file, final Buffer content) throws IOException {
+		Files.write(file.toPath(), content.getBytes());
+	}
+
+	private static Buffer read(final File file) throws IOException {
+		return Buffer.buffer(Files.readAllBytes(file.toPath()));
+	}
+
+	/** The wiki export writes its documents in {@code dir}, then answers. */
+	private void delegateExportsInto(final File dir, final boolean ok) {
+		doAnswer(invocation -> {
+			final Handler<ExportResourceResult> handler = invocation.getArgument(9);
+			handler.handle(new ExportResourceResult(ok, dir.getAbsolutePath()));
+			return null;
+		}).when(delegate).exportResources(any(), anyBoolean(), anyBoolean(), anyString(), anyString(), any(), anyString(),
+				anyString(), anyString(), any());
+		doAnswer(invocation -> {
+			final Handler<ExportResourceResult> handler = invocation.getArgument(8);
+			handler.handle(new ExportResourceResult(ok, dir.getAbsolutePath()));
+			return null;
+		}).when(delegate).exportResources(anyBoolean(), anyBoolean(), anyString(), anyString(), any(), anyString(),
+				anyString(), anyString(), any());
+	}
+
+	/** Two exported wikis, the first one with an exercise hosted by another wiki, and the documents. */
+	private File exportFolder() throws IOException {
+		final File dir = folder.newFolder("Wiki");
+		write(new File(dir, "Mon wiki"), new JsonObject().put("_id", WIKI).put("title", "Mon wiki")
+				.put("pages", new JsonArray().add(page("p1", ID_1)).add(page("p2", FOREIGN, ID_1))).toBuffer());
+		write(new File(dir, "Autre wiki"), new JsonObject().put("_id", WIKI_2).put("title", "Autre wiki")
+				.put("pages", new JsonArray().add(page("p3", ID_2))).toBuffer());
+		final File documents = new File(dir, "Documents");
+		ensure(documents.mkdir());
+		write(new File(documents, "image_0b6f9a4e-1c1d-4d8e-9a55-3f2b8c7d6e77.png"), Buffer.buffer("png"));
+		return dir;
+	}
+
+	private static void ensure(final boolean created) {
+		if (!created) {
+			throw new IllegalStateException("folder not created");
+		}
+	}
+
+	@Test
+	public void exportWritesThePackageOfEachExerciseNextToItsWiki(final TestContext context) throws IOException {
+		final File dir = exportFolder();
+		final Buffer pkg1 = FakeExercicesService.packageOf("quiz", 2 * CHUNK + 100);
+		final Buffer pkg2 = FakeExercicesService.packageOf("dictation", 1000);
+		service.host(ID_1, WIKI, pkg1);
+		service.host(ID_2, WIKI_2, pkg2);
+		service.host(FOREIGN, OTHER_WIKI, FakeExercicesService.packageOf("foreign", 100));
+		delegateExportsInto(dir, true);
+
+		final Async async = context.async();
+		final AtomicInteger answers = new AtomicInteger();
+		events.exportResources(new JsonArray().add(WIKI).add(WIKI_2), true, true, "export", "user", new JsonArray(),
+				folder.getRoot().getAbsolutePath(), "fr", "host", result -> {
+					context.assertEquals(1, answers.incrementAndGet());
+					context.assertTrue(result.isOk());
+					context.assertEquals(dir.getAbsolutePath(), result.getExportPath());
+					try {
+						context.assertEquals(pkg1, read(new File(dir, "exercice_" + WIKI + "_" + ID_1 + ".h5p")));
+						context.assertEquals(pkg2, read(new File(dir, "exercice_" + WIKI_2 + "_" + ID_2 + ".h5p")));
+					} catch (IOException e) {
+						context.fail(e);
+					}
+					// the foreign exercise is asked for, then left out
+					context.assertFalse(new File(dir, "exercice_" + WIKI + "_" + FOREIGN + ".h5p").exists());
+					context.assertEquals(Arrays.asList("Autre wiki", "Documents", "Mon wiki",
+							"exercice_" + WIKI + "_" + ID_1 + ".h5p", "exercice_" + WIKI_2 + "_" + ID_2 + ".h5p"),
+							sortedNames(dir));
+					async.complete();
+				});
+	}
+
+	@Test
+	public void exportWithoutTheServiceAnswersAfterOneRequest(final TestContext context) throws IOException {
+		final File dir = exportFolder();
+		service.unavailable = true;
+		delegateExportsInto(dir, true);
+
+		final Async async = context.async();
+		events.exportResources(true, true, "export", "user", new JsonArray(), folder.getRoot().getAbsolutePath(), "fr",
+				"host", result -> {
+					context.assertTrue(result.isOk());
+					context.assertEquals(1, service.requests.size());
+					context.assertEquals(Arrays.asList("Autre wiki", "Documents", "Mon wiki"), sortedNames(dir));
+					async.complete();
+				});
+	}
+
+	@Test
+	public void failedExportIsPassedOnAsIs(final TestContext context) throws IOException {
+		final File dir = exportFolder();
+		service.host(ID_1, WIKI, FakeExercicesService.packageOf("quiz", 100));
+		delegateExportsInto(dir, false);
+
+		final Async async = context.async();
+		events.exportResources(new JsonArray().add(WIKI), true, true, "export", "user", new JsonArray(),
+				folder.getRoot().getAbsolutePath(), "fr", "host", result -> {
+					context.assertFalse(result.isOk());
+					context.assertTrue(service.requests.isEmpty());
+					async.complete();
+				});
+	}
+
+	/** An archive of WIKI with two exercises, and a package of a wiki that was not imported. */
+	private File importFolder(final Buffer pkg1, final Buffer pkg2) throws IOException {
+		final File dir = folder.newFolder("import");
+		write(new File(dir, "Mon wiki"), new JsonObject().put("_id", WIKI).toBuffer());
+		write(new File(dir, "exercice_" + WIKI + "_" + ID_1 + ".h5p"), pkg1);
+		write(new File(dir, "exercice_" + WIKI + "_" + ID_2 + ".h5p"), pkg2);
+		write(new File(dir, "exercice_" + OTHER_WIKI + "_" + FOREIGN + ".h5p"), FakeExercicesService.packageOf("other", 10));
+		return dir;
+	}
+
+	private JsonObject delegateImports(final String oldWikiId, final String newWikiId) {
+		final JsonObject report = new JsonObject()
+				.put("resourcesNumber", "1")
+				.put("resourcesIdsMap", new JsonObject().put("wiki", new JsonObject().put(oldWikiId, newWikiId)));
+		doAnswer(invocation -> {
+			final Handler<JsonObject> handler = invocation.getArgument(8);
+			handler.handle(report);
+			return null;
+		}).when(delegate).importResources(anyString(), anyString(), anyString(), anyString(), anyString(),
+				anyString(), anyString(), anyBoolean(), any());
+		return report;
+	}
+
+	@Test
+	public void duplicationRecreatesTheExercisesAndReplacesTheirIds(final TestContext context) throws IOException {
+		final Buffer pkg1 = FakeExercicesService.packageOf("quiz", 2 * CHUNK + 3);
+		final Buffer pkg2 = FakeExercicesService.packageOf("unknown library", 50);
+		service.rejected.add(pkg2.toString());
+		final File dir = importFolder(pkg1, pkg2);
+		final JsonObject report = delegateImports(WIKI, NEW_WIKI);
+		storedWiki = new JsonObject().put("_id", NEW_WIKI).put("pages", new JsonArray()
+				.add(page("p1", ID_1, ID_2))
+				.add(page("p2")));
+
+		final Async async = context.async();
+		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", true,
+				result -> {
+					context.assertEquals(report, result);
+					// one exercise imported for the new wiki and the importer, chunk by chunk
+					final List<JsonObject> imports = service.requests(ExercicesArchiveClient.IMPORT_SUBJECT);
+					context.assertEquals(2, imports.size());
+					for (final JsonObject imported : imports) {
+						context.assertEquals("importer", imported.getString("userId"));
+						context.assertEquals(NEW_WIKI, imported.getString("resourceId"));
+						context.assertEquals("wiki", imported.getString("application"));
+					}
+					context.assertEquals(4, service.requests(ExercicesArchiveClient.UPLOAD_SUBJECT).size());
+					String newId = null;
+					for (final String activityId : service.hosts.keySet()) {
+						if (NEW_WIKI.equals(service.hosts.get(activityId))) {
+							context.assertNull(newId);
+							newId = activityId;
+						}
+					}
+					context.assertEquals(pkg1, service.packages.get(newId));
+
+					// the page holding the exercises only, the rejected one keeps its id
+					final List<JsonObject> updates = new ArrayList<>();
+					for (final JsonObject request : mongoRequests) {
+						if ("update".equals(request.getString("action"))) {
+							updates.add(request);
+						}
+					}
+					context.assertEquals(1, updates.size());
+					final JsonObject criteria = updates.get(0).getJsonObject("criteria");
+					context.assertTrue(criteria.encode().contains(NEW_WIKI));
+					context.assertTrue(criteria.encode().contains("p1"));
+					final JsonObject set = updates.get(0).getJsonObject("objNew").getJsonObject("$set");
+					final JsonObject expected = page("p1", newId, ID_2);
+					context.assertEquals(expected.getString("content"), set.getString("pages.$.content"));
+					context.assertEquals(expected.getJsonObject("jsonContent"), set.getJsonObject("pages.$.jsonContent"));
+					context.assertFalse(updates.get(0).encode().contains(ID_1));
+					async.complete();
+				});
+	}
+
+	@Test
+	public void wikiNotImportedHasItsPackagesIgnored(final TestContext context) throws IOException {
+		final File dir = importFolder(FakeExercicesService.packageOf("quiz", 10), FakeExercicesService.packageOf("quiz2", 10));
+		delegateImports("3f1c7c2a-0d4e-4c3b-9a43-555555555555", NEW_WIKI);
+
+		final Async async = context.async();
+		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,
+				result -> {
+					context.assertTrue(service.requests.isEmpty());
+					context.assertTrue(mongoRequests.isEmpty());
+					async.complete();
+				});
+	}
+
+	@Test
+	public void importWithoutTheServiceKeepsTheIdsAndAnswers(final TestContext context) throws IOException {
+		final File dir = importFolder(FakeExercicesService.packageOf("quiz", 10), FakeExercicesService.packageOf("quiz2", 10));
+		final JsonObject report = delegateImports(WIKI, NEW_WIKI);
+		service.unavailable = true;
+
+		final Async async = context.async();
+		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,
+				result -> {
+					context.assertEquals(report, result);
+					context.assertEquals(1, service.requests.size());
+					context.assertTrue(mongoRequests.isEmpty());
+					async.complete();
+				});
+	}
+
+	@Test
+	public void importedWikiIdsComeFromTheWikiCollection() {
+		final JsonObject report = new JsonObject().put("resourcesIdsMap", new JsonObject()
+				.put("wiki", new JsonObject().put("a", "a").put("b", "b-duplicate"))
+				.put("wikiRevisions", new JsonObject().put("r", "r")));
+		org.junit.Assert.assertEquals("{a=a, b=b-duplicate}",
+				ExercicesArchiveRepositoryEvents.importedWikiIds(report, "wiki").toString());
+		org.junit.Assert.assertTrue(ExercicesArchiveRepositoryEvents.importedWikiIds(
+				new JsonObject().put("resourcesIdsMap", new JsonObject()), "wiki").isEmpty());
+		org.junit.Assert.assertTrue(ExercicesArchiveRepositoryEvents.importedWikiIds(null, "wiki").isEmpty());
+	}
+
+	private static List<String> sortedNames(final File dir) {
+		final String[] names = dir.list();
+		final List<String> sorted = new ArrayList<>(names == null ? new ArrayList<>() : Arrays.asList(names));
+		sorted.sort(String::compareTo);
+		return sorted;
+	}
+}
