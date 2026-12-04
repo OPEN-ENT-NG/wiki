@@ -1,8 +1,8 @@
 package net.atos.entng.wiki.exercices;
 
 /**
- * The broker module or the Exercices service did not answer (no handler, timeout, NATS
- * failure): the next requests would most likely fail the same way.
+ * Nobody to answer: no broker module on the event bus, or no Exercices service on NATS (no
+ * responders). The next requests would fail the same way.
  */
 public class ExercicesUnavailableException extends RuntimeException {
 

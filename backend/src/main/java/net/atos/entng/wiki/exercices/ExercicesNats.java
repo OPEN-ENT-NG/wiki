@@ -11,8 +11,9 @@ public interface ExercicesNats {
 	 * @param message JSON payload, sent as is
 	 * @param timeout milliseconds to wait for the reply
 	 * @return the reply, out of its envelope when it has one; fails with
-	 * {@link ExercicesUnavailableException} when the broker or the service does not answer,
-	 * with another exception when the service answers with an error
+	 * {@link ExercicesUnavailableException} when nobody can answer (no broker module, no
+	 * responder), {@link ExercicesTimeoutException} when no reply comes in time, another
+	 * exception when the service answers with an error
 	 */
 	Future<JsonObject> request(String subject, JsonObject message, long timeout);
 }
