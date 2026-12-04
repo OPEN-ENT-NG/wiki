@@ -37,6 +37,8 @@ import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
 import net.atos.entng.wiki.Wiki;
+import net.atos.entng.wiki.exercices.ExercicesActivityIds;
+import net.atos.entng.wiki.exercices.ExercicesPageCopier;
 import net.atos.entng.wiki.explorer.WikiExplorerPlugin;
 import net.atos.entng.wiki.to.*;
 import org.bson.conversions.Bson;
@@ -91,6 +93,9 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 
     private final String plateformId;
 
+	/** Copies the exercises of duplicated pages; null when the Exercices integration is off. */
+	private final ExercicesPageCopier exercicesPageCopier;
+
 	public WikiServiceMongoImpl(final Vertx vertx, final String pfId,
                                 final String collection, final WikiExplorerPlugin plugin,
 								final IContentTransformerClient contentTransformerClient,
@@ -98,6 +103,23 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 								final AudienceHelper audienceHelper,
                                 final WorkspaceHelper workspaceHelper,
                                 final Storage wikiGenStorage) {
+		this(vertx, pfId, collection, plugin, contentTransformerClient, contentTransformerEventRecorder, audienceHelper,
+				workspaceHelper, wikiGenStorage, null);
+	}
+
+	/**
+	 * @param exercicesPageCopier copies the exercises of duplicated pages to their target wiki;
+	 *                            null when the Exercices integration is off (the copies then
+	 *                            keep the ids of the exercises)
+	 */
+	public WikiServiceMongoImpl(final Vertx vertx, final String pfId,
+                                final String collection, final WikiExplorerPlugin plugin,
+								final IContentTransformerClient contentTransformerClient,
+								final IContentTransformerEventRecorder contentTransformerEventRecorder,
+								final AudienceHelper audienceHelper,
+                                final WorkspaceHelper workspaceHelper,
+                                final Storage wikiGenStorage,
+								final ExercicesPageCopier exercicesPageCopier) {
 		super(collection);
 		this.collection = collection;
 		this.mongo = MongoDb.getInstance();
@@ -116,6 +138,7 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
         this.wikiGenStorage = wikiGenStorage;
 		this.aiWikiPublisher = new EdificeWikiGeneratorPublisher(vertx);
         this.plateformId = pfId;
+		this.exercicesPageCopier = exercicesPageCopier;
 	}
 
 	@Override
@@ -1111,6 +1134,8 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 	public Future<List<PageId>> duplicatePage(UserInfos user, String sourceWikiId, String sourcePageId, List<String> targetWikiIdList, boolean shouldIncludeSubPages) {
 		final Promise<List<PageId>> globalPromise = Promise.promise();
 		final List<PageId> duplicatedPageIds = new ArrayList<>();
+		// A wiki listed more than once gets the page once
+		final List<String> targetWikiIds = new ArrayList<>(new LinkedHashSet<>(targetWikiIdList));
 
 		// Get the source wiki
 		getWiki(sourceWikiId, true, sourceWikiRes -> {
@@ -1138,9 +1163,18 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 			// Get the source subpages
 			final JsonArray sourceSubPages = getSubPages(sourceWiki, Collections.singleton(sourcePageId));
 
-			// Create futures for each target wiki
-			final List<Future<Void>> futures = new ArrayList<>();
-			for (String targetWikiId : targetWikiIdList) {
+			// The copied pages get their own exercises, hosted by the target wiki, unless the
+			// Exercices integration is off or the pages hold no exercise
+			final JsonArray copiedSourcePages = new JsonArray().add(sourcePage);
+			if (shouldIncludeSubPages) {
+				copiedSourcePages.addAll(sourceSubPages);
+			}
+			final boolean copyExercises = exercicesPageCopier != null
+					&& !ExercicesActivityIds.fromPages(copiedSourcePages).isEmpty();
+
+			// Pages to add, by target wiki: the new page then its new subpages
+			final Map<String, JsonArray> pagesByTargetWiki = new LinkedHashMap<>();
+			for (String targetWikiId : targetWikiIds) {
 				// Generate a new page ID
 				final String newPageId = new ObjectId().toString();
 				// Add the new page ID to the list of duplicated page IDs
@@ -1193,54 +1227,74 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 				// Add children array to parent page
 				newPage.put("children", newChildren);
 
-				// Add the page and its subpages to the target wiki
-				final Bson query = eq("_id", targetWikiId);
 				// Create a JsonArray with all pages to add
 				final JsonArray allPages = new JsonArray().add(newPage);
 				allPages.addAll(newSubPages);
-
-				// Create the query with JsonObject
-				final JsonObject update = new JsonObject()
-						.put("$push", new JsonObject()
-								.put("pages", new JsonObject()
-										.put("$each", allPages)
-								)
-						);
-
-				// Create a future for the target wiki
-				final Future<Void> future = getWikiById(targetWikiId).compose(targetWiki -> {
-					// Set the position of the new page
-					newPage.put("position", getMaxPagePosition(targetWiki) + 1);
-					// Check whether the user is manager of the targetWiki
-					if (!isManager(targetWiki, user)) {
-						// if not manager => make pages visible
-						allPages.forEach(object -> {
-							final JsonObject page = (JsonObject) object;
-							page.put("isVisible", true);
-						});
-					}
-					// Update the target wiki
-					return Future.future(updatePromise -> {
-						mongo.update(collection, MongoQueryBuilder.build(query), update, res -> {
-							if ("ok".equals(res.body().getString("status"))) {
-								updatePromise.complete();
-							} else {
-								updatePromise.fail(res.body().getString("message"));
-							}
-						});
-					});
-				});
-				// Add the future to the list of futures
-				futures.add(future);
+				pagesByTargetWiki.put(targetWikiId, allPages);
 			}
 
-			// Wait for all duplications to be completed
-			Future.all(futures)
-					.onSuccess(res -> globalPromise.complete(duplicatedPageIds))
-					.onFailure(err -> globalPromise.fail(err.getMessage()));
+			// The exercises of the pages are copied for every target wiki first, one request at
+			// a time, and the pages are added only once all the copies succeeded: a failure
+			// adds the page nowhere, so that asking again never adds it twice. The copies
+			// already made then stay in Exercices without any page, as when a block is removed
+			// from a page.
+			final Future<Void> exercisesCopied = copyExercises
+					? exercicesPageCopier.copyInPages(user, pagesByTargetWiki)
+					: Future.succeededFuture();
+			exercisesCopied.onFailure(err -> globalPromise.fail(err.getMessage())).onSuccess(copied -> {
+				// Add the pages to each target wiki
+				final List<Future<Void>> futures = new ArrayList<>();
+				for (Map.Entry<String, JsonArray> target : pagesByTargetWiki.entrySet()) {
+					futures.add(pushDuplicatedPages(user, target.getKey(), target.getValue()));
+				}
+				// Wait for all duplications to be completed
+				Future.all(futures)
+						.onSuccess(res -> globalPromise.complete(duplicatedPageIds))
+						.onFailure(err -> globalPromise.fail(err.getMessage()));
+			});
 		});
 
 		return globalPromise.future();
+	}
+
+	/**
+	 * Adds duplicated pages to a wiki, after its pages.
+	 *
+	 * @param allPages the new page then its new subpages
+	 */
+	private Future<Void> pushDuplicatedPages(final UserInfos user, final String targetWikiId, final JsonArray allPages) {
+		final JsonObject newPage = allPages.getJsonObject(0);
+		// Add the page and its subpages to the target wiki
+		final Bson query = eq("_id", targetWikiId);
+		// Create the query with JsonObject
+		final JsonObject update = new JsonObject()
+				.put("$push", new JsonObject()
+						.put("pages", new JsonObject()
+								.put("$each", allPages)
+						)
+				);
+		return getWikiById(targetWikiId).compose(targetWiki -> {
+			// Set the position of the new page
+			newPage.put("position", getMaxPagePosition(targetWiki) + 1);
+			// Check whether the user is manager of the targetWiki
+			if (!isManager(targetWiki, user)) {
+				// if not manager => make pages visible
+				allPages.forEach(object -> {
+					final JsonObject page = (JsonObject) object;
+					page.put("isVisible", true);
+				});
+			}
+			// Update the target wiki
+			return Future.future(updatePromise -> {
+				mongo.update(collection, MongoQueryBuilder.build(query), update, res -> {
+					if ("ok".equals(res.body().getString("status"))) {
+						updatePromise.complete();
+					} else {
+						updatePromise.fail(res.body().getString("message"));
+					}
+				});
+			});
+		});
 	}
 
 	/**

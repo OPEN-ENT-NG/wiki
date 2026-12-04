@@ -18,7 +18,7 @@ import java.util.UUID;
 
 /**
  * The Exercices service as seen through NATS, in memory: exercises hosted by wikis, the
- * archive subjects of the contract, and the requests received.
+ * archive and copy subjects of the contract, and the requests received.
  */
 class FakeExercicesService implements ExercicesNats {
 	/** Package by exercise. */
@@ -37,6 +37,8 @@ class FakeExercicesService implements ExercicesNats {
 	final Set<String> timeouts = new HashSet<>();
 	/** Called on each export request, before the reply (to change a package meanwhile). */
 	Runnable onExport = () -> {};
+	/** Reply to the copy of these exercises instead of a copy (refusal, error…). */
+	final Map<String, JsonObject> copyReplies = new HashMap<>();
 
 	static Buffer packageOf(final String content, final int size) {
 		final Buffer pkg = Buffer.buffer(size);
@@ -93,6 +95,8 @@ class FakeExercicesService implements ExercicesNats {
 				return Future.succeededFuture(new JsonObject().put("status", "ok"));
 			case ExercicesArchiveClient.IMPORT_SUBJECT:
 				return Future.succeededFuture(importPackage(message));
+			case ExercicesPageCopier.COPY_SUBJECT:
+				return Future.succeededFuture(copy(message));
 			default:
 				return Future.failedFuture(new IllegalStateException("unknown subject " + subject));
 		}
@@ -118,6 +122,23 @@ class FakeExercicesService implements ExercicesNats {
 				.put("sha256", sha256(pkg))
 				.put("offset", offset)
 				.put("data", Base64.getEncoder().encodeToString(pkg.getBytes(offset, end)));
+	}
+
+	/** A new exercise hosted by the target wiki, with the package of the original. */
+	private JsonObject copy(final JsonObject message) {
+		final String activityId = message.getString("activityId");
+		if (copyReplies.containsKey(activityId)) {
+			return copyReplies.get(activityId);
+		}
+		if (!"wiki".equals(message.getString("application"))) {
+			return new JsonObject().put("status", "rejected").put("reason", "copy.request_invalid");
+		}
+		if (!packages.containsKey(activityId)) {
+			return new JsonObject().put("status", "not-found");
+		}
+		final String newId = UUID.randomUUID().toString();
+		host(newId, message.getString("resourceId"), packages.get(activityId));
+		return new JsonObject().put("status", "ok").put("activityId", newId);
 	}
 
 	private JsonObject importPackage(final JsonObject message) {

@@ -35,6 +35,7 @@ import net.atos.entng.wiki.exercices.ExercicesArchiveClient;
 import net.atos.entng.wiki.exercices.ExercicesArchiveRepositoryEvents;
 import net.atos.entng.wiki.exercices.ExercicesHostBrokerListenerImpl;
 import net.atos.entng.wiki.exercices.ExercicesHostService;
+import net.atos.entng.wiki.exercices.ExercicesPageCopier;
 import net.atos.entng.wiki.explorer.WikiExplorerPlugin;
 import net.atos.entng.wiki.listeners.ResourceBrokerListenerImpl;
 import net.atos.entng.wiki.service.WikiRepositoryEvents;
@@ -89,6 +90,10 @@ public class Wiki extends BaseServer {
     private static final int EXERCICES_ARCHIVE_MAX_PER_WIKI = 200;
     /** Milliseconds for all the exercises of one export or import of wikis. */
     private static final long EXERCICES_ARCHIVE_TIME_LIMIT = 10L * 60 * 1000;
+    /** Milliseconds to wait for the copy of one exercise of a duplicated page. */
+    private static final long EXERCICES_COPY_TIMEOUT = 30000L;
+    /** Most copies of exercises for one duplicated page: distinct exercises times target wikis. */
+    private static final int EXERCICES_DUPLICATE_MAX = 200;
 
 	private WikiExplorerPlugin plugin;
 
@@ -159,9 +164,16 @@ public class Wiki extends BaseServer {
             AudienceHelper audienceHelper = new AudienceHelper(vertx);
 
             final String platformId = config.getString("platform-name", "unnamed-pf");
+            // Exercises of a duplicated page become new exercises hosted by the target wiki
+            final ExercicesPageCopier exercicesPageCopier = isExercicesBrokerEnabled()
+                ? new ExercicesPageCopier(new BrokerExercicesNats(vertx),
+                    config.getLong("exercices-copy-timeout", EXERCICES_COPY_TIMEOUT),
+                    config.getInteger("exercices-duplicate-max", EXERCICES_DUPLICATE_MAX))
+                : null;
             // Pass the Explorer plugin, the Tiptap transformer and the event recorder to the Wiki Service
             WikiService wikiService = new WikiServiceMongoImpl(vertx, platformId, WIKI_COLLECTION, this.plugin,
-                contentTransformerClient, contentTransformerEventRecorder, audienceHelper, workspaceHelper, wikiGenStorage.getStorage());
+                contentTransformerClient, contentTransformerEventRecorder, audienceHelper, workspaceHelper, wikiGenStorage.getStorage(),
+                exercicesPageCopier);
 
             // Add Wiki Controller
             final WikiController wikiController = new WikiController(WIKI_COLLECTION, wikiConfig, this.plugin, wikiService);

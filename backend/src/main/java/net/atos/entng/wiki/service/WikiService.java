@@ -147,9 +147,10 @@ public interface WikiService extends AudienceRightChecker {
 	 * @param user the user
 	 * @param sourceWikiId the source wiki ID
 	 * @param sourcePageId the source page ID
-	 * @param targetWikiIdList the list of target wiki IDs
+	 * @param targetWikiIdList the list of target wiki IDs; a wiki listed more than once gets the page once
 	 * @param shouldIncludeSubPages wether subpages are also duplicated
-	 * @return the list of new page IDs
+	 * @return the list of new page IDs; when the pages hold exercises, they are copied for
+	 * every target wiki first, and a failed copy adds the page to no wiki
 	 */
 	Future<List<PageId>> duplicatePage(UserInfos user, String sourceWikiId, String sourcePageId, List<String> targetWikiIdList, boolean shouldIncludeSubPages);
 
