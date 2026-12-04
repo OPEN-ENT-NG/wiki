@@ -156,6 +156,24 @@ public class ExercicesArchiveClientTest {
 	}
 
 	@Test
+	public void chunkWithoutReplyInTimeMeansUnavailable() {
+		service.host(ACTIVITY, WIKI, FakeExercicesService.packageOf("quiz", 100));
+		service.timeouts.add(ExercicesArchiveClient.EXPORT_SUBJECT);
+		service.timeouts.add(ExercicesArchiveClient.UPLOAD_SUBJECT);
+		assertTrue(client.exportPackage(ACTIVITY, WIKI).cause() instanceof ExercicesUnavailableException);
+		assertTrue(client.importPackage(FakeExercicesService.packageOf("quiz", 10), WIKI, "importer").cause()
+				instanceof ExercicesUnavailableException);
+	}
+
+	@Test
+	public void importWithoutReplyInTimeOnlyFailsThisExercise() {
+		service.timeouts.add(ExercicesArchiveClient.IMPORT_SUBJECT);
+		final Throwable cause = client.importPackage(FakeExercicesService.packageOf("quiz", 10), WIKI, "importer").cause();
+		assertTrue(cause instanceof ExercicesTimeoutException);
+		assertFalse(cause instanceof ExercicesUnavailableException);
+	}
+
+	@Test
 	public void unavailableServiceFailsAsUnavailable() {
 		service.unavailable = true;
 		assertTrue(client.exportPackage(ACTIVITY, WIKI).cause() instanceof ExercicesUnavailableException);

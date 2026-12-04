@@ -4,10 +4,13 @@ import io.vertx.core.Future;
 import io.vertx.core.Vertx;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.eventbus.DeliveryOptions;
+import io.vertx.core.eventbus.ReplyException;
+import io.vertx.core.eventbus.ReplyFailure;
 import io.vertx.core.json.DecodeException;
 import io.vertx.core.json.JsonObject;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 /**
  * {@link ExercicesNats} through the broker module of entcore: the event bus address
@@ -38,9 +41,33 @@ public class BrokerExercicesNats implements ExercicesNats {
 				.put("timeout", timeout);
 		final DeliveryOptions options = new DeliveryOptions().setSendTimeout(timeout + EVENT_BUS_MARGIN);
 		return vertx.eventBus().request(BROKER_REQUEST_ADDRESS, body, options)
-				.recover(e -> Future.failedFuture(new ExercicesUnavailableException(
-						subject + ": no answer (" + e.getMessage() + ")", e)))
+				.recover(e -> Future.failedFuture(classify(subject, e)))
 				.compose(reply -> parseReply(subject, reply.body()));
+	}
+
+	/**
+	 * Failure of {@code broker.request}:
+	 * <ul>
+	 *   <li>no broker module on the event bus, or no responder on NATS:
+	 *   {@link ExercicesUnavailableException};</li>
+	 *   <li>no reply in time (event bus, or NATS through the broker, which then fails without
+	 *   message or with the timeout of the NATS client): {@link ExercicesTimeoutException};</li>
+	 *   <li>anything else is an error of this request only.</li>
+	 * </ul>
+	 */
+	static Throwable classify(final String subject, final Throwable e) {
+		final String message = e.getMessage() == null ? "" : e.getMessage().toLowerCase(Locale.ROOT);
+		if (e instanceof ReplyException) {
+			final ReplyFailure failure = ((ReplyException) e).failureType();
+			if (failure == ReplyFailure.NO_HANDLERS || message.contains("no responders")) {
+				return new ExercicesUnavailableException(subject + ": nobody to answer (" + e.getMessage() + ")", e);
+			}
+			if (failure == ReplyFailure.TIMEOUT || message.trim().isEmpty() || "null".equals(message.trim())
+					|| message.contains("timeout") || message.contains("timed out") || message.contains("in time")) {
+				return new ExercicesTimeoutException(subject + ": no reply in time (" + e.getMessage() + ")", e);
+			}
+		}
+		return new IllegalStateException(subject + ": " + e.getMessage(), e);
 	}
 
 	/** Raw reply, or {@code {"response": …, "err": …}} envelope; an empty reply is an error. */

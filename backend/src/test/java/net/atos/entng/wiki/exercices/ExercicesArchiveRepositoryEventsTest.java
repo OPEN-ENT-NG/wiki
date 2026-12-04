@@ -285,6 +285,44 @@ public class ExercicesArchiveRepositoryEventsTest {
 	}
 
 	@Test
+	public void importWithoutReplyInTimeOnlyGivesUpThatExercise(final TestContext context) throws IOException {
+		final File dir = importFolder(FakeExercicesService.packageOf("quiz", 10), FakeExercicesService.packageOf("quiz2", 10));
+		delegateImports(WIKI, NEW_WIKI);
+		storedWiki = new JsonObject().put("_id", NEW_WIKI).put("pages", new JsonArray().add(page("p1", ID_1, ID_2)));
+		final int[] imports = {0};
+		// the first import gets no reply in time, the next one goes on
+		final ExercicesNats slowFirstImport = (subject, message, timeout) ->
+				ExercicesArchiveClient.IMPORT_SUBJECT.equals(subject) && imports[0]++ == 0
+						? io.vertx.core.Future.failedFuture(new ExercicesTimeoutException("no reply in time", null))
+						: service.request(subject, message, timeout);
+		events = new ExercicesArchiveRepositoryEvents(delegate,
+				new ExercicesArchiveClient(slowFirstImport, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
+				MongoDb.getInstance());
+
+		final Async async = context.async();
+		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,
+				result -> {
+					context.assertEquals(2, imports[0]);
+					context.assertEquals(1, service.hosts.size());
+					final String newId = service.hosts.keySet().iterator().next();
+					final String set = updates().get(0).getJsonObject("objNew").getJsonObject("$set").encode();
+					context.assertTrue(set.contains(newId));
+					context.assertTrue(set.contains(ID_1) ^ set.contains(ID_2));
+					async.complete();
+				});
+	}
+
+	private List<JsonObject> updates() {
+		final List<JsonObject> updates = new ArrayList<>();
+		for (final JsonObject request : mongoRequests) {
+			if ("update".equals(request.getString("action"))) {
+				updates.add(request);
+			}
+		}
+		return updates;
+	}
+
+	@Test
 	public void wikiNotImportedHasItsPackagesIgnored(final TestContext context) throws IOException {
 		final File dir = importFolder(FakeExercicesService.packageOf("quiz", 10), FakeExercicesService.packageOf("quiz2", 10));
 		delegateImports("3f1c7c2a-0d4e-4c3b-9a43-555555555555", NEW_WIKI);

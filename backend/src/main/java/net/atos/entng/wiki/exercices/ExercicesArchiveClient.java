@@ -126,7 +126,7 @@ public class ExercicesArchiveClient {
 				.put("uploadId", uploadId)
 				.put("index", index)
 				.put("data", Base64.getEncoder().encodeToString(data));
-		return nats.request(UPLOAD_SUBJECT, request, timeout).compose(reply -> STATUS_OK.equals(reply.getString("status"))
+		return chunkRequest(UPLOAD_SUBJECT, request).compose(reply -> STATUS_OK.equals(reply.getString("status"))
 				? upload(uploadId, pkg, index + 1, chunks, digest)
 				: Future.failedFuture(new IllegalStateException("chunk " + index + " refused: " + reply.getString("status"))));
 	}
@@ -176,7 +176,7 @@ public class ExercicesArchiveClient {
 				.put("application", APPLICATION)
 				.put("resourceId", wikiId)
 				.put("offset", offset);
-		return nats.request(EXPORT_SUBJECT, request, timeout).compose(reply -> {
+		return chunkRequest(EXPORT_SUBJECT, request).compose(reply -> {
 			final String status = reply.getString("status");
 			if (STATUS_NOT_FOUND.equals(status)) {
 				return Future.succeededFuture(null);
@@ -190,6 +190,16 @@ public class ExercicesArchiveClient {
 				return Future.failedFuture(new IllegalStateException("invalid export reply at offset " + offset));
 			}
 		});
+	}
+
+	/**
+	 * A chunk is small and quick to serve: when one gets no reply in time, the service is
+	 * taken for unavailable and the next exercises are not asked for. An import may be long:
+	 * its timeout only fails that exercise.
+	 */
+	private Future<JsonObject> chunkRequest(final String subject, final JsonObject request) {
+		return nats.request(subject, request, timeout).recover(e -> Future.failedFuture(
+				e instanceof ExercicesTimeoutException ? new ExercicesUnavailableException(e.getMessage(), e) : e));
 	}
 
 	private static MessageDigest newDigest() {

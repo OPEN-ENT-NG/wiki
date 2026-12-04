@@ -33,6 +33,8 @@ class FakeExercicesService implements ExercicesNats {
 	final Set<String> rejected = new HashSet<>();
 	/** Every request fails as if NATS had no responder. */
 	boolean unavailable;
+	/** Requests on these subjects get no reply in time. */
+	final Set<String> timeouts = new HashSet<>();
 	/** Called on each export request, before the reply (to change a package meanwhile). */
 	Runnable onExport = () -> {};
 
@@ -78,6 +80,9 @@ class FakeExercicesService implements ExercicesNats {
 		requests.add(new JsonObject().put("subject", subject).put("message", message.copy()).put("timeout", timeout));
 		if (unavailable) {
 			return Future.failedFuture(new ExercicesUnavailableException(subject + ": no answer", null));
+		}
+		if (timeouts.contains(subject)) {
+			return Future.failedFuture(new ExercicesTimeoutException(subject + ": no reply in time", null));
 		}
 		switch (subject) {
 			case ExercicesArchiveClient.EXPORT_SUBJECT:
