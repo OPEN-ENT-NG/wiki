@@ -80,6 +80,42 @@ public class ExercicesActivityIdsTest {
 	}
 
 	@Test
+	public void uuidStuckToHexadecimalCharactersIsNotAnId() {
+		final Map<String, String> newIds = Collections.singletonMap(ID_1, NEW_1);
+		for (final String value : new String[]{"f" + ID_1, ID_1 + "a", "0" + ID_1 + "0", "<p>abc" + ID_1 + "</p>"}) {
+			assertEquals(value, ExercicesActivityIds.replaceInString(value, newIds));
+		}
+		// stuck to anything else, it is one
+		assertEquals("x" + NEW_1 + "-thumbnail", ExercicesActivityIds.replaceInString("x" + ID_1 + "-thumbnail", newIds));
+		assertEquals(Collections.emptyList(), ExercicesActivityIds.fromHtml("<div data-activity-id=\"" + ID_1 + "0\"></div>"));
+	}
+
+	@Test
+	public void newIdIsWrittenAsIsEvenWithRegexCharacters() {
+		final String strange = "$1\\$0\\";
+		final Map<String, String> newIds = Collections.singletonMap(ID_1, strange);
+		assertEquals("<p>" + strange + "</p>", ExercicesActivityIds.replaceInString("<p>" + ID_1 + "</p>", newIds));
+		final JsonObject json = doc(node(ID_1));
+		assertTrue(ExercicesActivityIds.replaceInJson(json, newIds));
+		assertEquals(strange, json.getJsonArray("content").getJsonObject(0).getJsonObject("attrs").getString("activityId"));
+	}
+
+	@Test
+	public void upperCaseIdsAreFoundAndReplaced() {
+		final String upper = ID_1.toUpperCase();
+		final Map<String, String> newIds = Collections.singletonMap(ID_1, NEW_1);
+
+		assertEquals(Collections.singletonList(ID_1), ExercicesActivityIds.fromHtml(block(upper)));
+		assertEquals(Collections.singletonList(ID_1), ExercicesActivityIds.fromJsonContent(doc(node(upper))));
+
+		final JsonObject page = new JsonObject().put("_id", "p1").put("content", block(upper))
+				.put("jsonContent", doc(node(upper)));
+		assertTrue(ExercicesActivityIds.replaceInPage(page, newIds));
+		assertEquals(block(NEW_1), page.getString("content"));
+		assertEquals(doc(node(NEW_1)), page.getJsonObject("jsonContent"));
+	}
+
+	@Test
 	public void replacesTheIdsOfTheJson() {
 		final JsonObject json = doc(node(ID_1), node(ID_2),
 				new JsonObject().put("type", "paragraph").put("content", new JsonArray()
