@@ -9,7 +9,7 @@ import AIFormLevel from '~/components/AI/AIForm/AIFormLevel/AIFormLevel';
 import AIFormJobFamily from '~/components/AI/AIForm/AIFormJobFamily/AIFormJobFamily';
 import AIFormSubject from '~/components/AI/AIForm/AIFormSubject/AIFormSubject';
 import AIFormNavigation from '~/components/AI/AIForm/AIFormNavigation/AIFormNavigation';
-import { useReferentiel } from '../useReferentiel';
+import { useReferentiel } from '../../../useReferentiel';
 
 export const AITraceStep1 = () => {
   const {
@@ -24,7 +24,7 @@ export const AITraceStep1 = () => {
   } = useAITraceStep1();
 
   const { schoolTypeValues, levelValues, jobFamilies, subjectValues } =
-    useReferentiel();
+    useReferentiel(formValues);
 
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);

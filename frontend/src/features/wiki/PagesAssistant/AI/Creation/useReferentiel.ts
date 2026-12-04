@@ -1,11 +1,14 @@
-import { useTraceFormValuesStore } from '~/store/assistant/trace/traceStore';
-import referentielJson from '../../referentiel_2026-2027.json';
+import referentielJson from './referentiel_2026-2027.json';
 import { SchoolTypeValue } from '~/components/AI/AIForm/AIFormSchoolType/AIFormSchoolType';
 
-export const useReferentiel = () => {
-  // get the Form Values from the Store
-  const formValues = useTraceFormValuesStore();
+export interface FormValues {
+  schoolType: SchoolTypeValue;
+  level: string;
+  jobFamily: string;
+  subject: string;
+}
 
+export const useReferentiel = (formValues: FormValues) => {
   // School type values (ex: "college", "lycee_pro", ...)
   const schoolTypeValues: SchoolTypeValue[] = Object.keys(
     referentielJson,

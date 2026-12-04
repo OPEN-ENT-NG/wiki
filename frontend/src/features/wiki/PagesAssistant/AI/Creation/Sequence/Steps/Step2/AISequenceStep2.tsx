@@ -8,7 +8,7 @@ import AIFormSequenceField from '~/components/AI/AIForm/AIFormSequenceField/AIFo
 import AIFormNavigation from '~/components/AI/AIForm/AIFormNavigation/AIFormNavigation';
 import AIFormObjectives from '~/components/AI/AIForm/AIFormObjectives/AIFormObjectives';
 import AIFormOptionalFields from '~/components/AI/AIForm/AIFormOptionalFields/AIFormOptionalFields';
-import { useReferentiel } from '../useReferentiel';
+import { useReferentiel } from '../../../useReferentiel';
 
 export const AISequenceStep2 = () => {
   const {
@@ -29,7 +29,7 @@ export const AISequenceStep2 = () => {
     onSubmit,
   } = useAISequenceStep2();
 
-  const { sequenceValues } = useReferentiel();
+  const { sequenceValues } = useReferentiel(formValues);
 
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);

@@ -6,7 +6,7 @@ import { AIStepHeader } from '~/components/AI/AIStepHeader/AIStepHeader';
 import AIForm from '~/components/AI/AIForm/AIForm';
 import AIFormSequenceField from '~/components/AI/AIForm/AIFormSequenceField/AIFormSequenceField';
 import AIFormNavigation from '~/components/AI/AIForm/AIFormNavigation/AIFormNavigation';
-import { useReferentiel } from '../useReferentiel';
+import { useReferentiel } from '../../../useReferentiel';
 import AIFormKeywords from '~/components/AI/AIForm/AIFormKeywords/AIFormKeywords';
 
 export const AITraceStep2 = () => {
@@ -21,7 +21,7 @@ export const AITraceStep2 = () => {
     onSubmit,
   } = useAITraceStep2();
 
-  const { sequenceValues } = useReferentiel();
+  const { sequenceValues } = useReferentiel(formValues);
 
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
