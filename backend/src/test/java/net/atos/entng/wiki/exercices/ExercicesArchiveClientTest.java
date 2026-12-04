@@ -1,6 +1,7 @@
 package net.atos.entng.wiki.exercices;
 
 import io.vertx.core.AsyncResult;
+import io.vertx.core.Future;
 import io.vertx.core.Vertx;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
@@ -16,7 +17,10 @@ import org.junit.runner.RunWith;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
@@ -49,7 +53,7 @@ public class ExercicesArchiveClientTest {
 	}
 
 	private ExercicesArchiveClient client(final ExercicesNats nats) {
-		return new ExercicesArchiveClient(nats, vertx.fileSystem(), 1000L, 5000L, 10L * CHUNK);
+		return new ExercicesArchiveClient(nats, vertx, 1000L, 5000L, 10L * CHUNK);
 	}
 
 	/** The service, with its replies modified. */
@@ -252,7 +256,7 @@ public class ExercicesArchiveClientTest {
 	public void importOfAPackageFile(final TestContext context) throws IOException {
 		final Buffer pkg = FakeExercicesService.packageOf("quiz", CHUNK + 1);
 		write(target, pkg);
-		client.importPackageFile(path(), WIKI, "importer").onComplete(context.asyncAssertSuccess(activityId ->
+		client.importPackageFile(path(), WIKI, "importer", Long.MAX_VALUE).onComplete(context.asyncAssertSuccess(activityId ->
 				context.assertEquals(pkg, service.packages.get(activityId))));
 	}
 
@@ -267,7 +271,7 @@ public class ExercicesArchiveClientTest {
 				write(folder.newFile("elsewhere.h5p"), FakeExercicesService.packageOf("quiz", 10)).toPath());
 
 		for (final File file : new File[]{empty, tooLarge, json, directory, link}) {
-			client.importPackageFile(file.getAbsolutePath(), WIKI, "importer").onComplete(context.asyncAssertFailure(e ->
+			client.importPackageFile(file.getAbsolutePath(), WIKI, "importer", Long.MAX_VALUE).onComplete(context.asyncAssertFailure(e ->
 					context.assertTrue(service.requests.isEmpty(), file.getName())));
 		}
 	}
@@ -300,7 +304,7 @@ public class ExercicesArchiveClientTest {
 		return client((requested, message, timeout) -> {
 			if (subject.equals(requested)) {
 				service.requests.add(new JsonObject().put("subject", requested).put("message", message));
-				return io.vertx.core.Future.succeededFuture(reply.copy());
+				return Future.succeededFuture(reply.copy());
 			}
 			return service.request(requested, message, timeout);
 		});
@@ -357,6 +361,119 @@ public class ExercicesArchiveClientTest {
 					.importPackage(FakeExercicesService.packageOf("quiz", 10), WIKI, "importer")
 					.onComplete(context.asyncAssertFailure(e -> assertOnlyThisExercise(context, e, reason)));
 		}
+	}
+
+	/** Waits recorded instead of waited; each one moves the clock forward. */
+	private final List<Long> waits = new ArrayList<>();
+	private final long[] now = {0};
+
+	/** The service, whose import is first answered with these replies (then by the service). */
+	private ExercicesArchiveClient importFirstAnswered(final Object... replies) {
+		final int[] imports = {0};
+		final ExercicesNats nats = (subject, message, timeout) -> {
+			if (ExercicesArchiveClient.IMPORT_SUBJECT.equals(subject) && imports[0] < replies.length) {
+				service.requests.add(new JsonObject().put("subject", subject).put("message", message.copy()));
+				final Object reply = replies[imports[0]++];
+				return reply instanceof Throwable
+						? Future.failedFuture((Throwable) reply)
+						: Future.succeededFuture(((JsonObject) reply).copy());
+			}
+			return service.request(subject, message, timeout);
+		};
+		return new ExercicesArchiveClient(nats, vertx.fileSystem(), delay -> {
+			waits.add(delay);
+			now[0] += delay;
+			return Future.succeededFuture();
+		}, () -> now[0], ExercicesArchiveClient.BUSY_DELAYS, 1000L, 5000L, 10L * CHUNK);
+	}
+
+	private static final JsonObject BUSY = new JsonObject().put("status", "rejected").put("reason", "archive.busy");
+
+	/** The import requests: all for the same upload. */
+	private List<JsonObject> importsOfOneUpload(final TestContext context) {
+		final List<JsonObject> imports = service.requests(ExercicesArchiveClient.IMPORT_SUBJECT);
+		for (final JsonObject request : imports) {
+			context.assertEquals(imports.get(0), request);
+		}
+		return imports;
+	}
+
+	@Test
+	public void busyImportIsAskedAgainLaterWithoutSendingTheChunksAgain(final TestContext context) {
+		final Buffer pkg = FakeExercicesService.packageOf("quiz", CHUNK + 1);
+		importFirstAnswered(BUSY, BUSY).importPackage(pkg, WIKI, "importer", 60000L)
+				.onComplete(context.asyncAssertSuccess(activityId -> {
+					context.assertEquals(pkg, service.packages.get(activityId));
+					context.assertEquals(3, importsOfOneUpload(context).size());
+					context.assertEquals(2, service.requests(ExercicesArchiveClient.UPLOAD_SUBJECT).size());
+					context.assertEquals(Arrays.asList(2000L, 5000L), waits);
+				}));
+	}
+
+	@Test
+	public void importStillBusyAfterThreeMoreTriesFails(final TestContext context) {
+		importFirstAnswered(BUSY, BUSY, BUSY, BUSY)
+				.importPackage(FakeExercicesService.packageOf("quiz", 10), WIKI, "importer", 60000L)
+				.onComplete(context.asyncAssertFailure(e -> {
+					assertOnlyThisExercise(context, e, "archive.busy");
+					context.assertEquals(4, importsOfOneUpload(context).size());
+					context.assertEquals(Arrays.asList(2000L, 5000L, 10000L), waits);
+				}));
+	}
+
+	@Test
+	public void busyImportIsNotAskedAgainPastTheDeadline(final TestContext context) {
+		// 2 s then 5 s would end after the deadline, 3 s from now
+		importFirstAnswered(BUSY, BUSY)
+				.importPackage(FakeExercicesService.packageOf("quiz", 10), WIKI, "importer", 3000L)
+				.onComplete(context.asyncAssertFailure(e -> {
+					assertOnlyThisExercise(context, e, "archive.busy");
+					context.assertEquals(2, importsOfOneUpload(context).size());
+					context.assertEquals(Collections.singletonList(2000L), waits);
+				}));
+	}
+
+	@Test
+	public void deadlineOfThePackageFileGoesToItsImport(final TestContext context) throws IOException {
+		write(target, FakeExercicesService.packageOf("quiz", 10));
+		importFirstAnswered(BUSY).importPackageFile(path(), WIKI, "importer", 1000L)
+				.onComplete(context.asyncAssertFailure(e -> {
+					context.assertEquals(1, importsOfOneUpload(context).size());
+					context.assertTrue(waits.isEmpty());
+				}));
+	}
+
+	@Test
+	public void importWithoutReplyInTimeIsAskedOnceMore(final TestContext context) {
+		final Buffer pkg = FakeExercicesService.packageOf("quiz", 10);
+		importFirstAnswered(new ExercicesTimeoutException("no reply in time", null))
+				.importPackage(pkg, WIKI, "importer", 60000L)
+				.onComplete(context.asyncAssertSuccess(activityId -> {
+					context.assertEquals(pkg, service.packages.get(activityId));
+					context.assertEquals(2, importsOfOneUpload(context).size());
+					context.assertTrue(waits.isEmpty());
+				}));
+	}
+
+	@Test
+	public void importTwiceWithoutReplyInTimeFailsThisExercise(final TestContext context) {
+		importFirstAnswered(new ExercicesTimeoutException("no reply in time", null),
+				new ExercicesTimeoutException("no reply in time", null))
+				.importPackage(FakeExercicesService.packageOf("quiz", 10), WIKI, "importer", 60000L)
+				.onComplete(context.asyncAssertFailure(e -> {
+					context.assertTrue(e instanceof ExercicesTimeoutException);
+					context.assertEquals(2, importsOfOneUpload(context).size());
+				}));
+	}
+
+	@Test
+	public void chunkSentAfterTheImportFailsThisExercise(final TestContext context) {
+		replying(ExercicesArchiveClient.UPLOAD_SUBJECT, rejected("archive.already_imported"))
+				.importPackage(FakeExercicesService.packageOf("quiz", 10), WIKI, "importer")
+				.onComplete(context.asyncAssertFailure(e -> {
+					assertOnlyThisExercise(context, e, "archive.already_imported");
+					context.assertTrue(service.requests(ExercicesArchiveClient.IMPORT_SUBJECT).isEmpty());
+				}));
 	}
 
 	@Test
