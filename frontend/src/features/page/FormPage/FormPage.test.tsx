@@ -6,7 +6,6 @@ import { wikiQueryOptions } from '~/services';
 import { FormPage } from './FormPage';
 
 const WIKI_ID = 'wiki-form-1';
-const RIGHTS = ['creator:owner-1', 'group:group-1:read'];
 
 const mocks = vi.hoisted(() => ({
   editorProps: vi.fn(),
@@ -51,7 +50,7 @@ describe('FormPage', () => {
     queryClient.setQueryData(wikiQueryOptions.findOne(WIKI_ID).queryKey, {
       _id: WIKI_ID,
       title: 'Wiki',
-      rights: RIGHTS,
+      rights: ['creator:owner-1', 'group:group-1:read'],
       pages: [],
     } as never);
   });
@@ -73,8 +72,9 @@ describe('FormPage', () => {
     expect(extensions[0].options).toMatchObject({
       application: 'wiki',
       resourceId: WIKI_ID,
-      shares: RIGHTS,
     });
+    // the rights of the wiki stay in the wiki: the Exercices service asks for them
+    expect(Reflect.get(extensions[0].options, 'shares')).toBeUndefined();
   });
 
   test('does not save the page when a form of the extension is submitted', async () => {
