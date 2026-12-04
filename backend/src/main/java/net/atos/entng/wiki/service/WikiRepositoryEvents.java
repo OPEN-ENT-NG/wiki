@@ -21,8 +21,10 @@ package net.atos.entng.wiki.service;
 
 import static net.atos.entng.wiki.Wiki.REVISIONS_COLLECTION;
 import io.vertx.core.*;
+import io.vertx.core.buffer.Buffer;
 import io.vertx.core.eventbus.EventBus;
 import io.vertx.core.json.JsonObject;
+import net.atos.entng.wiki.exercices.ExercicesArchiveFiles;
 import org.entcore.common.service.impl.MongoDbRepositoryEvents;
 import io.vertx.core.json.JsonArray;
 import org.entcore.common.user.UserUtils;
@@ -183,6 +185,15 @@ public class WikiRepositoryEvents extends MongoDbRepositoryEvents {
         }
         return document;
     }
+
+	/**
+	 * The packages of the exercises lie next to the wiki documents in an archive (see
+	 * {@code ExercicesArchiveRepositoryEvents}): they are not wiki documents.
+	 */
+	@Override
+	protected boolean filterMongoDocumentFile(String filePath, Buffer fileContents) {
+		return super.filterMongoDocumentFile(filePath, fileContents) && !ExercicesArchiveFiles.isZip(fileContents);
+	}
 
 	/**
 	 * Filter out pages that are not visible

@@ -1,0 +1,467 @@
+package net.atos.entng.wiki.exercices;
+
+import fr.wseduc.mongodb.MongoDb;
+import fr.wseduc.mongodb.MongoQueryBuilder;
+import io.vertx.core.Future;
+import io.vertx.core.Handler;
+import io.vertx.core.Promise;
+import io.vertx.core.Vertx;
+import io.vertx.core.buffer.Buffer;
+import io.vertx.core.file.FileSystem;
+import io.vertx.core.json.DecodeException;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
+import io.vertx.core.logging.Logger;
+import io.vertx.core.logging.LoggerFactory;
+import org.entcore.common.user.ExportResourceResult;
+import org.entcore.common.user.RepositoryEvents;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static com.mongodb.client.model.Filters.and;
+import static com.mongodb.client.model.Filters.eq;
+
+/**
+ * Exercises travel with the wikis in archives, like their images: the {@code .h5p} package of
+ * each exercise goes in the archive, and the import (or the duplication, which is an export
+ * then an import) recreates it as a new exercise hosted by the new wiki.
+ * <ul>
+ *   <li>Export: once the wikis are written, the exercises found in their pages are fetched
+ *   from the Exercices service and written next to them ({@link ExercicesArchiveFiles}). The
+ *   service only gives the exercises hosted by the exported wiki.</li>
+ *   <li>Import: once the wikis are imported, each package is sent to the Exercices service
+ *   for the new wiki and the importer, then the old ids are replaced by the new ones in the
+ *   pages of the new wiki.</li>
+ * </ul>
+ * An exercise that fails keeps its old id: its block shows as unavailable to whoever has no
+ * right on the former wiki. Failures are logged, without user id. The handler always gets the
+ * result of the wiki export or import, once every exercise is written, imported or given up.
+ * When the Exercices service does not answer, the remaining exercises are given up at once
+ * rather than waiting for each of them.
+ */
+public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
+	private static final Logger log = LoggerFactory.getLogger(ExercicesArchiveRepositoryEvents.class);
+	private static final JsonObject PAGES_PROJECTION = new JsonObject()
+			.put("pages._id", 1)
+			.put("pages.content", 1)
+			.put("pages.jsonContent", 1);
+
+	private final RepositoryEvents delegate;
+	private final ExercicesArchiveClient client;
+	private final String collection;
+	private final FileSystem fs;
+	private final MongoDb mongo;
+
+	public ExercicesArchiveRepositoryEvents(final RepositoryEvents delegate, final ExercicesArchiveClient client,
+											final String collection, final Vertx vertx) {
+		this(delegate, client, collection, vertx.fileSystem(), MongoDb.getInstance());
+	}
+
+	ExercicesArchiveRepositoryEvents(final RepositoryEvents delegate, final ExercicesArchiveClient client,
+									 final String collection, final FileSystem fs, final MongoDb mongo) {
+		this.delegate = delegate;
+		this.client = client;
+		this.collection = collection;
+		this.fs = fs;
+		this.mongo = mongo;
+	}
+
+	// ------------------------------------------------------------------------------------------
+	// Export
+	// ------------------------------------------------------------------------------------------
+
+	@Override
+	public void exportResources(final boolean exportDocuments, final boolean exportSharedResources, final String exportId,
+								final String userId, final JsonArray groups, final String exportPath, final String locale,
+								final String host, final Handler<ExportResourceResult> handler) {
+		delegate.exportResources(exportDocuments, exportSharedResources, exportId, userId, groups, exportPath, locale, host,
+				result -> afterExport(result, handler));
+	}
+
+	@Override
+	public void exportResources(final JsonArray resourcesIds, final boolean exportDocuments, final boolean exportSharedResources,
+								final String exportId, final String userId, final JsonArray groups, final String exportPath,
+								final String locale, final String host, final Handler<ExportResourceResult> handler) {
+		delegate.exportResources(resourcesIds, exportDocuments, exportSharedResources, exportId, userId, groups, exportPath,
+				locale, host, result -> afterExport(result, handler));
+	}
+
+	private void afterExport(final ExportResourceResult result, final Handler<ExportResourceResult> handler) {
+		if (result == null || !result.isOk() || result.getExportPath() == null) {
+			handler.handle(result);
+			return;
+		}
+		Future<Void> exported;
+		try {
+			exported = exportPackages(result.getExportPath());
+		} catch (RuntimeException e) {
+			exported = Future.failedFuture(e);
+		}
+		exported.onComplete(ar -> {
+			if (ar.failed()) {
+				log.error("Exercises of the exported wikis not written", ar.cause());
+			}
+			handler.handle(result);
+		});
+	}
+
+	/** Writes the package of each exercise of the wikis written in {@code dir}. */
+	Future<Void> exportPackages(final String dir) {
+		return exportedWikis(dir).compose(wikis -> {
+			final Tally tally = new Tally();
+			Future<Void> chain = Future.succeededFuture();
+			for (final Map.Entry<String, List<String>> wiki : wikis.entrySet()) {
+				for (final String activityId : wiki.getValue()) {
+					chain = chain.compose(v -> exportPackage(dir, wiki.getKey(), activityId, tally));
+				}
+			}
+			return chain.onSuccess(v -> {
+				if (tally.total() > 0) {
+					log.info("Exercises of the exported wikis: " + tally);
+				}
+			});
+		});
+	}
+
+	private Future<Void> exportPackage(final String dir, final String wikiId, final String activityId, final Tally tally) {
+		if (tally.unavailable) {
+			tally.failed++;
+			return Future.succeededFuture();
+		}
+		final Optional<String> fileName = ExercicesArchiveFiles.fileName(wikiId, activityId);
+		if (!fileName.isPresent()) {
+			log.warn("Exercise " + activityId + " of wiki " + wikiId + " not exported: unexpected id");
+			tally.failed++;
+			return Future.succeededFuture();
+		}
+		final String path = dir + File.separator + fileName.get();
+		return client.exportPackage(activityId, wikiId).compose(pkg -> {
+			if (!pkg.isPresent()) {
+				// unknown, deleted, or hosted by another wiki (block copied by hand)
+				log.info("Exercise " + activityId + " of wiki " + wikiId + " not exported: not hosted by this wiki");
+				tally.skipped++;
+				return Future.succeededFuture();
+			}
+			return writeNewFile(path, pkg.get()).onSuccess(v -> tally.done++);
+		}).recover(e -> {
+			tally.failed++;
+			if (e instanceof ExercicesUnavailableException) {
+				tally.unavailable = true;
+				log.error("Exercices service unavailable, exercises of the exported wikis given up: " + e.getMessage());
+			} else {
+				log.warn("Exercise " + activityId + " of wiki " + wikiId + " not exported: " + e.getMessage());
+			}
+			return Future.succeededFuture();
+		});
+	}
+
+	/**
+	 * The wikis written by the export in {@code dir}: their id and the exercises of their
+	 * exported pages (hidden pages may have been left out for the exporting user).
+	 */
+	private Future<Map<String, List<String>>> exportedWikis(final String dir) {
+		final Map<String, List<String>> wikis = new LinkedHashMap<>();
+		return fs.readDir(dir).compose(paths -> {
+			Future<Void> chain = Future.succeededFuture();
+			for (final String path : paths) {
+				chain = chain.compose(v -> readWiki(path).map(wiki -> {
+					wiki.ifPresent(w -> {
+						final List<String> activityIds = ExercicesActivityIds.fromPages(w.getJsonArray("pages"));
+						if (!activityIds.isEmpty()) {
+							wikis.put(w.getString("_id"), activityIds);
+						}
+					});
+					return (Void) null;
+				}));
+			}
+			return chain.map(v -> wikis);
+		});
+	}
+
+	/** A wiki document of the export folder, empty for any other file. */
+	private Future<Optional<JsonObject>> readWiki(final String path) {
+		return fs.props(path).<Optional<JsonObject>>compose(props -> {
+			if (!props.isRegularFile()) {
+				return Future.succeededFuture(Optional.<JsonObject>empty());
+			}
+			return fs.readFile(path).map(content -> {
+				if (ExercicesArchiveFiles.isZip(content)) {
+					return Optional.<JsonObject>empty();
+				}
+				try {
+					final JsonObject json = content.toJsonObject();
+					return json.getValue("_id") instanceof String && json.getValue("pages") instanceof JsonArray
+							? Optional.of(json)
+							: Optional.<JsonObject>empty();
+				} catch (DecodeException | ClassCastException e) {
+					return Optional.<JsonObject>empty();
+				}
+			});
+		}).recover(e -> {
+			log.warn("File of the wiki export not read: " + e.getMessage());
+			return Future.succeededFuture(Optional.empty());
+		});
+	}
+
+	/** Never replaces a file: a wiki document could have the same name. */
+	private Future<Void> writeNewFile(final String path, final Buffer content) {
+		return fs.exists(path).compose(exists -> exists
+				? Future.<Void>failedFuture(new IllegalStateException("a file of the same name exists"))
+				: fs.writeFile(path, content));
+	}
+
+	// ------------------------------------------------------------------------------------------
+	// Import and duplication
+	// ------------------------------------------------------------------------------------------
+
+	@Override
+	public void importResources(final String importId, final String userId, final String userLogin, final String userName,
+								final String importPath, final String locale, final String host,
+								final boolean forceImportAsDuplication, final Handler<JsonObject> handler) {
+		delegate.importResources(importId, userId, userLogin, userName, importPath, locale, host, forceImportAsDuplication,
+				report -> {
+					Future<Void> imported;
+					try {
+						imported = importPackages(importPath, userId, report);
+					} catch (RuntimeException e) {
+						imported = Future.failedFuture(e);
+					}
+					imported.onComplete(ar -> {
+						if (ar.failed()) {
+							log.error("Exercises of the imported wikis not imported", ar.cause());
+						}
+						handler.handle(report);
+					});
+				});
+	}
+
+	/**
+	 * Imports the packages of the archive for the wikis imported, then replaces the old ids
+	 * of the imported exercises in the pages of each new wiki.
+	 */
+	Future<Void> importPackages(final String importPath, final String userId, final JsonObject report) {
+		final Map<String, String> wikiIds = importedWikiIds(report, collection);
+		if (wikiIds.isEmpty() || importPath == null) {
+			return Future.succeededFuture();
+		}
+		return fs.readDir(importPath).compose(paths -> {
+			// packages by former wiki, for the wikis imported only
+			final Map<String, Map<String, String>> packagesByWiki = new LinkedHashMap<>();
+			for (final String path : paths) {
+				ExercicesArchiveFiles.parse(new File(path).getName())
+						.filter(file -> wikiIds.containsKey(file.getWikiId()))
+						.ifPresent(file -> packagesByWiki.computeIfAbsent(file.getWikiId(), k -> new LinkedHashMap<>())
+								.put(file.getActivityId(), path));
+			}
+			final Tally tally = new Tally();
+			Future<Void> chain = Future.succeededFuture();
+			for (final Map.Entry<String, Map<String, String>> wiki : packagesByWiki.entrySet()) {
+				final String newWikiId = wikiIds.get(wiki.getKey());
+				chain = chain
+						.compose(v -> importWikiPackages(newWikiId, wiki.getValue(), userId, tally))
+						.compose(newIds -> replaceInWiki(newWikiId, newIds))
+						// already logged: the next wikis go on
+						.recover(e -> Future.succeededFuture());
+			}
+			return chain.onSuccess(v -> {
+				if (tally.total() > 0) {
+					log.info("Exercises of the imported wikis: " + tally);
+				}
+			});
+		});
+	}
+
+	/** @return new id by old id, for the exercises imported */
+	private Future<Map<String, String>> importWikiPackages(final String wikiId, final Map<String, String> packages,
+														   final String userId, final Tally tally) {
+		final Map<String, String> newIds = new HashMap<>();
+		Future<Void> chain = Future.succeededFuture();
+		for (final Map.Entry<String, String> pkg : packages.entrySet()) {
+			final String activityId = pkg.getKey();
+			chain = chain.compose(v -> {
+				if (tally.unavailable) {
+					tally.failed++;
+					return Future.succeededFuture();
+				}
+				return fs.readFile(pkg.getValue())
+						.compose(content -> ExercicesArchiveFiles.isZip(content)
+								? client.importPackage(content, wikiId, userId)
+								: Future.<String>failedFuture(new IllegalStateException("not a package")))
+						.map(newId -> {
+							newIds.put(activityId, newId);
+							tally.done++;
+							return (Void) null;
+						})
+						.recover(e -> {
+							tally.failed++;
+							if (e instanceof ExercicesUnavailableException) {
+								tally.unavailable = true;
+								log.error("Exercices service unavailable, exercises of the imported wikis given up: "
+										+ e.getMessage());
+							} else {
+								log.warn("Exercise " + activityId + " not imported in wiki " + wikiId
+										+ ", the page keeps its former id: " + e.getMessage());
+							}
+							return Future.succeededFuture();
+						});
+			});
+		}
+		return chain.map(v -> newIds);
+	}
+
+	/** Replaces the old ids by the new ones in the pages of a wiki, page by page. */
+	private Future<Void> replaceInWiki(final String wikiId, final Map<String, String> newIds) {
+		if (newIds.isEmpty()) {
+			return Future.succeededFuture();
+		}
+		final Promise<JsonObject> found = Promise.promise();
+		mongo.findOne(collection, MongoQueryBuilder.build(eq("_id", wikiId)), PAGES_PROJECTION, message -> {
+			final JsonObject body = message.body();
+			if ("ok".equals(body.getString("status"))) {
+				found.complete(body.getJsonObject("result"));
+			} else {
+				found.fail(body.getString("message", "wiki not read"));
+			}
+		});
+		return found.future().compose(wiki -> {
+			final JsonArray pages = wiki == null ? null : wiki.getJsonArray("pages");
+			if (pages == null) {
+				return Future.<Void>failedFuture(new IllegalStateException("wiki " + wikiId + " not found"));
+			}
+			Future<Void> chain = Future.succeededFuture();
+			for (final Object page : pages) {
+				if (page instanceof JsonObject && ((JsonObject) page).getValue("_id") instanceof String
+						&& ExercicesActivityIds.replaceInPage((JsonObject) page, newIds)) {
+					chain = chain.compose(v -> updatePage(wikiId, (JsonObject) page).recover(e -> {
+						log.error("Ids of the exercises imported in wiki " + wikiId + " not replaced in "
+								+ e.getMessage());
+						return Future.succeededFuture();
+					}));
+				}
+			}
+			return chain;
+		}).onFailure(e -> log.error("Ids of the exercises imported in wiki " + wikiId
+				+ " not replaced in its pages: " + e.getMessage()));
+	}
+
+	private Future<Void> updatePage(final String wikiId, final JsonObject page) {
+		final JsonObject set = new JsonObject();
+		if (page.getValue("content") != null) {
+			set.put("pages.$.content", page.getValue("content"));
+		}
+		if (page.getValue("jsonContent") != null) {
+			set.put("pages.$.jsonContent", page.getValue("jsonContent"));
+		}
+		final Promise<Void> promise = Promise.promise();
+		mongo.update(collection, MongoQueryBuilder.build(and(eq("_id", wikiId), eq("pages._id", page.getString("_id")))),
+				new JsonObject().put("$set", set), message -> {
+					if ("ok".equals(message.body().getString("status"))) {
+						promise.complete();
+					} else {
+						promise.fail("page " + page.getString("_id") + " not updated: " + message.body().getString("message"));
+					}
+				});
+		return promise.future();
+	}
+
+	/** Former id to new id of the documents imported in a collection, from the import report. */
+	static Map<String, String> importedWikiIds(final JsonObject report, final String collection) {
+		final Map<String, String> ids = new LinkedHashMap<>();
+		final Object resourcesIdsMap = report == null ? null : report.getValue("resourcesIdsMap");
+		if (!(resourcesIdsMap instanceof JsonObject)) {
+			return ids;
+		}
+		final Object idsMap = ((JsonObject) resourcesIdsMap).getValue(collection);
+		if (idsMap instanceof JsonObject) {
+			for (final String oldId : ((JsonObject) idsMap).fieldNames()) {
+				final Object newId = ((JsonObject) idsMap).getValue(oldId);
+				if (newId instanceof String) {
+					ids.put(oldId, (String) newId);
+				}
+			}
+		}
+		return ids;
+	}
+
+	/** Exercises of one export or import, for the logs. */
+	private static final class Tally {
+		int done;
+		int skipped;
+		int failed;
+		boolean unavailable;
+
+		int total() {
+			return done + skipped + failed;
+		}
+
+		@Override
+		public String toString() {
+			return done + " done, " + skipped + " not hosted by their wiki, " + failed + " failed";
+		}
+	}
+
+	// ------------------------------------------------------------------------------------------
+	// Everything else goes to the wiki repository events
+	// ------------------------------------------------------------------------------------------
+
+	@Override
+	public void deleteGroups(final JsonArray groups) {
+		delegate.deleteGroups(groups);
+	}
+
+	@Override
+	public void deleteGroups(final JsonArray groups, final Handler<List<ResourceChanges>> handler) {
+		delegate.deleteGroups(groups, handler);
+	}
+
+	@Override
+	public void deleteUsers(final JsonArray users) {
+		delegate.deleteUsers(users);
+	}
+
+	@Override
+	public void deleteUsers(final JsonArray users, final Handler<List<ResourceChanges>> handler) {
+		delegate.deleteUsers(users, handler);
+	}
+
+	@Override
+	public void usersClassesUpdated(final JsonArray updates) {
+		delegate.usersClassesUpdated(updates);
+	}
+
+	@Override
+	public void transition(final JsonObject structure) {
+		delegate.transition(structure);
+	}
+
+	@Override
+	public void mergeUsers(final String keepedUserId, final String deletedUserId) {
+		delegate.mergeUsers(keepedUserId, deletedUserId);
+	}
+
+	@Override
+	public void removeShareGroups(final JsonArray oldGroups) {
+		delegate.removeShareGroups(oldGroups);
+	}
+
+	@Override
+	public void tenantsStructuresUpdated(final JsonArray addedTenantsStructures, final JsonArray deletedTenantsStructures) {
+		delegate.tenantsStructuresUpdated(addedTenantsStructures, deletedTenantsStructures);
+	}
+
+	@Override
+	public void timetableImported(final String uai) {
+		delegate.timetableImported(uai);
+	}
+
+	@Override
+	public Optional<String> getMainRepositoryName() {
+		return delegate.getMainRepositoryName();
+	}
+}

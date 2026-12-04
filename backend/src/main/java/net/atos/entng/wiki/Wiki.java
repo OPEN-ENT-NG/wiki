@@ -29,7 +29,10 @@ import io.vertx.core.json.JsonObject;
 import net.atos.entng.wiki.broker.AIWikiGeneratorListenerImpl;
 import net.atos.entng.wiki.config.WikiConfig;
 import net.atos.entng.wiki.controllers.WikiController;
+import net.atos.entng.wiki.exercices.BrokerExercicesNats;
 import net.atos.entng.wiki.exercices.DefaultExercicesHostStore;
+import net.atos.entng.wiki.exercices.ExercicesArchiveClient;
+import net.atos.entng.wiki.exercices.ExercicesArchiveRepositoryEvents;
 import net.atos.entng.wiki.exercices.ExercicesHostBrokerListenerImpl;
 import net.atos.entng.wiki.exercices.ExercicesHostService;
 import net.atos.entng.wiki.explorer.WikiExplorerPlugin;
@@ -76,6 +79,13 @@ public class Wiki extends BaseServer {
 
     public static final String PDF_CONTENT_TYPE = "application/pdf";
 
+    /** Milliseconds to wait for a chunk of an exercise package (archives). */
+    private static final long EXERCICES_ARCHIVE_TIMEOUT = 30000L;
+    /** Milliseconds to wait for the import of an exercise package (archives). */
+    private static final long EXERCICES_IMPORT_TIMEOUT = 120000L;
+    /** Largest exercise package in an archive, as the default upload limit of Exercices. */
+    private static final long EXERCICES_ARCHIVE_MAX_SIZE = 100L * 1024 * 1024;
+
 	private WikiExplorerPlugin plugin;
 
 	private MessageConsumer<Object> audienceRightChecker;
@@ -114,7 +124,16 @@ public class Wiki extends BaseServer {
         // Set Repository Events
 		final RepositoryEvents explorerRepository = new ExplorerRepositoryEvents(new WikiRepositoryEvents(vertx), pluginClientPerCollection, mainClient);
 		final RepositoryEvents resourceRepository = new ResourceBrokerRepositoryEvents(explorerRepository, vertx, APPLICATION, WIKI_TYPE);
-        setRepositoryEvents(resourceRepository);
+        // Exercises travel with the wikis in archives (export, import, duplication)
+        if (isExercicesBrokerEnabled()) {
+            final ExercicesArchiveClient exercicesArchive = new ExercicesArchiveClient(new BrokerExercicesNats(vertx),
+                    config.getLong("exercices-archive-timeout", EXERCICES_ARCHIVE_TIMEOUT),
+                    config.getLong("exercices-import-timeout", EXERCICES_IMPORT_TIMEOUT),
+                    config.getLong("exercices-archive-max-size", EXERCICES_ARCHIVE_MAX_SIZE));
+            setRepositoryEvents(new ExercicesArchiveRepositoryEvents(resourceRepository, exercicesArchive, WIKI_COLLECTION, vertx));
+        } else {
+            setRepositoryEvents(resourceRepository);
+        }
 		
         // Set Searching Events
         if (config.getBoolean("searching-event", true)) {
