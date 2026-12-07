@@ -7,9 +7,11 @@ import { useEffect, useRef } from 'react';
 import {
   LoaderFunctionArgs,
   useLoaderData,
+  useParams,
   useSearchParams,
 } from 'react-router-dom';
 import { MAX_COMMENT_LENGTH } from '~/config';
+import { useExercicesExtensions } from '~/features/exercices/useExercicesExtensions';
 import { PageHeader } from '~/features/page/PageHeader/PageHeader';
 import { useFilterVisiblePage } from '~/hooks';
 import { Page } from '~/models';
@@ -67,6 +69,11 @@ export const Component = () => {
   const filterVisiblePage = useFilterVisiblePage();
 
   const [searchParams] = useSearchParams();
+  const { wikiId } = useParams();
+
+  // Without the h5p node in the schema, TipTap drops the whole content of a page holding
+  // an exercise: each exercise prints as a card with its link.
+  const extensions = useExercicesExtensions(wikiId!, 'print');
 
   const isPrintComment = searchParams.get('printComment') === 'true';
 
@@ -87,6 +94,7 @@ export const Component = () => {
             mode="read"
             variant="ghost"
             visibility="protected"
+            extensions={extensions}
           />
 
           {isPrintComment && (

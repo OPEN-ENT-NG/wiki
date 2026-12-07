@@ -1,8 +1,59 @@
+import { Exercices } from '@edifice.io/exercices-frontend/lib';
 import { renderHook } from '@testing-library/react';
 import { wrapper } from '~/mocks/setup';
-import { useExercicesExtensions } from './useExercicesExtensions';
+import {
+  exercicePrintCard,
+  useExercicesExtensions,
+} from './useExercicesExtensions';
 
 const WIKI_ID = 'wiki-exercices-1';
+const ACTIVITY_ID = '3f0c2a8e-6b1d-4c1e-9a57-0b5c7f1d2e3a';
+
+type PrintNodeView = (props: { node: { attrs: Record<string, unknown> } }) => {
+  dom: HTMLElement;
+};
+
+/** DOM of the print node view for an `h5p` node holding `activityId`. */
+const printed = (render: PrintNodeView, activityId: unknown) =>
+  render({ node: { attrs: { activityId } } }).dom;
+
+describe('exercicePrintCard', () => {
+  const card = exercicePrintCard(
+    'Exercice à faire en ligne',
+    'https://ent.test',
+  );
+
+  test('prints the label and the link to the exercise, kept on one page', () => {
+    const dom = printed(card, ACTIVITY_ID.toUpperCase());
+
+    expect(dom.querySelector('p')?.textContent).toBe(
+      'Exercice à faire en ligne',
+    );
+    const link = dom.querySelector('a');
+    expect(link?.getAttribute('href')).toBe(
+      `https://ent.test/exercices/embed/${ACTIVITY_ID}`,
+    );
+    expect(link?.textContent).toBe(
+      `https://ent.test/exercices/embed/${ACTIVITY_ID}`,
+    );
+    expect(link?.rel).toBe('noopener noreferrer');
+    expect(dom.style.breakInside).toBe('avoid');
+  });
+
+  test.each([
+    ['an id that is not a UUID', '../../wiki'],
+    ['a script URL', 'javascript:alert(1)'],
+    ['no id', undefined],
+    ['a number', 42],
+  ])('prints the label alone for %s', (_label, activityId) => {
+    const dom = printed(card, activityId);
+
+    expect(dom.querySelector('p')?.textContent).toBe(
+      'Exercice à faire en ligne',
+    );
+    expect(dom.querySelector('a')).toBeNull();
+  });
+});
 
 describe('useExercicesExtensions', () => {
   test('configures the Exercices node with the wiki, without shares', () => {
@@ -31,5 +82,40 @@ describe('useExercicesExtensions', () => {
     rerender();
 
     expect(result.current).toBe(first);
+  });
+
+  test('page mode keeps the block of the Exercices library', () => {
+    const { result } = renderHook(() => useExercicesExtensions(WIKI_ID), {
+      wrapper,
+    });
+
+    expect(result.current[0].config.addNodeView).toBe(
+      Exercices.config.addNodeView,
+    );
+  });
+
+  test('print mode keeps the h5p node and prints each exercise as a card with its link', () => {
+    const { result } = renderHook(
+      () => useExercicesExtensions(WIKI_ID, 'print'),
+      { wrapper },
+    );
+
+    expect(result.current).toHaveLength(1);
+    const [extension] = result.current;
+    // the node stays in the schema, or TipTap drops the whole page content
+    expect(extension.name).toBe('h5p');
+    expect(extension.options).toMatchObject({
+      application: 'wiki',
+      resourceId: WIKI_ID,
+    });
+    const addNodeView = extension.config.addNodeView;
+    expect(addNodeView).toBeDefined();
+    expect(addNodeView).not.toBe(Exercices.config.addNodeView);
+    const render = Reflect.apply(addNodeView!, {}, []) as PrintNodeView;
+    const dom = printed(render, ACTIVITY_ID);
+    expect(dom.querySelector('p')?.textContent).not.toBe('');
+    expect(dom.querySelector('a')?.getAttribute('href')).toBe(
+      `${window.location.origin}/exercices/embed/${ACTIVITY_ID}`,
+    );
   });
 });
