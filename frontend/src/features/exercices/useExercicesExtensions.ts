@@ -1,28 +1,78 @@
+import { useEdificeClient } from '@edifice.io/react';
 import { Exercices } from '@edifice.io/exercices-frontend/lib';
 import '@edifice.io/exercices-frontend/lib/style.css';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+const ACTIVITY_ID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Print stand-in for an exercise: the player is a sandboxed iframe, which prints as a blank
+ * box, so the print route shows a static card with the link to the exercise instead. A plain
+ * DOM node view, built without React: nothing to load or fetch before `window.print()`.
+ *
+ * @param label  text of the card, already translated
+ * @param origin origin of the platform, for a link readable on paper
+ */
+export function exercicePrintCard(label: string, origin: string) {
+  return ({ node }: { node: { attrs: Record<string, unknown> } }) => {
+    const dom = document.createElement('div');
+    dom.className = 'exercices-print-card border rounded p-16 my-8';
+    dom.style.breakInside = 'avoid';
+    const title = document.createElement('p');
+    title.className = 'fw-bold mb-4';
+    title.textContent = label;
+    dom.append(title);
+    const activityId = node.attrs.activityId;
+    if (typeof activityId === 'string' && ACTIVITY_ID.test(activityId)) {
+      const href = `${origin}/exercices/embed/${activityId.toLowerCase()}`;
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      dom.append(link);
+    }
+    return { dom };
+  };
+}
 
 /**
  * Exercises in wiki pages: the editor extension of the Exercices application, for the
- * page editor and the page reader.
+ * page editor, the page reader and the print route.
  *
  * The extension does everything else: creation modal, copy on paste, results and the
  * sandboxed player. An exercise belongs to the wiki hosting it, like an attachment: the
  * Exercices service asks the wiki for the rights of each user (read the wiki to play,
  * edit it to modify the exercise and see the results), so no share is passed here.
  *
+ * In `print` mode each exercise is a static card with its link
+ * ({@link exercicePrintCard}). The print route needs the node all the same: without the
+ * `h5p` node in its schema, TipTap drops the whole content of a page holding an exercise.
+ *
  * TipTap reads these options once, when the editor is created.
  *
  * @param wikiId wiki holding the page
+ * @param mode   `page` (editor and reader) or `print`
  */
-export function useExercicesExtensions(wikiId: string) {
-  return useMemo(
-    () => [
-      Exercices.configure({
-        application: 'wiki',
-        resourceId: wikiId,
-      }),
-    ],
-    [wikiId],
-  );
+export function useExercicesExtensions(
+  wikiId: string,
+  mode: 'page' | 'print' = 'page',
+) {
+  const { appCode } = useEdificeClient();
+  const { t } = useTranslation(appCode);
+  const printLabel = t('wiki.exercices.print.title');
+
+  return useMemo(() => {
+    const node =
+      mode === 'print'
+        ? Exercices.extend({
+            addNodeView() {
+              return exercicePrintCard(printLabel, window.location.origin);
+            },
+          })
+        : Exercices;
+    return [node.configure({ application: 'wiki', resourceId: wikiId })];
+  }, [wikiId, mode, printLabel]);
 }

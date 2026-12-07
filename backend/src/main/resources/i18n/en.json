@@ -76,6 +76,7 @@
     "wiki.page.notfound": "La page n'existe pas",
     "wiki.page.versions": "Versions",
     "wiki.pagelist": "Liste des pages",
+    "wiki.exercices.print.title": "Interactive exercise to be completed online",
     "wiki.print": "Imprimer le wiki",
     "wiki.push.notif.page-deleted.body": "{0} deleted the page {1}, which you authored, for the course {2}",
     "wiki.push.notif.page-updated.body": "{0} made the page {1} visible, which you authored, for the course {2}",
