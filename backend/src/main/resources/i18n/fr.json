@@ -250,6 +250,7 @@
   "wiki.page.notfound": "La page n'existe pas",
   "wiki.page.versions": "Versions",
   "wiki.pagelist": "Liste des pages",
+  "wiki.exercices.print.title": "Exercice interactif à faire en ligne",
   "wiki.print": "Imprimer le cours",
   "wiki.processing": "Enregistrement en cours",
   "wiki.push.notif.comment-added": "{0} a ajouté un commentaire sur la page {1}",
