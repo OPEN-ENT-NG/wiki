@@ -129,10 +129,14 @@ export const AIChooseCreationType = () => {
 
         {/* Render Previews */}
         <Grid.Col sm="3" xl="5">
-          <div className="ai-choose-creationType__preview">
+          <Flex
+            direction="column"
+            gap="12"
+            className="ai-choose-creationType__preview"
+          >
             {type === 'sequence' && <AISequencePreview />}
             {type === 'trace' && <AITracePreview />}
-          </div>
+          </Flex>
         </Grid.Col>
       </Grid>
     </AIStepLayout>
