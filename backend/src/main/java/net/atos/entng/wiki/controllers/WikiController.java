@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 
 import fr.wseduc.webutils.I18n;
 import io.vertx.core.*;
+import io.vertx.core.buffer.Buffer;
 import net.atos.entng.wiki.Wiki;
 import net.atos.entng.wiki.config.WikiConfig;
 import net.atos.entng.wiki.explorer.WikiExplorerPlugin;
@@ -70,6 +71,9 @@ public class WikiController extends MongoDbControllerHelper {
 	private final WikiConfig wikiConfig;
 	private final WikiExplorerPlugin explorerPlugin;
 	private NotificationServiceImpl notificationService;
+
+	private static final String REFERENTIEL_FILE = "referentiel_2026-2027.json";
+	private Future<Buffer> referentiel;
 
 	@Override
 	public void init(Vertx vertx, JsonObject config, RouteMatcher rm,
@@ -883,6 +887,32 @@ public class WikiController extends MongoDbControllerHelper {
 					});
 			})
 		);
+	}
+
+	@Get("/assistant/referentiel")
+	@ApiDoc("Get the school referentiel (school types, levels, job families, subjects, sequences) used by the AI assistant")
+	@SecuredAction(value = "", type = ActionType.AUTHENTICATED)
+	public void getReferentiel(final HttpServerRequest request) {
+		getReferentielBuffer()
+			.onSuccess(buffer -> request.response()
+				.putHeader("Content-Type", "application/json; charset=utf-8")
+				.end(buffer))
+			.onFailure(err -> {
+				log.error("Error reading " + REFERENTIEL_FILE, err);
+				renderError(request);
+			});
+	}
+
+	/**
+	 * Reads the referentiel file once and keeps it in memory (it only changes on redeploy).
+	 * On read failure, the cache is cleared so that the next call retries.
+	 */
+	private Future<Buffer> getReferentielBuffer() {
+		if (referentiel == null) {
+			referentiel = vertx.fileSystem().readFile(REFERENTIEL_FILE)
+				.onFailure(err -> referentiel = null);
+		}
+		return referentiel;
 	}
 
 	private void deleteRevisions(final String idWiki, final String idPage) {

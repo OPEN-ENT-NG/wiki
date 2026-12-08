@@ -1,5 +1,7 @@
-import referentielJson from './referentiel_2026-2027.json';
+import { useQuery } from '@tanstack/react-query';
 import { SchoolTypeValue } from '~/components/AI/AIForm/AIFormSchoolType/AIFormSchoolType';
+import { AIService } from '~/services/api/assistant/assistant.service';
+import { ReferentielSubject } from '~/services/api/assistant/assistant.types';
 
 export interface FormValues {
   schoolType: SchoolTypeValue;
@@ -9,15 +11,22 @@ export interface FormValues {
 }
 
 export const useReferentiel = (formValues: FormValues) => {
+  // Referentiel fetched once from the backend (it only changes on redeploy)
+  const { data: referentiel } = useQuery({
+    queryKey: ['assistant', 'referentiel'],
+    queryFn: AIService.getReferentiel,
+    staleTime: Infinity,
+  });
+
   // School type values (ex: "college", "lycee_pro", ...)
   const schoolTypeValues: SchoolTypeValue[] = Object.keys(
-    referentielJson,
+    referentiel ?? {},
   ) as SchoolTypeValue[];
 
   // Data corresponding to the Selected School Type
-  const selectedSchoolTypeAsKey =
-    formValues.schoolType as keyof typeof referentielJson;
-  const selectedSchoolData = referentielJson[selectedSchoolTypeAsKey];
+  const selectedSchoolData = formValues.schoolType
+    ? referentiel?.[formValues.schoolType]
+    : undefined;
 
   // Selected level
   const selectedLevel = selectedSchoolData?.find(
@@ -27,9 +36,10 @@ export const useReferentiel = (formValues: FormValues) => {
   // Level values (ex: "6ème", "5ème", "4ème", ...)
   let levelValues: string[] = [];
   if (formValues.schoolType) {
-    levelValues = selectedSchoolData?.map((schoolType) => {
-      return schoolType.value;
-    });
+    levelValues =
+      selectedSchoolData?.map((schoolType) => {
+        return schoolType.value;
+      }) ?? [];
   }
 
   // JobFamily values ("Tronc commun", "Métiers de la construction durable, du bâtiment et des travaux publics", ...)
@@ -54,7 +64,7 @@ export const useReferentiel = (formValues: FormValues) => {
       : selectedJobFamily?.subjects.map((subject) => subject.value)) || [];
 
   // Sequence values (ex: "Les nombres entiers et décimaux", "Les fractions", ...)
-  let selectedSubject = null;
+  let selectedSubject: ReferentielSubject | undefined = undefined;
   if (hasJobFamilyData && selectedJobFamily) {
     selectedSubject =
       selectedJobFamily &&
