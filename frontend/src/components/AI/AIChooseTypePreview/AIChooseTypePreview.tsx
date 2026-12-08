@@ -6,10 +6,13 @@ export interface AIChooseTypePreviewProps {
 
 export const AIChooseTypePreview = ({ title }: AIChooseTypePreviewProps) => {
   return (
-    <div className="ai-chooseType-preview">
-      <span className="ai-chooseType-preview__title">{title}</span>
-      <div className="ai-chooseType-preview__body-line1">&nbsp;</div>
-      <div className="ai-chooseType-preview__body-line2">&nbsp;</div>
+    <div className="ai-choose-type-preview">
+      <span className="ai-choose-type-preview__title">{title}</span>
+      <div aria-hidden="true" className="ai-choose-type-preview__line" />
+      <div
+        aria-hidden="true"
+        className="ai-choose-type-preview__line ai-choose-type-preview__line--short"
+      />
     </div>
   );
 };
