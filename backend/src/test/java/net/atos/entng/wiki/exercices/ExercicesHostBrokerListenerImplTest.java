@@ -64,7 +64,8 @@ public class ExercicesHostBrokerListenerImplTest {
 				.onComplete(context.asyncAssertSuccess(reply -> {
 					final JsonObject body = new JsonObject(reply.body());
 					context.assertNull(body.getValue("err"));
-					context.assertEquals(new JsonObject().put("read", true).put("contrib", false).put("manage", false),
+					context.assertEquals(new JsonObject().put("read", true).put("contrib", false).put("manage", false)
+									.put("name", "Sciences"),
 							body.getJsonObject("response"));
 				}));
 	}
@@ -74,7 +75,17 @@ public class ExercicesHostBrokerListenerImplTest {
 		final JsonObject data = new JsonObject().put("userId", "owner").put("groupIds", new JsonArray()).put("resourceId", "wiki");
 		vertx.eventBus().<String>request("wiki.exercices.rights", data.encode().getBytes(StandardCharsets.UTF_8))
 				.onComplete(context.asyncAssertSuccess(reply -> context.assertEquals(
-						new JsonObject().put("read", true).put("contrib", true).put("manage", true),
+						new JsonObject().put("read", true).put("contrib", true).put("manage", true).put("name", "Sciences"),
+						new JsonObject(reply.body()).getJsonObject("response"))));
+	}
+
+	@Test
+	public void strangerGetsNoRightAndNoName(final TestContext context) {
+		final JsonObject data = new JsonObject().put("userId", "stranger").put("groupIds", new JsonArray().add("other"))
+				.put("resourceId", "wiki");
+		vertx.eventBus().<String>request("wiki.exercices.rights", data.encode().getBytes(StandardCharsets.UTF_8))
+				.onComplete(context.asyncAssertSuccess(reply -> context.assertEquals(
+						new JsonObject().put("read", false).put("contrib", false).put("manage", false),
 						new JsonObject(reply.body()).getJsonObject("response"))));
 	}
 
@@ -172,7 +183,7 @@ public class ExercicesHostBrokerListenerImplTest {
 		});
 	}
 
-	/** A wiki read by group "class", owned by "owner". */
+	/** A wiki "Sciences" read by group "class", owned by "owner". */
 	private static class SingleWikiStore implements ExercicesHostStore {
 		@Override
 		public Future<Optional<JsonObject>> findWiki(final String wikiId) {
@@ -181,6 +192,7 @@ public class ExercicesHostBrokerListenerImplTest {
 			}
 			return Future.succeededFuture(Optional.of(new JsonObject()
 					.put("owner", new JsonObject().put("userId", "owner"))
+					.put("title", "Sciences")
 					.put("rights", new JsonArray().add("creator:owner").add("group:class:read"))));
 		}
 	}

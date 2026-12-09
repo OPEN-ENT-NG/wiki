@@ -9,7 +9,7 @@ import java.util.Optional;
 public interface ExercicesHostStore {
 
 	/**
-	 * @return the wiki with {@code owner} and normalized {@code rights}, without its pages,
+	 * @return the wiki with {@code owner}, {@code title} and normalized {@code rights}, without its pages,
 	 * empty if unknown
 	 */
 	Future<Optional<JsonObject>> findWiki(String wikiId);

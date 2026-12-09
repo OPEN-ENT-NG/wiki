@@ -16,7 +16,8 @@ import java.util.Collection;
  *   <li>{@code contrib}: manager or contributor of the wiki;</li>
  *   <li>{@code read}: manager, contributor or reader of the wiki.</li>
  * </ul>
- * Everything is false for an unknown wiki.
+ * The title of the wiki is given as {@code name} to a user who can read it only: a user without
+ * any share does not learn it. Everything is false, and no name, for an unknown wiki.
  */
 public final class ExercicesHostRights {
 
@@ -24,7 +25,8 @@ public final class ExercicesHostRights {
 	}
 
 	/**
-	 * @param wiki     wiki document with {@code owner} and normalized {@code rights}; null if unknown
+	 * @param wiki     wiki document with {@code owner}, {@code title} and normalized {@code rights};
+	 *                 null if unknown
 	 * @param userId   user to check
 	 * @param groupIds groups of the user
 	 */
@@ -40,6 +42,12 @@ public final class ExercicesHostRights {
 		final boolean manage = WikiServiceMongoImpl.isManager(wiki, user);
 		final boolean contrib = manage || WikiServiceMongoImpl.isContrib(wiki, user);
 		final boolean read = contrib || WikiServiceMongoImpl.isRead(wiki, user);
-		return new ExercicesRightsResponse(read, contrib, manage);
+		return new ExercicesRightsResponse(read, contrib, manage, read ? title(wiki) : null);
+	}
+
+	/** Title of the wiki, null if missing or blank. */
+	private static String title(final JsonObject wiki) {
+		final Object title = wiki.getValue("title");
+		return title instanceof String && !((String) title).trim().isEmpty() ? (String) title : null;
 	}
 }

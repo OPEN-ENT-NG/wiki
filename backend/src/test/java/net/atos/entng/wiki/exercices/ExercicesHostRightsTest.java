@@ -92,6 +92,34 @@ public class ExercicesHostRightsTest {
 	}
 
 	@Test
+	public void titleIsGivenToWhoCanRead() {
+		final JsonObject wiki = wiki().put("title", "Sciences");
+		assertEquals(new ExercicesRightsResponse(true, true, true, "Sciences"),
+				ExercicesHostRights.compute(wiki, "owner", Collections.emptyList()));
+		assertEquals(new ExercicesRightsResponse(true, true, false, "Sciences"),
+				ExercicesHostRights.compute(wiki, "contributor", Collections.emptyList()));
+		assertEquals(new ExercicesRightsResponse(true, false, false, "Sciences"),
+				ExercicesHostRights.compute(wiki, "student", Collections.singletonList("class")));
+	}
+
+	@Test
+	public void titleIsNotGivenToWhoCannotRead() {
+		final JsonObject wiki = wiki().put("title", "Sciences");
+		assertEquals(NONE, ExercicesHostRights.compute(wiki, "stranger", Collections.singletonList("otherClass")));
+		assertEquals(NONE, ExercicesHostRights.compute(wiki, null, Collections.singletonList("class")));
+	}
+
+	@Test
+	public void blankOrNonTextTitleGivesNoName() {
+		assertEquals(READ, ExercicesHostRights.compute(wiki().put("title", "  "), "student",
+				Collections.singletonList("class")));
+		assertEquals(READ, ExercicesHostRights.compute(wiki().put("title", 42), "student",
+				Collections.singletonList("class")));
+		assertEquals(READ, ExercicesHostRights.compute(wiki().putNull("title"), "student",
+				Collections.singletonList("class")));
+	}
+
+	@Test
 	public void missingGroupsAreNoGroup() {
 		assertEquals(NONE, ExercicesHostRights.compute(wiki(), "student", null));
 		assertEquals(CONTRIB, ExercicesHostRights.compute(wiki(), "contributor", null));
