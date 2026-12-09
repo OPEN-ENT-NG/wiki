@@ -63,6 +63,14 @@ public class ExercicesHostServiceTest {
 	}
 
 	@Test
+	public void titleOfAReadableWikiIsItsName() {
+		store.wikis.get("wiki").put("title", "Sciences");
+		assertEquals(new ExercicesRightsResponse(true, false, false, "Sciences"),
+				rights("student", Collections.singletonList("class"), "wiki"));
+		assertEquals(ExercicesRightsResponse.NONE, rights("stranger", Collections.singletonList("other"), "wiki"));
+	}
+
+	@Test
 	public void unknownWiki() {
 		assertEquals(ExercicesRightsResponse.NONE, rights("owner", null, "unknown"));
 	}
