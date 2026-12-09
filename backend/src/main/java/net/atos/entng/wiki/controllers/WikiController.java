@@ -24,6 +24,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import fr.wseduc.webutils.I18n;
+import fr.wseduc.webutils.data.FileResolver;
 import io.vertx.core.*;
 import io.vertx.core.buffer.Buffer;
 import net.atos.entng.wiki.Wiki;
@@ -909,7 +910,7 @@ public class WikiController extends MongoDbControllerHelper {
 	 */
 	private Future<Buffer> getReferentielBuffer() {
 		if (referentiel == null) {
-			referentiel = vertx.fileSystem().readFile(REFERENTIEL_FILE)
+			referentiel = vertx.fileSystem().readFile(FileResolver.absolutePath(REFERENTIEL_FILE))
 				.onFailure(err -> referentiel = null);
 		}
 		return referentiel;
