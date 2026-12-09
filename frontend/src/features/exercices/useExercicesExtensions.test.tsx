@@ -1,5 +1,7 @@
 import { Exercices } from '@edifice.io/exercices-frontend/lib';
 import { renderHook } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import WikiAppProvider from '~/components/WikiApp/providers/WikiAppProvider';
 import { wrapper } from '~/mocks/setup';
 import {
   exercicePrintCard,
@@ -70,6 +72,29 @@ describe('useExercicesExtensions', () => {
     });
     // the wiki gives no shares: the Exercices service asks it for the rights
     expect(Reflect.get(extension.options, 'shares')).toBeUndefined();
+    // the Wiki alone names no surface: its exercises count under the wiki
+    expect(Reflect.get(extension.options, 'surface')).toBeUndefined();
+  });
+
+  test('passes the surface of an app embedding the Wiki to the Exercices node', () => {
+    const embedded = ({ children }: { children: ReactNode }) =>
+      wrapper({
+        children: (
+          <WikiAppProvider wikiId={WIKI_ID} exercicesSurface="communities">
+            {children}
+          </WikiAppProvider>
+        ),
+      });
+
+    const { result } = renderHook(() => useExercicesExtensions(WIKI_ID), {
+      wrapper: embedded,
+    });
+
+    expect(result.current[0].options).toMatchObject({
+      application: 'wiki',
+      resourceId: WIKI_ID,
+      surface: 'communities',
+    });
   });
 
   test('keeps the same extensions across renders of the same wiki', () => {

@@ -30,6 +30,13 @@ export interface WikiAppProps {
   additionalActions?: AdditionalActions;
   /** Additional CSS classes for styling purposes, can be helpful to fix some visual integration issues inside another app. */
   className?: string;
+  /**
+   * Surface under which the exercises of the pages count their attempts and show their
+   * results, for an app embedding the Wiki: `communities` in Communities ("Cours").
+   * Left out, the exercises count under the surface of their host, the wiki. It never
+   * grants a right: the rights still come from the wiki. Read when the Wiki is mounted.
+   */
+  exercicesSurface?: string;
 }
 
 /**
@@ -54,6 +61,7 @@ const WikiApp: React.FC<WikiAppProps> = ({
   header,
   additionalActions,
   className,
+  exercicesSurface,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const wikiRootRef = useRef<Root | null>(null);
@@ -101,6 +109,7 @@ const WikiApp: React.FC<WikiAppProps> = ({
               wikiId={wikiId}
               header={header}
               additionalActions={additionalActions}
+              exercicesSurface={exercicesSurface}
             >
               <RouterProvider router={routerRef.current} />
             </WikiAppProvider>

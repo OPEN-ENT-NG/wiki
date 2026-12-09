@@ -1,8 +1,18 @@
 import { useEdificeClient } from '@edifice.io/react';
-import { Exercices } from '@edifice.io/exercices-frontend/lib';
+import {
+  Exercices,
+  type ExercicesOptions,
+} from '@edifice.io/exercices-frontend/lib';
 import '@edifice.io/exercices-frontend/lib/style.css';
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { WikiAppContext } from '~/components/WikiApp/providers/WikiAppProvider.context';
+
+/**
+ * Options given to the `Exercices` extension. `surface` is declared here: the published
+ * `@edifice.io/exercices-frontend` may not know it yet, and only reads it once it does.
+ */
+type WikiExercicesOptions = Partial<ExercicesOptions> & { surface?: string };
 
 const ACTIVITY_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -51,6 +61,10 @@ export function exercicePrintCard(label: string, origin: string) {
  * ({@link exercicePrintCard}). The print route needs the node all the same: without the
  * `h5p` node in its schema, TipTap drops the whole content of a page holding an exercise.
  *
+ * An app embedding the Wiki (Communities) names the surface of the exercises with
+ * `WikiApp`'s `exercicesSurface`; it is passed to the extension only when set, so the
+ * Wiki alone counts its attempts under the surface of the wiki.
+ *
  * TipTap reads these options once, when the editor is created.
  *
  * @param wikiId wiki holding the page
@@ -63,6 +77,8 @@ export function useExercicesExtensions(
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
   const printLabel = t('wiki.exercices.print.title');
+  // nullable: the print route and the tests may render without the WikiApp provider
+  const surface = useContext(WikiAppContext)?.exercicesSurface;
 
   return useMemo(() => {
     const node =
@@ -73,6 +89,13 @@ export function useExercicesExtensions(
             },
           })
         : Exercices;
-    return [node.configure({ application: 'wiki', resourceId: wikiId })];
-  }, [wikiId, mode, printLabel]);
+    const options: WikiExercicesOptions = {
+      application: 'wiki',
+      resourceId: wikiId,
+    };
+    if (surface) {
+      options.surface = surface;
+    }
+    return [node.configure(options)];
+  }, [wikiId, mode, printLabel, surface]);
 }
