@@ -3,13 +3,9 @@ import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import SimpleRadioCard from '~/components/SimpleRadioCard/SimpleRadioCard';
 import AIFormFieldLayout from '../AIFormFieldLayout/AIFormFieldLayout';
+import { ReferentielSchoolType } from '~/services/api/assistant/assistant.types';
 
-export type SchoolTypeValue =
-  | ''
-  | 'college'
-  | 'lycee_general_techno'
-  | 'lycee_pro'
-  | 'lycee_agricole';
+export type SchoolTypeValue = '' | ReferentielSchoolType;
 
 export interface AIFormSchoolTypeValues {
   schoolType: SchoolTypeValue;
