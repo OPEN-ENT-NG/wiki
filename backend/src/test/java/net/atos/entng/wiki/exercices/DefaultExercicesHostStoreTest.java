@@ -58,6 +58,7 @@ public class DefaultExercicesHostStoreTest {
 		reply = new JsonObject().put("status", "ok").put("result", new JsonObject()
 				.put("_id", "wiki")
 				.put("owner", new JsonObject().put("userId", "owner"))
+				.put("title", "Sciences")
 				.put("shared", new JsonArray()
 						.add(new JsonObject().put("userId", "student").put(READ, true))
 						.add(new JsonObject().put("userId", "contributor").put(READ, true).put(CONTRIB, true))
@@ -69,16 +70,17 @@ public class DefaultExercicesHostStoreTest {
 			context.assertEquals("wiki", request.getString("collection"));
 			context.assertTrue(request.getJsonObject("matcher").encode().contains("\"wiki\""));
 			// pages are never loaded
-			context.assertEquals(new JsonObject().put("owner", 1).put("shared", 1), request.getJsonObject("keys"));
+			context.assertEquals(new JsonObject().put("owner", 1).put("title", 1).put("shared", 1),
+					request.getJsonObject("keys"));
 
 			context.assertEquals(new HashSet<>(Arrays.asList("creator:owner", "user:student:read",
 					"user:contributor:read", "user:contributor:contrib", "group:teachers:read",
 					"group:teachers:contrib", "group:teachers:manager")),
 					new HashSet<>(wiki.get().getJsonArray("rights").getList()));
 			// as the Exercices service will see them
-			context.assertEquals(new ExercicesRightsResponse(true, false, false),
+			context.assertEquals(new ExercicesRightsResponse(true, false, false, "Sciences"),
 					ExercicesHostRights.compute(wiki.get(), "student", null));
-			context.assertEquals(new ExercicesRightsResponse(true, true, true),
+			context.assertEquals(new ExercicesRightsResponse(true, true, true, "Sciences"),
 					ExercicesHostRights.compute(wiki.get(), "teacher", Arrays.asList("teachers")));
 		}));
 	}

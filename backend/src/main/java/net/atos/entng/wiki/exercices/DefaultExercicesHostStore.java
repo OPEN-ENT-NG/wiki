@@ -15,9 +15,10 @@ import static com.mongodb.client.model.Filters.eq;
 
 /** Wikis from MongoDB, shares normalized as for the explorer. */
 public class DefaultExercicesHostStore implements ExercicesHostStore {
-	/** Owner and shares only: pages are never loaded. */
+	/** Owner, title and shares only: pages are never loaded. */
 	private static final JsonObject WIKI_PROJECTION = new JsonObject()
 			.put("owner", 1)
+			.put("title", 1)
 			.put("shared", 1);
 
 	private final String collection;
