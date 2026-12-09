@@ -3,13 +3,14 @@ import {
   Dropdown,
   Flex,
   FormControl,
+  IconButton,
   Input,
   useEdificeClient,
 } from '@edifice.io/react';
 import { useTranslation } from 'react-i18next';
 import { Controller, useFieldArray, useFormContext } from 'react-hook-form';
 import { MAX_AI_OBJECTIVE_LENGTH } from '~/config';
-import { IconPlus, IconQuestion } from '@edifice.io/react/icons';
+import { IconClose, IconPlus, IconQuestion } from '@edifice.io/react/icons';
 import './AIFormObjectives.css';
 import AIFormFieldLayout from '../AIFormFieldLayout/AIFormFieldLayout';
 
@@ -35,7 +36,10 @@ const AIFormObjectives = ({
 }: AIFormObjectiveProps) => {
   const { control, register, getValues } =
     useFormContext<ObjectivesFormValues>();
-  const { fields, append } = useFieldArray({ control, name: 'objectives' });
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'objectives',
+  });
 
   // React Hook Form mutates its internal values in place: send copies to the caller
   const notifyChange = (objectives: Objective[] = getValues('objectives')) =>
@@ -126,26 +130,41 @@ const AIFormObjectives = ({
                 }}
               />
             </FormControl>
+
+            {getValues('objectives')?.length > 1 && (
+              <IconButton
+                type="button"
+                icon={<IconClose />}
+                color="tertiary"
+                variant="ghost"
+                onClick={() => {
+                  remove(index);
+                  notifyChange();
+                }}
+              />
+            )}
           </Flex>
         );
       })}
 
       {/* Add objective button */}
-      <Button
-        type="button"
-        color="primary"
-        variant="outline"
-        rightIcon={<IconPlus />}
-        size="md"
-        className="ai-form-objectives__add"
-        onClick={() => {
-          const newObjective: Objective = { verb: '', text: '' };
-          append(newObjective);
-          notifyChange([...getValues('objectives'), newObjective]);
-        }}
-      >
-        {t('wiki.assistant.ai.form.objectives.add', 'Ajouter un objectif')}
-      </Button>
+      {getValues('objectives')?.length < 6 && (
+        <Button
+          type="button"
+          color="primary"
+          variant="outline"
+          rightIcon={<IconPlus />}
+          size="md"
+          className="ai-form-objectives__add"
+          onClick={() => {
+            const newObjective: Objective = { verb: '', text: '' };
+            append(newObjective);
+            notifyChange();
+          }}
+        >
+          {t('wiki.assistant.ai.form.objectives.add', 'Ajouter un objectif')}
+        </Button>
+      )}
 
       {/* Bloom Taxonomy */}
       <Flex gap="8" className="ai-form-objectives__bloom">
