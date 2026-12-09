@@ -38,3 +38,33 @@ export interface ImportPDFRequestDto {
 export interface ImportPDFResponseDto {
   wikiId: string;
 }
+
+export type ReferentielSchoolType =
+  | 'college'
+  | 'lycee_general_techno'
+  | 'lycee_pro'
+  | 'lycee_agricole';
+
+export interface ReferentielSubject {
+  value: string;
+  image: string;
+  sequences: string[];
+}
+
+export interface ReferentielFamily {
+  value: string;
+  subjects: ReferentielSubject[];
+}
+
+export type ReferentielLevel =
+  | { value: string; subjects: ReferentielSubject[] }
+  | { value: string; families: ReferentielFamily[] };
+
+/**
+ * School referentiel served by GET /wiki/assistant/referentiel:
+ * school type → levels → (job families →) subjects → sequences
+ */
+export type ReferentielDto = Record<
+  Exclude<ReferentielSchoolType, ''>,
+  ReferentielLevel[]
+>;

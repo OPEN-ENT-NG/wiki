@@ -4,6 +4,7 @@ import {
   ImportPDFResponseDto,
   GenerateSequenceRequestDto,
   GenerateResponseDto,
+  ReferentielDto,
 } from './assistant.types';
 import { odeServices } from '@edifice.io/client';
 
@@ -53,6 +54,17 @@ const createAIService = (baseURL: string) => ({
     const response = await odeServices
       .http()
       .post<ImportPDFResponseDto>(`${baseURL}/pdfimport`, requestPayload);
+    return response;
+  },
+
+  /**
+   * Get the school referentiel (school types, levels, job families, subjects, sequences)
+   * @returns a Promise of the referentiel
+   */
+  async getReferentiel(): Promise<ReferentielDto> {
+    const response = await odeServices
+      .http()
+      .get<ReferentielDto>(`${baseURL}/assistant/referentiel`);
     return response;
   },
 });
