@@ -105,8 +105,8 @@ public class ExercicesPageCopierTest {
 
 	@Test
 	public void eachExerciseBecomesANewOneHostedByTheTargetWiki() {
-		final Map<String, String> newIds = result(copier.copy(user, Arrays.asList(ID_1, ID_2.toUpperCase(), ID_1),
-				TARGET_WIKI));
+		final Map<String, String> newIds = result(copier.copy(user, SOURCE_WIKI,
+				Arrays.asList(ID_1, ID_2.toUpperCase(), ID_1), TARGET_WIKI));
 
 		assertEquals(Arrays.asList(ID_1, ID_2), new ArrayList<>(newIds.keySet()));
 		for (final Map.Entry<String, String> entry : newIds.entrySet()) {
@@ -114,15 +114,35 @@ public class ExercicesPageCopierTest {
 			assertEquals(TARGET_WIKI, service.hosts.get(entry.getValue()));
 			assertEquals(service.packages.get(entry.getKey()), service.packages.get(entry.getValue()));
 		}
-		// one request per distinct exercise, on behalf of the user, for the target wiki
+		// one request per distinct exercise, on behalf of the user, from the source wiki to the
+		// target wiki
 		assertEquals(Arrays.asList(
 				new JsonObject().put("activityId", ID_1).put("userId", "teacher")
 						.put("groupIds", new JsonArray().add("teachers").add("school"))
-						.put("application", "wiki").put("resourceId", TARGET_WIKI),
+						.put("application", "wiki").put("resourceId", TARGET_WIKI)
+						.put("sourceResourceId", SOURCE_WIKI),
 				new JsonObject().put("activityId", ID_2).put("userId", "teacher")
 						.put("groupIds", new JsonArray().add("teachers").add("school"))
-						.put("application", "wiki").put("resourceId", TARGET_WIKI)), copies());
+						.put("application", "wiki").put("resourceId", TARGET_WIKI)
+						.put("sourceResourceId", SOURCE_WIKI)), copies());
 		assertEquals(TIMEOUT, (long) service.requests.get(0).getLong("timeout"));
+	}
+
+	@Test
+	public void unknownSourceWikiIsNotSent() {
+		result(copier.copy(user, null, Collections.singletonList(ID_1), TARGET_WIKI));
+		assertFalse(copies().get(0).containsKey("sourceResourceId"));
+	}
+
+	@Test
+	public void everyTargetWikiNamesTheSourceWiki() {
+		result(new ExercicesPageCopier(service, TIMEOUT, 4).copyInPages(user, SOURCE_WIKI,
+				pagesByTarget(TARGET_WIKI, new JsonArray().add(page("p1", ID_1)),
+						TARGET_WIKI_2, new JsonArray().add(page("p1", ID_1)))));
+		assertEquals(2, copies().size());
+		for (final JsonObject copy : copies()) {
+			assertEquals(SOURCE_WIKI, copy.getString("sourceResourceId"));
+		}
 	}
 
 	@Test
@@ -130,20 +150,21 @@ public class ExercicesPageCopierTest {
 		final String upper = "AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE";
 		reply(ID_1, new JsonObject().put("status", "ok").put("activityId", upper));
 		assertEquals(Collections.singletonMap(ID_1, upper.toLowerCase()),
-				result(copier.copy(user, Collections.singletonList(ID_1), TARGET_WIKI)));
+				result(copier.copy(user, SOURCE_WIKI, Collections.singletonList(ID_1), TARGET_WIKI)));
 	}
 
 	@Test
 	public void userWithoutGroupsSendsAnEmptyList() {
 		user.setGroupsIds(null);
-		result(copier.copy(user, Collections.singletonList(ID_1), TARGET_WIKI));
+		result(copier.copy(user, SOURCE_WIKI, Collections.singletonList(ID_1), TARGET_WIKI));
 		assertEquals(new JsonArray(), copies().get(0).getJsonArray("groupIds"));
 	}
 
 	@Test
 	public void exerciseNotFoundKeepsItsIdAndTheOthersAreCopied() {
 		service.packages.remove(ID_1);
-		final Map<String, String> newIds = result(copier.copy(user, Arrays.asList(ID_1, ID_2), TARGET_WIKI));
+		final Map<String, String> newIds = result(copier.copy(user, SOURCE_WIKI, Arrays.asList(ID_1, ID_2),
+				TARGET_WIKI));
 		assertEquals(Collections.singleton(ID_2), newIds.keySet());
 		assertEquals(2, copies().size());
 	}
@@ -152,7 +173,7 @@ public class ExercicesPageCopierTest {
 	public void userWhoCannotContributeToTheTargetFailsWithForbiddenAndStops() {
 		reply(ID_1, new JsonObject().put("status", "rejected").put("reason", "copy.forbidden"));
 		assertEquals(ExercicesPageCopier.ERROR_FORBIDDEN,
-				failure(copier.copy(user, Arrays.asList(ID_1, ID_2), TARGET_WIKI)));
+				failure(copier.copy(user, SOURCE_WIKI, Arrays.asList(ID_1, ID_2), TARGET_WIKI)));
 		assertEquals(1, copies().size());
 	}
 
@@ -172,7 +193,7 @@ public class ExercicesPageCopierTest {
 			setUp();
 			reply(ID_2, reply);
 			assertEquals(reply.encode(), ExercicesPageCopier.ERROR_UNAVAILABLE,
-					failure(copier.copy(user, Arrays.asList(ID_1, ID_2, ID_3), TARGET_WIKI)));
+					failure(copier.copy(user, SOURCE_WIKI, Arrays.asList(ID_1, ID_2, ID_3), TARGET_WIKI)));
 			assertEquals(reply.encode(), 2, copies().size());
 		}
 	}
@@ -190,7 +211,7 @@ public class ExercicesPageCopierTest {
 				return Future.failedFuture(e);
 			}, TIMEOUT, 3);
 			assertEquals(ExercicesPageCopier.ERROR_UNAVAILABLE,
-					failure(failing.copy(user, Arrays.asList(ID_1, ID_2), TARGET_WIKI)));
+					failure(failing.copy(user, SOURCE_WIKI, Arrays.asList(ID_1, ID_2), TARGET_WIKI)));
 			assertEquals(Collections.singletonList(ID_1), asked);
 		}
 	}
@@ -204,7 +225,8 @@ public class ExercicesPageCopierTest {
 			return reply.future();
 		}, TIMEOUT, 3);
 
-		final Future<Map<String, String>> copied = slow.copy(user, Arrays.asList(ID_1, ID_2), TARGET_WIKI);
+		final Future<Map<String, String>> copied = slow.copy(user, SOURCE_WIKI, Arrays.asList(ID_1, ID_2),
+				TARGET_WIKI);
 		assertEquals(1, pending.size());
 		pending.get(0).complete(new JsonObject().put("status", "ok").put("activityId", ID_3));
 		assertEquals(2, pending.size());
@@ -218,20 +240,22 @@ public class ExercicesPageCopierTest {
 		final String id4 = "22222222-3333-4444-8555-666666666666";
 		service.host(id4, SOURCE_WIKI, FakeExercicesService.packageOf("quiz 4", 10));
 		assertEquals(ExercicesPageCopier.ERROR_TOO_MANY,
-				failure(copier.copy(user, Arrays.asList(ID_1, ID_2, ID_3, id4), TARGET_WIKI)));
+				failure(copier.copy(user, SOURCE_WIKI, Arrays.asList(ID_1, ID_2, ID_3, id4), TARGET_WIKI)));
 		assertTrue(service.requests.isEmpty());
 		// the limit counts distinct exercises
-		assertEquals(3, result(copier.copy(user, Arrays.asList(ID_1, ID_2, ID_3, ID_1.toUpperCase()), TARGET_WIKI))
-				.size());
+		assertEquals(3, result(copier.copy(user, SOURCE_WIKI, Arrays.asList(ID_1, ID_2, ID_3, ID_1.toUpperCase()),
+				TARGET_WIKI)).size());
 	}
 
 	@Test
 	public void noExerciseNoRequest() {
-		assertTrue(result(copier.copy(user, Collections.emptyList(), TARGET_WIKI)).isEmpty());
-		assertTrue(result(copier.copy(user, null, TARGET_WIKI)).isEmpty());
-		assertTrue(result(copier.copy(user, Collections.singletonList("not-an-id"), TARGET_WIKI)).isEmpty());
-		result(copier.copyInPages(user, pagesByTarget(TARGET_WIKI, new JsonArray().add(page("p1")).add(page("p2")),
-				TARGET_WIKI_2, new JsonArray().add(page("p1")))));
+		assertTrue(result(copier.copy(user, SOURCE_WIKI, Collections.emptyList(), TARGET_WIKI)).isEmpty());
+		assertTrue(result(copier.copy(user, SOURCE_WIKI, null, TARGET_WIKI)).isEmpty());
+		assertTrue(result(copier.copy(user, SOURCE_WIKI, Collections.singletonList("not-an-id"), TARGET_WIKI))
+				.isEmpty());
+		result(copier.copyInPages(user, SOURCE_WIKI,
+				pagesByTarget(TARGET_WIKI, new JsonArray().add(page("p1")).add(page("p2")),
+						TARGET_WIKI_2, new JsonArray().add(page("p1")))));
 		assertTrue(service.requests.isEmpty());
 	}
 
@@ -243,7 +267,7 @@ public class ExercicesPageCopierTest {
 				.add(page("p2"))
 				.add(page("p3", ID_2, ID_1));
 
-		result(copier.copyInPages(user, pagesByTarget(TARGET_WIKI, pages)));
+		result(copier.copyInPages(user, SOURCE_WIKI, pagesByTarget(TARGET_WIKI, pages)));
 
 		assertEquals(3, copies().size());
 		final String new1 = copyOf(ID_1, TARGET_WIKI);
@@ -263,7 +287,7 @@ public class ExercicesPageCopierTest {
 		final JsonArray before = pages.copy();
 
 		assertEquals(ExercicesPageCopier.ERROR_FORBIDDEN,
-				failure(copier.copyInPages(user, pagesByTarget(TARGET_WIKI, pages))));
+				failure(copier.copyInPages(user, SOURCE_WIKI, pagesByTarget(TARGET_WIKI, pages))));
 		assertEquals(before, pages);
 	}
 
@@ -272,7 +296,7 @@ public class ExercicesPageCopierTest {
 		final JsonArray pages = new JsonArray().add(page("p1", ID_1)).add(page("p2", ID_2));
 		final JsonArray pages2 = pages.copy();
 
-		result(new ExercicesPageCopier(service, TIMEOUT, 4).copyInPages(user,
+		result(new ExercicesPageCopier(service, TIMEOUT, 4).copyInPages(user, SOURCE_WIKI,
 				pagesByTarget(TARGET_WIKI, pages, TARGET_WIKI_2, pages2)));
 
 		final List<String> asked = new ArrayList<>();
@@ -299,7 +323,8 @@ public class ExercicesPageCopierTest {
 		final JsonArray pages2 = pages.copy();
 
 		assertEquals(ExercicesPageCopier.ERROR_FORBIDDEN,
-				failure(failing.copyInPages(user, pagesByTarget(TARGET_WIKI, pages, TARGET_WIKI_2, pages2))));
+				failure(failing.copyInPages(user, SOURCE_WIKI,
+						pagesByTarget(TARGET_WIKI, pages, TARGET_WIKI_2, pages2))));
 		assertEquals(2, copies().size());
 		assertEquals(page("p1", ID_1), pages.getJsonObject(0));
 		assertEquals(page("p1", ID_1), pages2.getJsonObject(0));
@@ -310,13 +335,13 @@ public class ExercicesPageCopierTest {
 		final ExercicesPageCopier limited = new ExercicesPageCopier(service, TIMEOUT, 5);
 		final JsonArray pages = new JsonArray().add(page("p1", ID_1, ID_2)).add(page("p2", ID_3, ID_1));
 
-		assertEquals(ExercicesPageCopier.ERROR_TOO_MANY, failure(limited.copyInPages(user,
+		assertEquals(ExercicesPageCopier.ERROR_TOO_MANY, failure(limited.copyInPages(user, SOURCE_WIKI,
 				pagesByTarget(TARGET_WIKI, pages, TARGET_WIKI_2, pages.copy()))));
 		assertTrue(service.requests.isEmpty());
 		assertEquals(page("p1", ID_1, ID_2), pages.getJsonObject(0));
 
 		// 3 exercises for 2 wikis within the limit
-		result(new ExercicesPageCopier(service, TIMEOUT, 6).copyInPages(user,
+		result(new ExercicesPageCopier(service, TIMEOUT, 6).copyInPages(user, SOURCE_WIKI,
 				pagesByTarget(TARGET_WIKI, pages, TARGET_WIKI_2, pages.copy())));
 		assertEquals(6, copies().size());
 	}

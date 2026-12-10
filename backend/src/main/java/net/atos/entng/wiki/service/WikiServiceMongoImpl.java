@@ -1239,7 +1239,7 @@ public class WikiServiceMongoImpl extends MongoDbCrudService implements WikiServ
 			// already made then stay in Exercices without any page, as when a block is removed
 			// from a page.
 			final Future<Void> exercisesCopied = copyExercises
-					? exercicesPageCopier.copyInPages(user, pagesByTargetWiki)
+					? exercicesPageCopier.copyInPages(user, sourceWikiId, pagesByTargetWiki)
 					: Future.succeededFuture();
 			exercisesCopied.onFailure(err -> globalPromise.fail(err.getMessage())).onSuccess(copied -> {
 				// Add the pages to each target wiki
