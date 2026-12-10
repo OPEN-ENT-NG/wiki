@@ -169,6 +169,8 @@ public class WikiServiceMongoImplDuplicatePageTest {
 						context.assertEquals("teacher", copy.getString("userId"));
 						context.assertEquals(new JsonArray().add("teachers"), copy.getJsonArray("groupIds"));
 						context.assertEquals("wiki", copy.getString("application"));
+						// an exercise attached to the source wiki is copied as that wiki shows it
+						context.assertEquals(SOURCE_WIKI, copy.getString("sourceResourceId"));
 						asked.add(copy.getString("activityId") + "@" + copy.getString("resourceId"));
 					}
 					context.assertEquals(Arrays.asList(ID_1 + "@" + TARGET_WIKI, ID_2 + "@" + TARGET_WIKI,
