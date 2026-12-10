@@ -23,9 +23,10 @@ describe('exercicePrintCard', () => {
   const card = exercicePrintCard(
     'Exercice à faire en ligne',
     'https://ent.test',
+    WIKI_ID,
   );
 
-  test('prints the label and the link to the exercise, kept on one page', () => {
+  test('prints the label and the link to the exercise in the printed wiki, kept on one page', () => {
     const dom = printed(card, ACTIVITY_ID.toUpperCase());
 
     expect(dom.querySelector('p')?.textContent).toBe(
@@ -33,13 +34,25 @@ describe('exercicePrintCard', () => {
     );
     const link = dom.querySelector('a');
     expect(link?.getAttribute('href')).toBe(
-      `https://ent.test/exercices/embed/${ACTIVITY_ID}`,
+      `https://ent.test/exercices/embed/${ACTIVITY_ID}?host=wiki:${WIKI_ID}`,
     );
     expect(link?.textContent).toBe(
-      `https://ent.test/exercices/embed/${ACTIVITY_ID}`,
+      `https://ent.test/exercices/embed/${ACTIVITY_ID}?host=wiki:${WIKI_ID}`,
     );
     expect(link?.rel).toBe('noopener noreferrer');
     expect(dom.style.breakInside).toBe('avoid');
+  });
+
+  test('keeps the link on the embed page whatever the wiki id', () => {
+    const dom = printed(
+      exercicePrintCard('Exercice', 'https://ent.test', 'a&surface=x#y'),
+      ACTIVITY_ID,
+    );
+
+    const href = new URL(dom.querySelector('a')!.href);
+    expect(href.pathname).toBe(`/exercices/embed/${ACTIVITY_ID}`);
+    expect([...href.searchParams]).toEqual([['host', 'wiki:a&surface=x#y']]);
+    expect(href.hash).toBe('');
   });
 
   test.each([
@@ -140,7 +153,7 @@ describe('useExercicesExtensions', () => {
     const dom = printed(render, ACTIVITY_ID);
     expect(dom.querySelector('p')?.textContent).not.toBe('');
     expect(dom.querySelector('a')?.getAttribute('href')).toBe(
-      `${window.location.origin}/exercices/embed/${ACTIVITY_ID}`,
+      `${window.location.origin}/exercices/embed/${ACTIVITY_ID}?host=wiki:${WIKI_ID}`,
     );
   });
 });

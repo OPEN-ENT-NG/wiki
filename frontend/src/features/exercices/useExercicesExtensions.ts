@@ -22,10 +22,19 @@ const ACTIVITY_ID =
  * box, so the print route shows a static card with the link to the exercise instead. A plain
  * DOM node view, built without React: nothing to load or fetch before `window.print()`.
  *
+ * The link names the printed wiki as the host of the reading (`host=wiki:<id>`): an exercise
+ * attached to this wiki but belonging to another one is then played with the rights and the
+ * version of this wiki. The service ignores it when the exercise belongs to this wiki.
+ *
  * @param label  text of the card, already translated
  * @param origin origin of the platform, for a link readable on paper
+ * @param wikiId wiki holding the printed pages
  */
-export function exercicePrintCard(label: string, origin: string) {
+export function exercicePrintCard(
+  label: string,
+  origin: string,
+  wikiId: string,
+) {
   return ({ node }: { node: { attrs: Record<string, unknown> } }) => {
     const dom = document.createElement('div');
     dom.className = 'exercices-print-card border rounded p-16 my-8';
@@ -36,7 +45,7 @@ export function exercicePrintCard(label: string, origin: string) {
     dom.append(title);
     const activityId = node.attrs.activityId;
     if (typeof activityId === 'string' && ACTIVITY_ID.test(activityId)) {
-      const href = `${origin}/exercices/embed/${activityId.toLowerCase()}`;
+      const href = `${origin}/exercices/embed/${activityId.toLowerCase()}?host=wiki:${encodeURIComponent(wikiId)}`;
       const link = document.createElement('a');
       link.href = href;
       link.textContent = href;
@@ -85,7 +94,11 @@ export function useExercicesExtensions(
       mode === 'print'
         ? Exercices.extend({
             addNodeView() {
-              return exercicePrintCard(printLabel, window.location.origin);
+              return exercicePrintCard(
+                printLabel,
+                window.location.origin,
+                wikiId,
+              );
             },
           })
         : Exercices;
