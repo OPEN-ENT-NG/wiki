@@ -84,8 +84,12 @@ public class Wiki extends BaseServer {
     private static final long EXERCICES_ARCHIVE_TIMEOUT = 30000L;
     /** Milliseconds to wait for the import of an exercise package (archives). */
     private static final long EXERCICES_IMPORT_TIMEOUT = 120000L;
-    /** Largest exercise package in an archive, as the default upload limit of Exercices. */
-    private static final long EXERCICES_ARCHIVE_MAX_SIZE = 100L * 1024 * 1024;
+    /**
+     * Largest exercise package in an archive: the default import limit of Exercices
+     * ({@code H5P_IMPORT_MAX_MB}, 200 MiB), which also bounds its exports. A lower limit would
+     * give up an exercise the service accepted when its wiki is exported, imported or duplicated.
+     */
+    static final long EXERCICES_ARCHIVE_MAX_SIZE = 200L * 1024 * 1024;
     /** Most exercises exported or imported with one wiki. */
     private static final int EXERCICES_ARCHIVE_MAX_PER_WIKI = 200;
     /** Milliseconds for all the exercises of one export or import of wikis. */
