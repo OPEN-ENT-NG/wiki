@@ -22,10 +22,13 @@ import java.util.Set;
  * <p>
  * {@code exercices.activity.copy}, one request per exercise and target wiki, one after the
  * other:
- * {@code {activityId, userId, groupIds, application, resourceId}} where {@code resourceId}
- * is the target wiki and the user the one who duplicates. The Exercices service checks, by
- * asking the wiki ({@code wiki.exercices.rights}), that this user can read the current host
- * of the exercise and can contribute to the target wiki. Replies:
+ * {@code {activityId, userId, groupIds, application, resourceId, sourceResourceId}} where
+ * {@code resourceId} is the target wiki, {@code sourceResourceId} the wiki the pages are
+ * duplicated from and the user the one who duplicates. The Exercices service checks, by
+ * asking the wiki ({@code wiki.exercices.rights}), that this user can read the exercise and
+ * can contribute to the target wiki. An exercise attached to the source wiki (it belongs to
+ * another wiki) is read there and copied in the version that wiki shows; any other is read
+ * on the wiki it belongs to. Replies:
  * </p>
  * <ul>
  *   <li>{@code {status: "ok", activityId}}: the new exercise, its id replaces the old one;</li>
@@ -81,11 +84,13 @@ public class ExercicesPageCopier {
 	 * once every copy is made, replaces their ids in the pages of each wiki ({@code content}
 	 * and {@code jsonContent}). Pages without exercise cost no request.
 	 *
+	 * @param sourceWikiId      wiki the pages are duplicated from
 	 * @param pagesByTargetWiki copies of pages by wiki that receives them (and hosts the new
 	 *                          exercises), modified in place
 	 * @return fails with one of the error keys of this class, every page then unchanged
 	 */
-	public Future<Void> copyInPages(final UserInfos user, final Map<String, JsonArray> pagesByTargetWiki) {
+	public Future<Void> copyInPages(final UserInfos user, final String sourceWikiId,
+									final Map<String, JsonArray> pagesByTargetWiki) {
 		final Map<String, List<String>> idsByTargetWiki = new LinkedHashMap<>();
 		int copies = 0;
 		for (final Map.Entry<String, JsonArray> target : pagesByTargetWiki.entrySet()) {
@@ -103,7 +108,7 @@ public class ExercicesPageCopier {
 		final Map<String, Map<String, String>> newIdsByTargetWiki = new LinkedHashMap<>();
 		Future<Void> chain = Future.succeededFuture();
 		for (final Map.Entry<String, List<String>> target : idsByTargetWiki.entrySet()) {
-			chain = chain.compose(v -> copy(user, target.getValue(), target.getKey()).map(newIds -> {
+			chain = chain.compose(v -> copy(user, sourceWikiId, target.getValue(), target.getKey()).map(newIds -> {
 				newIdsByTargetWiki.put(target.getKey(), newIds);
 				return (Void) null;
 			}));
@@ -123,6 +128,8 @@ public class ExercicesPageCopier {
 	/**
 	 * Copies exercises to a wiki on behalf of a user, one request after the other.
 	 *
+	 * @param sourceWikiId wiki the exercises are copied from, null when unknown: the service
+	 *                     then reads them on the wiki they belong to
 	 * @param activityIds  ids of the exercises; duplicates and invalid ids are ignored
 	 * @param targetWikiId wiki that hosts the new exercises
 	 * @return new id by old id, both lower case, without the exercises not found; fails with
@@ -130,8 +137,8 @@ public class ExercicesPageCopier {
 	 * {@link #ERROR_FORBIDDEN} or
 	 * {@link #ERROR_UNAVAILABLE}
 	 */
-	public Future<Map<String, String>> copy(final UserInfos user, final List<String> activityIds,
-											 final String targetWikiId) {
+	public Future<Map<String, String>> copy(final UserInfos user, final String sourceWikiId,
+											 final List<String> activityIds, final String targetWikiId) {
 		final Set<String> ids = new LinkedHashSet<>();
 		if (activityIds != null) {
 			for (final String activityId : activityIds) {
@@ -152,12 +159,16 @@ public class ExercicesPageCopier {
 		final Map<String, String> newIds = new LinkedHashMap<>();
 		Future<Void> chain = Future.succeededFuture();
 		for (final String activityId : ids) {
-			chain = chain.compose(v -> copyOne(new JsonObject()
+			final JsonObject request = new JsonObject()
 					.put("activityId", activityId)
 					.put("userId", user.getUserId())
 					.put("groupIds", groupIds.copy())
 					.put("application", APPLICATION)
-					.put("resourceId", targetWikiId), targetWikiId, newIds));
+					.put("resourceId", targetWikiId);
+			if (sourceWikiId != null) {
+				request.put("sourceResourceId", sourceWikiId);
+			}
+			chain = chain.compose(v -> copyOne(request, targetWikiId, newIds));
 		}
 		return chain.map(v -> newIds);
 	}
