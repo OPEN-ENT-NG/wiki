@@ -1,4 +1,4 @@
-import { useEdificeClient } from '@edifice.io/react';
+import { LoadingScreen, useEdificeClient } from '@edifice.io/react';
 import { useTranslation } from 'react-i18next';
 import AIForm from '~/components/AI/AIForm/AIForm';
 import AIFormSchoolType from '~/components/AI/AIForm/AIFormSchoolType/AIFormSchoolType';
@@ -29,10 +29,15 @@ export const AISequenceStep1 = () => {
     jobFamilies,
     subjectValues,
     specificSubjectValues,
+    isLoading,
   } = useReferentiel(formValues);
 
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
 
   return (
     <AIStepLayout>

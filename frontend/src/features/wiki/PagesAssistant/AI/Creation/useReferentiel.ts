@@ -1,10 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { SchoolTypeValue } from '~/components/AI/AIForm/AIFormSchoolType/AIFormSchoolType';
 import { AIService } from '~/services/api/assistant/assistant.service';
-import {
-  ReferentielDto,
-  ReferentielSubject,
-} from '~/services/api/assistant/assistant.types';
+import { ReferentielSubject } from '~/services/api/assistant/assistant.types';
 
 export interface FormValues {
   schoolType: SchoolTypeValue;
@@ -15,7 +12,7 @@ export interface FormValues {
 
 export const useReferentiel = (formValues: FormValues) => {
   // Referentiel fetched once from the backend (it only changes on redeploy)
-  const { data: referentiel }: { data: ReferentielDto | undefined } = useQuery({
+  const { data: referentiel, isLoading } = useQuery({
     queryKey: ['assistant', 'referentiel'],
     queryFn: AIService.getReferentiel,
     staleTime: Infinity,
@@ -104,5 +101,6 @@ export const useReferentiel = (formValues: FormValues) => {
     subjectValues,
     specificSubjectValues,
     sequenceValues,
+    isLoading,
   };
 };
