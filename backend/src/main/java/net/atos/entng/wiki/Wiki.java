@@ -143,9 +143,15 @@ public class Wiki extends BaseServer {
                     config.getLong("exercices-archive-timeout", EXERCICES_ARCHIVE_TIMEOUT),
                     config.getLong("exercices-import-timeout", EXERCICES_IMPORT_TIMEOUT),
                     config.getLong("exercices-archive-max-size", EXERCICES_ARCHIVE_MAX_SIZE));
+            // Rights on the exported wikis, as given to the Exercices service: exercise packages
+            // (answers included) are exported only for their contributors, or for the teachers
+            // and staff who read them
+            final ExercicesHostService exercicesHosts = new ExercicesHostService(
+                    new DefaultExercicesHostStore(WIKI_COLLECTION, securedActions));
             setRepositoryEvents(new ExercicesArchiveRepositoryEvents(resourceRepository, exercicesArchive, WIKI_COLLECTION, vertx,
                     config.getInteger("exercices-archive-max-per-wiki", EXERCICES_ARCHIVE_MAX_PER_WIKI),
-                    config.getLong("exercices-archive-time-limit", EXERCICES_ARCHIVE_TIME_LIMIT), mainClient));
+                    config.getLong("exercices-archive-time-limit", EXERCICES_ARCHIVE_TIME_LIMIT), mainClient,
+                    exercicesHosts));
         } else {
             setRepositoryEvents(resourceRepository);
         }

@@ -28,8 +28,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -71,6 +75,25 @@ public class ExercicesArchiveRepositoryEventsTest {
 	/** Run after each update, before its reply. */
 	private Runnable afterUpdate = () -> {};
 	private IExplorerPluginClient explorer;
+	/** Rights of the exporting user by wiki; contributor of every wiki when absent. */
+	private final Map<String, ExercicesRightsResponse> rights = new HashMap<>();
+	/** Rights asked for, in order. */
+	private final List<ExercicesRightsRequest> rightsRequests = new ArrayList<>();
+	/** The rights store fails (database error). */
+	private boolean rightsFail;
+	/** Profile of the exporting user, null when unknown. */
+	private String profile;
+
+	private Future<ExercicesRightsResponse> rightsOf(final ExercicesRightsRequest request) {
+		rightsRequests.add(request);
+		return rightsFail ? Future.failedFuture("wiki.exercices.wiki.read.failed")
+				: Future.succeededFuture(rights.getOrDefault(request.getResourceId(),
+						new ExercicesRightsResponse(true, true, false)));
+	}
+
+	private Future<Optional<String>> profileOf(final String userId) {
+		return Future.succeededFuture(Optional.ofNullable(profile));
+	}
 
 	@Before
 	public void setUp() {
@@ -93,7 +116,8 @@ public class ExercicesArchiveRepositoryEventsTest {
 		service = new FakeExercicesService();
 		events = new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(service, vertx, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis, explorer);
+				MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis, explorer,
+				this::rightsOf, this::profileOf);
 	}
 
 	@After
@@ -206,7 +230,8 @@ public class ExercicesArchiveRepositoryEventsTest {
 		delegateExportsInto(dir, true);
 		events = new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(service, vertx, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance(), 1, 60000L, System::currentTimeMillis, explorer);
+				MongoDb.getInstance(), 1, 60000L, System::currentTimeMillis, explorer,
+				this::rightsOf, this::profileOf);
 
 		final Async async = context.async();
 		events.exportResources(new JsonArray().add(WIKI).add(WIKI_2), true, true, "export", "user", new JsonArray(),
@@ -231,7 +256,8 @@ public class ExercicesArchiveRepositoryEventsTest {
 				: service.request(subject, message, timeout);
 		events = new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(failingOnId1, vertx, 1000L, 5000L, 10L * CHUNK), "wiki",
-				vertx.fileSystem(), MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis, explorer);
+				vertx.fileSystem(), MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis, explorer,
+				this::rightsOf, this::profileOf);
 
 		final Async async = context.async();
 		events.exportResources(new JsonArray().add(WIKI).add(WIKI_2), true, true, "export", "user", new JsonArray(),
@@ -269,6 +295,159 @@ public class ExercicesArchiveRepositoryEventsTest {
 				folder.getRoot().getAbsolutePath(), "fr", "host", result -> {
 					context.assertFalse(result.isOk());
 					context.assertTrue(service.requests.isEmpty());
+					async.complete();
+				});
+	}
+
+	/** Exports WIKI and WIKI_2 for {@code user} in groups g1 and g2, then runs {@code check}. */
+	private void exportBoth(final TestContext context, final Consumer<File> check)
+			throws IOException {
+		final File dir = exportFolder();
+		service.host(ID_1, WIKI, FakeExercicesService.packageOf("quiz", 100));
+		service.host(ID_2, WIKI_2, FakeExercicesService.packageOf("dictation", 100));
+		delegateExportsInto(dir, true);
+		final Async async = context.async();
+		events.exportResources(new JsonArray().add(WIKI).add(WIKI_2), true, true, "export", "user",
+				new JsonArray().add("g1").add(3).add("g2"), folder.getRoot().getAbsolutePath(), "fr", "host", result -> {
+					context.assertTrue(result.isOk());
+					check.accept(dir);
+					async.complete();
+				});
+	}
+
+	private static String pkg(final String wikiId, final String activityId) {
+		return "exercice_" + wikiId + "_" + activityId + ".h5p";
+	}
+
+	@Test
+	public void studentWhoOnlyReadsAWikiExportsItWithoutItsExercises(final TestContext context) throws IOException {
+		profile = "Student";
+		rights.put(WIKI, new ExercicesRightsResponse(true, false, false));
+		exportBoth(context, dir -> {
+			// the exercises of WIKI_2, which the student contributes to, and nothing asked for WIKI
+			context.assertEquals(Arrays.asList("Autre wiki", "Documents", "Mon wiki", pkg(WIKI_2, ID_2)),
+					sortedNames(dir));
+			for (final JsonObject request : service.requests(ExercicesArchiveClient.EXPORT_SUBJECT)) {
+				context.assertEquals(ID_2, request.getString("activityId"));
+			}
+			// rights of the exporting user, with the groups of the export request
+			context.assertEquals(2, rightsRequests.size());
+			for (final ExercicesRightsRequest request : rightsRequests) {
+				context.assertEquals("user", request.getUserId());
+				context.assertEquals(Arrays.asList("g1", "g2"), request.getGroupIds());
+			}
+			context.assertEquals(Arrays.asList(WIKI, WIKI_2), Arrays.asList(rightsRequests.get(0).getResourceId(),
+					rightsRequests.get(1).getResourceId()));
+		});
+	}
+
+	/** Exports both wikis, which the user only reads, with {@code exporterProfile}. */
+	private void readerExports(final TestContext context, final String exporterProfile, final boolean exercises)
+			throws IOException {
+		profile = exporterProfile;
+		rights.put(WIKI, new ExercicesRightsResponse(true, false, false));
+		rights.put(WIKI_2, new ExercicesRightsResponse(true, false, false));
+		exportBoth(context, dir -> {
+			if (exercises) {
+				context.assertEquals(Arrays.asList("Autre wiki", "Documents", "Mon wiki", pkg(WIKI, ID_1),
+						pkg(WIKI_2, ID_2)), sortedNames(dir));
+			} else {
+				// the wikis are exported, without any exercise, and the service is not asked
+				context.assertEquals(Arrays.asList("Autre wiki", "Documents", "Mon wiki"), sortedNames(dir));
+				context.assertTrue(service.requests.isEmpty());
+			}
+		});
+	}
+
+	@Test
+	public void teacherWhoReadsAWikiExportsItsExercises(final TestContext context) throws IOException {
+		readerExports(context, "Teacher", true);
+	}
+
+	@Test
+	public void staffWhoReadsAWikiExportsItsExercises(final TestContext context) throws IOException {
+		readerExports(context, "Personnel", true);
+	}
+
+	@Test
+	public void relativeWhoOnlyReadsGetsNoExercise(final TestContext context) throws IOException {
+		readerExports(context, "Relative", false);
+	}
+
+	@Test
+	public void guestWhoOnlyReadsGetsNoExercise(final TestContext context) throws IOException {
+		readerExports(context, "Guest", false);
+	}
+
+	@Test
+	public void unknownProfileWhoOnlyReadsGetsNoExercise(final TestContext context) throws IOException {
+		readerExports(context, null, false);
+	}
+
+	@Test
+	public void profileIsMatchedExactly(final TestContext context) throws IOException {
+		readerExports(context, "teacher", false);
+	}
+
+	@Test
+	public void ownerOrManagerExportsTheExercisesWhateverTheirProfile(final TestContext context) throws IOException {
+		profile = "Student";
+		rights.put(WIKI, new ExercicesRightsResponse(true, true, true));
+		exportBoth(context, dir -> context.assertEquals(Arrays.asList("Autre wiki", "Documents", "Mon wiki",
+				pkg(WIKI, ID_1), pkg(WIKI_2, ID_2)), sortedNames(dir)));
+	}
+
+	@Test
+	public void rightsNotReadLeaveTheExercisesOut(final TestContext context) throws IOException {
+		profile = "Teacher";
+		rightsFail = true;
+		exportBoth(context, dir -> {
+			context.assertEquals(Arrays.asList("Autre wiki", "Documents", "Mon wiki"), sortedNames(dir));
+			context.assertTrue(service.requests.isEmpty());
+		});
+	}
+
+	@Test
+	public void rightsThatThrowLeaveTheExercisesOut(final TestContext context) throws IOException {
+		profile = "Teacher";
+		events = new ExercicesArchiveRepositoryEvents(delegate,
+				new ExercicesArchiveClient(service, vertx, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
+				MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis, explorer,
+				request -> {
+					throw new IllegalStateException("no store");
+				}, this::profileOf);
+		exportBoth(context, dir -> context.assertEquals(Arrays.asList("Autre wiki", "Documents", "Mon wiki"),
+				sortedNames(dir)));
+	}
+
+	@Test
+	public void profileNotFoundCountsAsUnknown(final TestContext context) throws IOException {
+		rights.put(WIKI, new ExercicesRightsResponse(true, false, false));
+		events = new ExercicesArchiveRepositoryEvents(delegate,
+				new ExercicesArchiveClient(service, vertx, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
+				MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis, explorer,
+				this::rightsOf, userId -> Future.failedFuture("session manager down"));
+		exportBoth(context, dir -> context.assertEquals(Arrays.asList("Autre wiki", "Documents", "Mon wiki",
+				pkg(WIKI_2, ID_2)), sortedNames(dir)));
+	}
+
+	@Test
+	public void wikisWithoutExercisesAskNeitherRightsNorProfile(final TestContext context) throws IOException {
+		final File dir = folder.newFolder("Wiki");
+		write(new File(dir, "Mon wiki"), new JsonObject().put("_id", WIKI).put("title", "Mon wiki")
+				.put("pages", new JsonArray().add(page("p1"))).toBuffer());
+		delegateExportsInto(dir, true);
+		events = new ExercicesArchiveRepositoryEvents(delegate,
+				new ExercicesArchiveClient(service, vertx, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
+				MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis, explorer,
+				this::rightsOf, userId -> {
+					throw new AssertionError("profile asked for");
+				});
+		final Async async = context.async();
+		events.exportResources(true, true, "export", "user", null, folder.getRoot().getAbsolutePath(), "fr", "host",
+				result -> {
+					context.assertTrue(result.isOk());
+					context.assertTrue(rightsRequests.isEmpty());
 					async.complete();
 				});
 	}
@@ -372,7 +551,8 @@ public class ExercicesArchiveRepositoryEventsTest {
 						: service.request(subject, message, timeout);
 		events = new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(slowFirstImport, vertx, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis, explorer);
+				MongoDb.getInstance(), 200, 60000L, System::currentTimeMillis, explorer,
+				this::rightsOf, this::profileOf);
 
 		final Async async = context.async();
 		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,
@@ -437,7 +617,8 @@ public class ExercicesArchiveRepositoryEventsTest {
 		};
 		return new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(slow, vertx, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance(), 200, timeLimit, () -> now[0], explorer);
+				MongoDb.getInstance(), 200, timeLimit, () -> now[0], explorer,
+				this::rightsOf, this::profileOf);
 	}
 
 	@Test
@@ -563,7 +744,8 @@ public class ExercicesArchiveRepositoryEventsTest {
 		storedWiki = new JsonObject().put("_id", NEW_WIKI).put("pages", new JsonArray().add(page("p1", ID_1, ID_2)));
 		events = new ExercicesArchiveRepositoryEvents(delegate,
 				new ExercicesArchiveClient(service, vertx, 1000L, 5000L, 10L * CHUNK), "wiki", vertx.fileSystem(),
-				MongoDb.getInstance(), 1, 60000L, System::currentTimeMillis, explorer);
+				MongoDb.getInstance(), 1, 60000L, System::currentTimeMillis, explorer,
+				this::rightsOf, this::profileOf);
 
 		final Async async = context.async();
 		events.importResources("import", "importer", "login", "Importer", dir.getAbsolutePath(), "fr", "host", false,

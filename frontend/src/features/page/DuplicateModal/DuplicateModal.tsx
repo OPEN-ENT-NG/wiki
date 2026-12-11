@@ -20,6 +20,16 @@ import {
 } from '~/services';
 import { getOpenDuplicateModal, useWikiActions } from '~/store';
 import { getToastActions } from '~/store/toast';
+
+/**
+ * Duplication errors told as such, the others falling back to the generic message: exercises
+ * of a wiki the user only reads, copied by a user who is neither a teacher nor a member of
+ * staff (rule 7 of the Exercices service, 11/12/2026).
+ */
+const EXPLAINED_DUPLICATE_ERRORS = [
+  'wiki.page.duplicate.exercices.source.forbidden',
+];
+
 /**
  * Duplicate modal props
  */
@@ -72,7 +82,9 @@ export const DuplicateModal: FC<DuplicateModalProps> = ({ pageId, wikiId }) => {
         // Display error toast
         addToastMessage({
           type: 'error',
-          text: 'wiki.toast.error.duplicate.page',
+          text: EXPLAINED_DUPLICATE_ERRORS.includes(result.error)
+            ? result.error
+            : 'wiki.toast.error.duplicate.page',
         });
         return null;
       } else {

@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => {
     useGetAllWikisAsResources: vi.fn(),
     getOpenDuplicateModal: vi.fn(),
     useWikiActions: vi.fn(),
+    addToastMessage: vi.fn(),
   };
 });
 // Mock hooks
@@ -47,6 +48,9 @@ vi.mock('@edifice.io/client', () => ({
 vi.mock('~/store', () => ({
   getOpenDuplicateModal: mocks.getOpenDuplicateModal,
   useWikiActions: mocks.useWikiActions,
+}));
+vi.mock('~/store/toast', () => ({
+  getToastActions: () => ({ addToastMessage: mocks.addToastMessage }),
 }));
 vi.mock('react-router-dom', async () => {
   const router =
@@ -139,6 +143,37 @@ describe('DuplicateModal component', () => {
         sourcePageId: 'page1',
         targetWikiIds: ['wiki2'],
         shouldIncludeSubPages: undefined,
+      });
+    });
+  });
+  it.each([
+    [
+      'wiki.page.duplicate.exercices.source.forbidden',
+      'wiki.page.duplicate.exercices.source.forbidden',
+    ],
+    [
+      'wiki.page.duplicate.exercices.unavailable',
+      'wiki.toast.error.duplicate.page',
+    ],
+    [
+      'wiki.page.duplicate.exercices.forbidden',
+      'wiki.toast.error.duplicate.page',
+    ],
+  ])('should tell the duplication error %s as %s', async (error, message) => {
+    mocks.useDuplicatePage.mockReturnValue({
+      mutation: { mutateAsync: vi.fn().mockResolvedValue({ error }) },
+    });
+    const { user } = render(<DuplicateModal pageId="page1" wikiId="wiki1" />);
+    await user.click(await screen.findByText('Select Wiki 2'));
+    await waitFor(() => {
+      const submitButton = screen.getByText('wiki.page.duplicate.modal.submit');
+      expect(submitButton.parentElement).not.toHaveAttribute('disabled');
+    });
+    await user.click(screen.getByText('wiki.page.duplicate.modal.submit'));
+    await waitFor(() => {
+      expect(mocks.addToastMessage).toHaveBeenCalledWith({
+        type: 'error',
+        text: message,
       });
     });
   });
