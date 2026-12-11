@@ -41,7 +41,7 @@ const AIFormKeywords = ({
         render={({ field: { value, onChange } }) => (
           <FormControl id="keywords" className="mb-24" isOptional>
             <Input
-              data-testid="communities-create-input-title"
+              data-testid="ai-form-keywords-input"
               type="text"
               value={value}
               size="md"

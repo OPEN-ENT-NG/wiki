@@ -57,6 +57,7 @@ const AIFormSubject = ({
                   subjects.map((subject) => (
                     <Grid.Col key={subject} sm="2" md="4">
                       <SimpleRadioCard
+                        data-testid="ai-form-subject-radio"
                         label={subject}
                         value={subject}
                         // TODO image={}
@@ -92,6 +93,7 @@ const AIFormSubject = ({
                   rules={{ required: true }}
                   render={({ field: { value, onChange } }) => (
                     <SimpleRadioCard
+                      data-testid="ai-form-subject-specific-radio"
                       label={specificSubject}
                       value={specificSubject}
                       // TODO image={}
@@ -113,6 +115,7 @@ const AIFormSubject = ({
       {/* Subject suggestion "card" button */}
       <Flex>
         <Button
+          data-testid="ai-form-subject-suggestion-button"
           variant="outline"
           color="tertiary"
           leftIcon={<IconQuestion />}

@@ -82,7 +82,7 @@ const AIFormObjectives = ({
               control={control}
               rules={{ required: true }}
               render={({ field: { value, onChange } }) => (
-                <Dropdown>
+                <Dropdown data-testid="ai-form-objectives">
                   <Dropdown.Trigger
                     size="md"
                     label={

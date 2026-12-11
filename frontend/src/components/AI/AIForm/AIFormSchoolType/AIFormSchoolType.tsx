@@ -41,6 +41,7 @@ const AIFormSchoolType = ({
             {data.map((schoolType) => (
               <Grid.Col key={schoolType} sm="2" xl="3">
                 <SimpleRadioCard
+                  data-testid="ai-form-schoolType"
                   label={t(schoolType)}
                   value={schoolType}
                   groupName="schoolType"

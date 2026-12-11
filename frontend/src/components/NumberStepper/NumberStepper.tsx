@@ -18,6 +18,7 @@ export interface NumberStepperProps extends Omit<
 
 export const NumberStepper = forwardRef<HTMLInputElement, NumberStepperProps>(
   function NumberStepper({
+    id,
     value,
     onChange,
     min = 0,
@@ -39,6 +40,7 @@ export const NumberStepper = forwardRef<HTMLInputElement, NumberStepperProps>(
     return (
       <div className="number-stepper">
         <button
+          data-testid={`number-stepper-minus-${id}`}
           type="button"
           className="number-stepper__button"
           aria-label={decrementLabel}
@@ -53,6 +55,7 @@ export const NumberStepper = forwardRef<HTMLInputElement, NumberStepperProps>(
           <input type="hidden" name={name} value={value} disabled={disabled} />
         )}
         <button
+          data-testid={`number-stepper-plus-${id}`}
           type="button"
           className="number-stepper__button"
           aria-label={incrementLabel}
