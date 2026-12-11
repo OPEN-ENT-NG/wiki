@@ -47,15 +47,15 @@ const AIFormSubject = ({
           <h5 className="ai-form-subjects__title">
             {t('wiki.assistant.ai.step1.subject.title', 'Enseignements')}
           </h5>
-          <Grid className="ai-form-subjects__grid gap-12">
-            {subjects &&
-              subjects.map((subject) => (
-                <Grid.Col key={subject} sm="2" md="4">
-                  <Controller
-                    name="subject"
-                    control={control}
-                    rules={{ required: true }}
-                    render={({ field: { value, onChange } }) => (
+          <Controller
+            name="subject"
+            control={control}
+            rules={{ required: true }}
+            render={({ field: { value, onChange } }) => (
+              <Grid className="ai-form-subjects__grid gap-12">
+                {subjects &&
+                  subjects.map((subject) => (
+                    <Grid.Col key={subject} sm="2" md="4">
                       <SimpleRadioCard
                         label={subject}
                         value={subject}
@@ -67,11 +67,11 @@ const AIFormSubject = ({
                           handleSubjectChange(v);
                         }}
                       />
-                    )}
-                  />
-                </Grid.Col>
-              ))}
-          </Grid>
+                    </Grid.Col>
+                  ))}
+              </Grid>
+            )}
+          />
         </div>
       )}
 

@@ -31,15 +31,15 @@ const AIFormSchoolType = ({
       title={t('wiki.assistant.ai.step1.schoolType', "Type d'établissement")}
       positionNumber={positionNumber}
     >
-      <Grid className="gap-8">
-        {data.map((schoolType) => (
-          <Grid.Col key={schoolType} sm="2" xl="3">
-            <Controller
-              key={schoolType}
-              name="schoolType"
-              control={control}
-              rules={{ required: true }}
-              render={({ field: { value, onChange } }) => (
+      {/* A single Controller for the field (see AIFormLevel) */}
+      <Controller
+        name="schoolType"
+        control={control}
+        rules={{ required: true }}
+        render={({ field: { value, onChange } }) => (
+          <Grid className="gap-8">
+            {data.map((schoolType) => (
+              <Grid.Col key={schoolType} sm="2" xl="3">
                 <SimpleRadioCard
                   label={t(schoolType)}
                   value={schoolType}
@@ -50,11 +50,11 @@ const AIFormSchoolType = ({
                     onSchoolTypeChange(schoolType);
                   }}
                 />
-              )}
-            />
-          </Grid.Col>
-        ))}
-      </Grid>
+              </Grid.Col>
+            ))}
+          </Grid>
+        )}
+      />
     </AIFormFieldLayout>
   );
 };

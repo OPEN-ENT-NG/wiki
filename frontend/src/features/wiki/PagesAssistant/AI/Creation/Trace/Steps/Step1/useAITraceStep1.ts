@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import {
+  DEFAULT_AI_FORM_VALUES,
   usePagesAssistantActions,
   useTraceFormValuesStore,
 } from '~/store/assistant/trace/traceStore';
@@ -11,6 +12,7 @@ import {
 } from '~/components/AI/AIForm/AIFormSchoolType/AIFormSchoolType';
 import AIFormJobFamily from '~/components/AI/AIForm/AIFormJobFamily/AIFormJobFamily';
 import { ChangeEvent } from 'react';
+import { useAIForm } from '~/components/AI/AIForm/useAIForm';
 
 export type AITraceStep1FormValues = AIFormSchoolTypeValues &
   AIFormLevelValues &
@@ -32,33 +34,56 @@ export const useAITraceStep1 = () => {
     subject: formValues.subject,
   };
 
+  // form instance created here (and passed to AIForm) so we can use its methods in the handlers
+  const formMethods = useAIForm<AITraceStep1FormValues>({ defaultValues });
+  const { setValue } = formMethods;
+
   // Form onChange Handlers
   // -----------------------------------------
   // SchoolType
   const handleSchoolTypeChange = (schoolType: SchoolTypeValue) => {
     setFormValues({
-      ...formValues,
+      ...DEFAULT_AI_FORM_VALUES,
       schoolType,
     });
+
+    // reset the dependent fields in the form, as done in the store
+    setValue('level', '', { shouldValidate: true });
+    setValue('jobFamily', '', { shouldValidate: true });
+    setValue('subject', '', { shouldValidate: true });
   };
+
   // Level
   const handleLevelChange = (event: ChangeEvent<HTMLInputElement>) => {
     setFormValues({
-      ...formValues,
+      ...DEFAULT_AI_FORM_VALUES,
+      schoolType: formValues.schoolType,
       level: event.target.value,
     });
+
+    setValue('jobFamily', '', { shouldValidate: true });
+    setValue('subject', '', { shouldValidate: true });
   };
+
   // Job Family
   const handleJobFamilyChange = (jobFamily: string) => {
     setFormValues({
-      ...formValues,
+      ...DEFAULT_AI_FORM_VALUES,
+      schoolType: formValues.schoolType,
+      level: formValues.level,
       jobFamily,
     });
+
+    setValue('subject', '', { shouldValidate: true });
   };
+
   // Subject
   const handleSubjectChange = (event: ChangeEvent<HTMLInputElement>) => {
     setFormValues({
-      ...formValues,
+      ...DEFAULT_AI_FORM_VALUES,
+      schoolType: formValues.schoolType,
+      level: formValues.level,
+      jobFamily: formValues.jobFamily,
       subject: event.target.value,
     });
   };
@@ -79,6 +104,7 @@ export const useAITraceStep1 = () => {
 
   return {
     defaultValues,
+    formMethods,
     formValues,
     handleSchoolTypeChange,
     handleLevelChange,

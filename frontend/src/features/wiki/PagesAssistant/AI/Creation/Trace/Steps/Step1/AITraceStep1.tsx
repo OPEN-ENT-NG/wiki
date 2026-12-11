@@ -15,6 +15,7 @@ export const AITraceStep1 = () => {
   const {
     formValues,
     defaultValues,
+    formMethods,
     handleSchoolTypeChange,
     handleLevelChange,
     handleJobFamilyChange,
@@ -51,6 +52,7 @@ export const AITraceStep1 = () => {
       <AIForm
         id="aiTraceStep1Form"
         defaultValues={defaultValues}
+        formMethods={formMethods}
         onSubmit={onSubmit}
       >
         {/* Choose School Type */}
