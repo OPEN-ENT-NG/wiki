@@ -222,6 +222,7 @@
   "wiki.page.duplicate": "Dupliquer",
   "wiki.page.duplicate.checkbox.label": "Sous Pages également copiées",
   "wiki.page.duplicate.checkbox.tooltip": "Si vous cochez cette option, les sous-pages seront également copiées dans le(s) cours(s) de destination.",
+  "wiki.page.duplicate.exercices.source.forbidden": "Votre page n'a pas pu être dupliquée : elle contient des exercices d'un wiki dont vous n'êtes pas contributeur. Seuls ses contributeurs, les enseignants et les personnels peuvent les copier.",
   "wiki.page.duplicate.modal.alert": "Si vous avez uniquement des droits Contributeur dans le cours de destination, alors les pages dupliquées auront le statut « visible »",
   "wiki.page.duplicate.modal.cancel": "Annuler",
   "wiki.page.duplicate.modal.submit": "Dupliquer",
