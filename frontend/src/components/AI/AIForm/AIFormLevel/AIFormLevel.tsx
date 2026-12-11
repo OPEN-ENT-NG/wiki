@@ -41,6 +41,7 @@ const AIFormLevel = ({
             {data.map((level) => (
               <Grid.Col key={level} sm="2" xl="3">
                 <SimpleRadioCard
+                  data-testid="ai-form-level-radio"
                   label={level}
                   value={level}
                   groupName="level"
