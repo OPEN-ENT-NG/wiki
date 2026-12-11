@@ -62,6 +62,7 @@
     "wiki.page.delete": "Delete",
     "wiki.page.displaylist.label": "Afficher la liste des pages",
     "wiki.page.duplicate": "Dupliquer",
+    "wiki.page.duplicate.exercices.source.forbidden": "Your page could not be duplicated: it contains exercises from a wiki you do not contribute to. Only its contributors, teachers and staff can copy them.",
     "wiki.page.duplicateform.cancel": "Annuler",
     "wiki.page.duplicateform.duplicate.page": "Dupliquez la page",
     "wiki.page.duplicateform.in.a.wiki.of.your.choice": "dans un wiki de votre choix",

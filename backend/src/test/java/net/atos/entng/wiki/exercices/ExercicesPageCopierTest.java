@@ -178,6 +178,43 @@ public class ExercicesPageCopierTest {
 	}
 
 	@Test
+	public void profileOfTheSessionIsSent() {
+		user.setType("Student");
+		result(copier.copy(user, SOURCE_WIKI, Collections.singletonList(ID_1), TARGET_WIKI));
+		assertEquals("Student", copies().get(0).getString("profile"));
+	}
+
+	@Test
+	public void sessionWithoutProfileSendsNone() {
+		for (final String type : Arrays.asList(null, "", "  ")) {
+			setUp();
+			user.setType(type);
+			result(copier.copy(user, SOURCE_WIKI, Collections.singletonList(ID_1), TARGET_WIKI));
+			assertFalse(String.valueOf(type), copies().get(0).containsKey("profile"));
+		}
+	}
+
+	@Test
+	public void userWhoOnlyReadsTheSourceFailsWithSourceForbiddenAndStops() {
+		user.setType("Student");
+		reply(ID_1, new JsonObject().put("status", "rejected").put("reason", "activity.copy_forbidden"));
+		assertEquals(ExercicesPageCopier.ERROR_SOURCE_FORBIDDEN,
+				failure(copier.copy(user, SOURCE_WIKI, Arrays.asList(ID_1, ID_2), TARGET_WIKI)));
+		assertEquals(1, copies().size());
+	}
+
+	@Test
+	public void sourceForbiddenForALaterExerciseLeavesEveryPageUnchanged() {
+		user.setType("Relative");
+		reply(ID_2, new JsonObject().put("status", "rejected").put("reason", "activity.copy_forbidden"));
+		final JsonArray pages = new JsonArray().add(page("p1", ID_1)).add(page("p2", ID_2));
+		final JsonArray before = pages.copy();
+		assertEquals(ExercicesPageCopier.ERROR_SOURCE_FORBIDDEN,
+				failure(copier.copyInPages(user, SOURCE_WIKI, pagesByTarget(TARGET_WIKI, pages))));
+		assertEquals(before, pages);
+	}
+
+	@Test
 	public void anyOtherReplyFailsWithUnavailableAndStops() {
 		final List<JsonObject> replies = Arrays.asList(
 				new JsonObject().put("status", "rejected").put("reason", "copy.request_invalid"),

@@ -22,13 +22,16 @@ import java.util.Set;
  * <p>
  * {@code exercices.activity.copy}, one request per exercise and target wiki, one after the
  * other:
- * {@code {activityId, userId, groupIds, application, resourceId, sourceResourceId}} where
- * {@code resourceId} is the target wiki, {@code sourceResourceId} the wiki the pages are
- * duplicated from and the user the one who duplicates. The Exercices service checks, by
- * asking the wiki ({@code wiki.exercices.rights}), that this user can read the exercise and
- * can contribute to the target wiki. An exercise attached to the source wiki (it belongs to
- * another wiki) is read there and copied in the version that wiki shows; any other is read
- * on the wiki it belongs to. Replies:
+ * {@code {activityId, userId, groupIds, application, resourceId, sourceResourceId, profile}}
+ * where {@code resourceId} is the target wiki, {@code sourceResourceId} the wiki the pages are
+ * duplicated from, the user the one who duplicates and {@code profile} the profile of their
+ * session ({@code Teacher}, {@code Student}..., left out when the session has none). The
+ * Exercices service checks, by asking the wiki ({@code wiki.exercices.rights}), that this user
+ * can read the exercise and can contribute to the target wiki; a user who is neither a teacher
+ * nor a member of staff must also contribute to the wiki the exercise belongs to, since the
+ * copy opens its answers to them (rule 7 of the Exercices service, 11/12/2026). An exercise
+ * attached to the source wiki (it belongs to another wiki) is read there and copied in the
+ * version that wiki shows; any other is read on the wiki it belongs to. Replies:
  * </p>
  * <ul>
  *   <li>{@code {status: "ok", activityId}}: the new exercise, its id replaces the old one;</li>
@@ -36,6 +39,9 @@ import java.util.Set;
  *   user: the block keeps its id (it shows as unavailable, as before the duplication);</li>
  *   <li>{@code {status: "rejected", reason: "copy.forbidden"}}: the user cannot contribute to
  *   the target wiki: the copy fails with {@link #ERROR_FORBIDDEN};</li>
+ *   <li>{@code {status: "rejected", reason: "activity.copy_forbidden"}}: the user reads the
+ *   exercise but, being neither a teacher nor a member of staff, does not contribute to the
+ *   wiki it belongs to: the copy fails with {@link #ERROR_SOURCE_FORBIDDEN};</li>
  *   <li>any other reply ({@code rejected} with another reason, {@code error}, an unknown
  *   status), no reply in time or nobody to answer: the copy fails with
  *   {@link #ERROR_UNAVAILABLE}. The old id is never kept silently in that case: the copy
@@ -54,6 +60,11 @@ public class ExercicesPageCopier {
 	public static final String APPLICATION = "wiki";
 	/** The user cannot contribute to the target wiki. */
 	public static final String ERROR_FORBIDDEN = "wiki.page.duplicate.exercices.forbidden";
+	/**
+	 * The user only reads the wiki an exercise belongs to and is neither a teacher nor a member
+	 * of staff: copying it would give them its answers.
+	 */
+	public static final String ERROR_SOURCE_FORBIDDEN = "wiki.page.duplicate.exercices.source.forbidden";
 	/** The Exercices service refused or failed a copy, or did not answer. */
 	public static final String ERROR_UNAVAILABLE = "wiki.page.duplicate.exercices.unavailable";
 	/** More copies of exercises for one duplication than the limit. */
@@ -63,6 +74,7 @@ public class ExercicesPageCopier {
 	private static final String STATUS_NOT_FOUND = "not-found";
 	private static final String STATUS_REJECTED = "rejected";
 	private static final String REASON_FORBIDDEN = "copy.forbidden";
+	private static final String REASON_SOURCE_FORBIDDEN = "activity.copy_forbidden";
 
 	private final ExercicesNats nats;
 	private final long timeout;
@@ -134,7 +146,7 @@ public class ExercicesPageCopier {
 	 * @param targetWikiId wiki that hosts the new exercises
 	 * @return new id by old id, both lower case, without the exercises not found; fails with
 	 * {@link #ERROR_TOO_MANY} (more exercises than the limit, no request sent),
-	 * {@link #ERROR_FORBIDDEN} or
+	 * {@link #ERROR_FORBIDDEN}, {@link #ERROR_SOURCE_FORBIDDEN} or
 	 * {@link #ERROR_UNAVAILABLE}
 	 */
 	public Future<Map<String, String>> copy(final UserInfos user, final String sourceWikiId,
@@ -156,6 +168,8 @@ public class ExercicesPageCopier {
 			return Future.failedFuture(ERROR_TOO_MANY);
 		}
 		final JsonArray groupIds = user.getGroupsIds() == null ? new JsonArray() : new JsonArray(user.getGroupsIds());
+		// Profile of the session: the service trusts it over the one it last saw for this user.
+		final String profile = user.getType() == null || user.getType().trim().isEmpty() ? null : user.getType();
 		final Map<String, String> newIds = new LinkedHashMap<>();
 		Future<Void> chain = Future.succeededFuture();
 		for (final String activityId : ids) {
@@ -167,6 +181,9 @@ public class ExercicesPageCopier {
 					.put("resourceId", targetWikiId);
 			if (sourceWikiId != null) {
 				request.put("sourceResourceId", sourceWikiId);
+			}
+			if (profile != null) {
+				request.put("profile", profile);
 			}
 			chain = chain.compose(v -> copyOne(request, targetWikiId, newIds));
 		}
@@ -197,8 +214,13 @@ public class ExercicesPageCopier {
 			final String reason = string(reply, "reason");
 			log.warn("Exercise " + activityId + " not copied to wiki " + targetWikiId + ": " + status
 					+ (reason == null ? "" : " " + reason));
-			return Future.failedFuture(STATUS_REJECTED.equals(status) && REASON_FORBIDDEN.equals(reason)
-					? ERROR_FORBIDDEN : ERROR_UNAVAILABLE);
+			if (STATUS_REJECTED.equals(status) && REASON_FORBIDDEN.equals(reason)) {
+				return Future.failedFuture(ERROR_FORBIDDEN);
+			}
+			if (STATUS_REJECTED.equals(status) && REASON_SOURCE_FORBIDDEN.equals(reason)) {
+				return Future.failedFuture(ERROR_SOURCE_FORBIDDEN);
+			}
+			return Future.failedFuture(ERROR_UNAVAILABLE);
 		});
 	}
 

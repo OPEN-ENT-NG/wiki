@@ -20,12 +20,16 @@ import org.entcore.common.user.UserInfos;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.function.LongSupplier;
 
 import static com.mongodb.client.model.Filters.eq;
@@ -37,7 +41,13 @@ import static com.mongodb.client.model.Filters.eq;
  * <ul>
  *   <li>Export: once the wikis are written, the exercises found in their pages are fetched
  *   from the Exercices service and written next to them ({@link ExercicesArchiveFiles}). The
- *   service only gives the exercises hosted by the exported wiki.</li>
+ *   service only gives the exercises hosted by the exported wiki. A package holds the answers
+ *   of its exercises: the exercises of a wiki are exported only for a user who contributes to
+ *   it (or manages or owns it), or who reads it with a teacher or staff profile (rule 7 of the
+ *   Exercices service, 11/12/2026). Otherwise, unknown profile or rights not read included,
+ *   the wiki is exported without them: once imported (or duplicated), its exercise blocks keep
+ *   their old ids and play the original exercises, for whoever can read the former wiki,
+ *   without their answers.</li>
  *   <li>Import: once the wikis are imported, each package is sent to the Exercices service
  *   for the new wiki and the importer, then the old ids are replaced by the new ones in the
  *   pages of the new wiki.</li>
@@ -68,6 +78,13 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 	private final long timeLimit;
 	private final LongSupplier clock;
 	private final IExplorerPluginClient explorer;
+	/** Rights of a user on a wiki, as given to the Exercices service ({@code wiki.exercices.rights}). */
+	private final Function<ExercicesRightsRequest, Future<ExercicesRightsResponse>> wikiRights;
+	private final ExercicesUserProfiles profiles;
+
+	/** Profiles that export the exercises of a wiki they only read (rule 7, 11/12/2026). */
+	static final Set<String> READ_EXPORT_PROFILES = Collections.unmodifiableSet(
+			new HashSet<>(Arrays.asList("Teacher", "Personnel")));
 
 	/**
 	 * @param maxPerWiki most exercises exported or imported for one wiki; the next ones are
@@ -75,18 +92,23 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 	 * @param timeLimit  milliseconds for all the exercises of one export or import; the
 	 *                   exercises not started by then are given up
 	 * @param explorer   explorer of the wikis, told when the pages of an imported wiki change
+	 * @param hosts      rights of a user on a wiki, which decide, with their profile, whether the
+	 *                   exercises of an exported wiki go in the archive
 	 */
 	public ExercicesArchiveRepositoryEvents(final RepositoryEvents delegate, final ExercicesArchiveClient client,
 											final String collection, final Vertx vertx, final int maxPerWiki,
-											final long timeLimit, final IExplorerPluginClient explorer) {
+											final long timeLimit, final IExplorerPluginClient explorer,
+											final ExercicesHostService hosts) {
 		this(delegate, client, collection, vertx.fileSystem(), MongoDb.getInstance(), maxPerWiki, timeLimit,
-				System::currentTimeMillis, explorer);
+				System::currentTimeMillis, explorer, hosts::rights, ExercicesUserProfiles.fromSessions(vertx.eventBus()));
 	}
 
 	ExercicesArchiveRepositoryEvents(final RepositoryEvents delegate, final ExercicesArchiveClient client,
 									 final String collection, final FileSystem fs, final MongoDb mongo,
 									 final int maxPerWiki, final long timeLimit, final LongSupplier clock,
-									 final IExplorerPluginClient explorer) {
+									 final IExplorerPluginClient explorer,
+									 final Function<ExercicesRightsRequest, Future<ExercicesRightsResponse>> wikiRights,
+									 final ExercicesUserProfiles profiles) {
 		this.delegate = delegate;
 		this.client = client;
 		this.collection = collection;
@@ -96,6 +118,8 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 		this.timeLimit = timeLimit;
 		this.clock = clock;
 		this.explorer = explorer;
+		this.wikiRights = wikiRights;
+		this.profiles = profiles;
 	}
 
 	// ------------------------------------------------------------------------------------------
@@ -107,7 +131,7 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 								final String userId, final JsonArray groups, final String exportPath, final String locale,
 								final String host, final Handler<ExportResourceResult> handler) {
 		delegate.exportResources(exportDocuments, exportSharedResources, exportId, userId, groups, exportPath, locale, host,
-				result -> afterExport(result, handler));
+				result -> afterExport(result, userId, groups, handler));
 	}
 
 	@Override
@@ -115,17 +139,18 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 								final String exportId, final String userId, final JsonArray groups, final String exportPath,
 								final String locale, final String host, final Handler<ExportResourceResult> handler) {
 		delegate.exportResources(resourcesIds, exportDocuments, exportSharedResources, exportId, userId, groups, exportPath,
-				locale, host, result -> afterExport(result, handler));
+				locale, host, result -> afterExport(result, userId, groups, handler));
 	}
 
-	private void afterExport(final ExportResourceResult result, final Handler<ExportResourceResult> handler) {
+	private void afterExport(final ExportResourceResult result, final String userId, final JsonArray groups,
+							 final Handler<ExportResourceResult> handler) {
 		if (result == null || !result.isOk() || result.getExportPath() == null) {
 			handler.handle(result);
 			return;
 		}
 		Future<Void> exported;
 		try {
-			exported = exportPackages(result.getExportPath());
+			exported = exportPackages(result.getExportPath(), userId, groupIds(groups));
 		} catch (RuntimeException e) {
 			exported = Future.failedFuture(e);
 		}
@@ -137,9 +162,12 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 		});
 	}
 
-	/** Writes the package of each exercise of the wikis written in {@code dir}. */
-	Future<Void> exportPackages(final String dir) {
-		return exportedWikis(dir).compose(wikis -> {
+	/**
+	 * Writes the package of each exercise of the wikis written in {@code dir} whose exercises
+	 * the user may export ({@link #exportable}).
+	 */
+	Future<Void> exportPackages(final String dir, final String userId, final List<String> groupIds) {
+		return exportedWikis(dir).compose(wikis -> exportable(wikis, userId, groupIds)).compose(wikis -> {
 			final Tally tally = new Tally(clock, clock.getAsLong() + timeLimit, "exported");
 			Future<Void> chain = Future.succeededFuture();
 			for (final Map.Entry<String, List<String>> wiki : wikis.entrySet()) {
@@ -186,6 +214,64 @@ public class ExercicesArchiveRepositoryEvents implements RepositoryEvents {
 				log.warn("Exercise " + activityId + " of wiki " + wikiId + " not exported: " + e.getMessage());
 			}
 			return Future.succeededFuture();
+		});
+	}
+
+	/** Group ids of the export request, without anything else. */
+	private static List<String> groupIds(final JsonArray groups) {
+		final List<String> ids = new ArrayList<>();
+		if (groups != null) {
+			for (final Object group : groups) {
+				if (group instanceof String) {
+					ids.add((String) group);
+				}
+			}
+		}
+		return ids;
+	}
+
+	/**
+	 * The wikis among {@code wikis} whose exercises the user may export: those they contribute
+	 * to (or manage or own), and, with a teacher or staff profile, those they read. A package
+	 * holds the answers of its exercises: a student or a parent who only reads a wiki does not
+	 * get them through an archive, as they would not through a copy. Rights not read (database
+	 * error) count as none, and an unknown profile as the most restricted one.
+	 */
+	private Future<Map<String, List<String>>> exportable(final Map<String, List<String>> wikis, final String userId,
+														  final List<String> groupIds) {
+		if (wikis.isEmpty()) {
+			return Future.succeededFuture(wikis);
+		}
+		return profiles.profileOf(userId).recover(e -> Future.succeededFuture(Optional.empty())).compose(profile -> {
+			final boolean readExports = profile.map(READ_EXPORT_PROFILES::contains).orElse(false);
+			final Map<String, List<String>> allowed = new LinkedHashMap<>();
+			Future<Void> chain = Future.succeededFuture();
+			for (final Map.Entry<String, List<String>> wiki : wikis.entrySet()) {
+				chain = chain.compose(v -> rightsOn(wiki.getKey(), userId, groupIds).map(rights -> {
+					if (rights.isContrib() || (readExports && rights.isRead())) {
+						allowed.put(wiki.getKey(), wiki.getValue());
+					} else {
+						log.info("Exercises of wiki " + wiki.getKey() + " left out of the export: the exporting user "
+								+ "does not contribute to it (" + wiki.getValue().size() + " exercises)");
+					}
+					return (Void) null;
+				}));
+			}
+			return chain.map(v -> allowed);
+		});
+	}
+
+	private Future<ExercicesRightsResponse> rightsOn(final String wikiId, final String userId,
+													 final List<String> groupIds) {
+		Future<ExercicesRightsResponse> rights;
+		try {
+			rights = wikiRights.apply(new ExercicesRightsRequest(userId, groupIds, wikiId));
+		} catch (RuntimeException e) {
+			rights = Future.failedFuture(e);
+		}
+		return rights.recover(e -> {
+			log.warn("Rights on wiki " + wikiId + " not read, its exercises left out of the export: " + e.getMessage());
+			return Future.succeededFuture(ExercicesRightsResponse.NONE);
 		});
 	}
 
