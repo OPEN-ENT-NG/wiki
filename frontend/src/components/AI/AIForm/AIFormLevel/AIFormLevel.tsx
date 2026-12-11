@@ -29,14 +29,17 @@ const AIFormLevel = ({
       title={t('wiki.assistant.ai.step1.level')}
       positionNumber={positionNumber}
     >
-      <Grid className="gap-8">
-        {data.map((level) => (
-          <Grid.Col key={level} sm="2" xl="3">
-            <Controller
-              name="level"
-              control={control}
-              rules={{ required: true }}
-              render={({ field: { value, onChange } }) => (
+      {/* A single Controller for the field: one Controller per option would share the
+          "level" registration, and unmounting one of them marks the whole field as unmounted
+          (then ignored by validation) */}
+      <Controller
+        name="level"
+        control={control}
+        rules={{ required: true }}
+        render={({ field: { value, onChange } }) => (
+          <Grid className="gap-8">
+            {data.map((level) => (
+              <Grid.Col key={level} sm="2" xl="3">
                 <SimpleRadioCard
                   label={level}
                   value={level}
@@ -47,11 +50,11 @@ const AIFormLevel = ({
                     onLevelChange(v);
                   }}
                 />
-              )}
-            />
-          </Grid.Col>
-        ))}
-      </Grid>
+              </Grid.Col>
+            ))}
+          </Grid>
+        )}
+      />
     </AIFormFieldLayout>
   );
 };
