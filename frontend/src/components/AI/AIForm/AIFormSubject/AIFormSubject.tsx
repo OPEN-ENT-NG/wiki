@@ -12,13 +12,15 @@ export interface AIFormSubjectValues {
 }
 
 export interface AIFormSubjectProps {
-  data: string[];
+  subjects?: string[];
+  specificSubjects?: string[];
   positionNumber?: number;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
 }
 
 const AIFormSubject = ({
-  data,
+  subjects,
+  specificSubjects,
   positionNumber,
   onChange: handleSubjectChange,
 }: AIFormSubjectProps) => {
@@ -33,36 +35,80 @@ const AIFormSubject = ({
     );
   };
 
+  if (!subjects && !specificSubjects) return;
+
   return (
     <AIFormFieldLayout
       title={t('wiki.assistant.ai.step1.subject', { ns: appCode })}
       positionNumber={positionNumber}
     >
-      <Grid className="ai-form-subjects gap-12">
-        {data.map((subject) => (
-          <Grid.Col key={subject} sm="2" md="4">
-            <Controller
-              key={subject}
-              name="subject"
-              control={control}
-              rules={{ required: true }}
-              render={({ field: { value, onChange } }) => (
-                <SimpleRadioCard
-                  label={subject}
-                  value={subject}
-                  // TODO image={}
-                  groupName="subject"
-                  selectedValue={value}
-                  onChange={(v) => {
-                    onChange(v);
-                    handleSubjectChange(v);
-                  }}
+      {subjects && subjects.length > 0 && (
+        <div className="ai-form-subjects">
+          <h5 className="ai-form-subjects__title">
+            {t('wiki.assistant.ai.step1.subject.title', 'Enseignements')}
+          </h5>
+          <Grid className="ai-form-subjects__grid gap-12">
+            {subjects &&
+              subjects.map((subject) => (
+                <Grid.Col key={subject} sm="2" md="4">
+                  <Controller
+                    name="subject"
+                    control={control}
+                    rules={{ required: true }}
+                    render={({ field: { value, onChange } }) => (
+                      <SimpleRadioCard
+                        label={subject}
+                        value={subject}
+                        // TODO image={}
+                        groupName="subject"
+                        selectedValue={value}
+                        onChange={(v) => {
+                          onChange(v);
+                          handleSubjectChange(v);
+                        }}
+                      />
+                    )}
+                  />
+                </Grid.Col>
+              ))}
+          </Grid>
+        </div>
+      )}
+
+      {specificSubjects && specificSubjects.length > 0 && (
+        <div className="ai-form-subjects-specifics">
+          <h5 className="ai-form-subjects-specifics__title">
+            {t(
+              'wiki.assistant.ai.step1.subject.specifics.title',
+              'Enseignements spécifiques',
+            )}
+          </h5>
+          <Grid className="ai-form-subjects-specifics__grid gap-12">
+            {specificSubjects?.map((specificSubject) => (
+              <Grid.Col key={specificSubject} sm="2" md="4">
+                <Controller
+                  name="subject"
+                  control={control}
+                  rules={{ required: true }}
+                  render={({ field: { value, onChange } }) => (
+                    <SimpleRadioCard
+                      label={specificSubject}
+                      value={specificSubject}
+                      // TODO image={}
+                      groupName="subject"
+                      selectedValue={value}
+                      onChange={(v) => {
+                        onChange(v);
+                        handleSubjectChange(v);
+                      }}
+                    />
+                  )}
                 />
-              )}
-            />
-          </Grid.Col>
-        ))}
-      </Grid>
+              </Grid.Col>
+            ))}
+          </Grid>
+        </div>
+      )}
 
       {/* Subject suggestion "card" button */}
       <Flex>

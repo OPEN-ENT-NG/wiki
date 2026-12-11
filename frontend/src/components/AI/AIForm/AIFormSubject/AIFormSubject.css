@@ -1,4 +1,15 @@
-.ai-form-subjects .simple-radio-card-container > div {
+.ai-form-subjects__grid .simple-radio-card-container > div,
+.ai-form-subjects-specifics__grid .simple-radio-card-container > div {
   height: 64px;
   justify-content: start !important;
+}
+
+.ai-form-subjects__title {
+  margin-top: var(--edifice-spacer-12);
+  margin-bottom: var(--edifice-spacer-12);
+}
+
+.ai-form-subjects-specifics__title {
+  margin-top: var(--edifice-spacer-24);
+  margin-bottom: var(--edifice-spacer-12);
 }

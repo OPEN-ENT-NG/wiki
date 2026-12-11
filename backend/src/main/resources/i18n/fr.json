@@ -101,6 +101,8 @@
   "wiki.assistant.ai.step1.select.subject": "-- Choisir une matière ou une spécialité --",
   "wiki.assistant.ai.step1.sequence": "Séquence pédagogique",
   "wiki.assistant.ai.step1.subject": "Matières et spécialités",
+  "wiki.assistant.ai.step1.subject.title": "Enseignements",
+  "wiki.assistant.ai.step1.subject.specifics.title": "Enseignements spécifiques",
   "wiki.assistant.ai.step1.subject.suggestion": "Suggérer une matière",
   "wiki.assistant.ai.step1.title": "Génération d’une ébauche",
   "wiki.assistant.ai.step2.title": "Choix de la séquence et des objectifs",

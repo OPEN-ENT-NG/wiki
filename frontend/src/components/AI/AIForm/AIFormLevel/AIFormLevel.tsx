@@ -1,4 +1,4 @@
-import { Flex, useEdificeClient } from '@edifice.io/react';
+import { Grid, useEdificeClient } from '@edifice.io/react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import SimpleRadioCard from '~/components/SimpleRadioCard/SimpleRadioCard';
@@ -29,28 +29,29 @@ const AIFormLevel = ({
       title={t('wiki.assistant.ai.step1.level')}
       positionNumber={positionNumber}
     >
-      <Flex gap="8">
+      <Grid className="gap-8">
         {data.map((level) => (
-          <Controller
-            key={level}
-            name="level"
-            control={control}
-            rules={{ required: true }}
-            render={({ field: { value, onChange } }) => (
-              <SimpleRadioCard
-                label={level}
-                value={level}
-                groupName="level"
-                selectedValue={value}
-                onChange={(v) => {
-                  onChange(v);
-                  onLevelChange(v);
-                }}
-              />
-            )}
-          />
+          <Grid.Col key={level} sm="2" xl="3">
+            <Controller
+              name="level"
+              control={control}
+              rules={{ required: true }}
+              render={({ field: { value, onChange } }) => (
+                <SimpleRadioCard
+                  label={level}
+                  value={level}
+                  groupName="level"
+                  selectedValue={value}
+                  onChange={(v) => {
+                    onChange(v);
+                    onLevelChange(v);
+                  }}
+                />
+              )}
+            />
+          </Grid.Col>
         ))}
-      </Flex>
+      </Grid>
     </AIFormFieldLayout>
   );
 };

@@ -23,8 +23,13 @@ export const AISequenceStep1 = () => {
     handleBackButtonClick,
   } = useAISequenceStep1();
 
-  const { schoolTypeValues, levelValues, jobFamilies, subjectValues } =
-    useReferentiel(formValues);
+  const {
+    schoolTypeValues,
+    levelValues,
+    jobFamilies,
+    subjectValues,
+    specificSubjectValues,
+  } = useReferentiel(formValues);
 
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
@@ -54,8 +59,8 @@ export const AISequenceStep1 = () => {
           <AIFormLevel data={levelValues} onChange={handleLevelChange} />
         )}
 
-        {/* If Lycee pro, choose Profession */}
-        {formValues.level && formValues.schoolType === 'lycee_pro' && (
+        {/* Choose Job Family (lycee pro & agricole) */}
+        {formValues.level && jobFamilies && (
           <AIFormJobFamily
             data={jobFamilies}
             onChange={handleJobFamilyChange}
@@ -63,11 +68,19 @@ export const AISequenceStep1 = () => {
         )}
 
         {/* Choose Subject */}
-        {formValues.schoolType === 'lycee_pro' && formValues.jobFamily && (
-          <AIFormSubject data={subjectValues} onChange={handleSubjectChange} />
+        {jobFamilies && formValues.jobFamily && (
+          <AIFormSubject
+            subjects={subjectValues}
+            specificSubjects={specificSubjectValues}
+            onChange={handleSubjectChange}
+          />
         )}
-        {formValues.schoolType !== 'lycee_pro' && formValues.level && (
-          <AIFormSubject data={subjectValues} onChange={handleSubjectChange} />
+        {!jobFamilies && formValues.level && (
+          <AIFormSubject
+            subjects={subjectValues}
+            specificSubjects={specificSubjectValues}
+            onChange={handleSubjectChange}
+          />
         )}
 
         {/* Previous and Next buttons */}
