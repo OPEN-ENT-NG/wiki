@@ -1,11 +1,11 @@
-import { Flex, useEdificeClient } from '@edifice.io/react';
+import { Grid, useEdificeClient } from '@edifice.io/react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import SimpleRadioCard from '~/components/SimpleRadioCard/SimpleRadioCard';
 import AIFormFieldLayout from '../AIFormFieldLayout/AIFormFieldLayout';
-import { ReferentielSchoolType } from '~/services/api/assistant/assistant.types';
+import { ReferentielSchoolTypeValue } from '~/services/api/assistant/assistant.types';
 
-export type SchoolTypeValue = '' | ReferentielSchoolType;
+export type SchoolTypeValue = '' | ReferentielSchoolTypeValue;
 
 export interface AIFormSchoolTypeValues {
   schoolType: SchoolTypeValue;
@@ -31,28 +31,30 @@ const AIFormSchoolType = ({
       title={t('wiki.assistant.ai.step1.schoolType', "Type d'établissement")}
       positionNumber={positionNumber}
     >
-      <Flex gap="8">
+      <Grid className="gap-8">
         {data.map((schoolType) => (
-          <Controller
-            key={schoolType}
-            name="schoolType"
-            control={control}
-            rules={{ required: true }}
-            render={({ field: { value, onChange } }) => (
-              <SimpleRadioCard
-                label={t(schoolType)}
-                value={schoolType}
-                groupName="schoolType"
-                selectedValue={value}
-                onChange={() => {
-                  onChange(schoolType);
-                  onSchoolTypeChange(schoolType);
-                }}
-              />
-            )}
-          />
+          <Grid.Col key={schoolType} sm="2" xl="3">
+            <Controller
+              key={schoolType}
+              name="schoolType"
+              control={control}
+              rules={{ required: true }}
+              render={({ field: { value, onChange } }) => (
+                <SimpleRadioCard
+                  label={t(schoolType)}
+                  value={schoolType}
+                  groupName="schoolType"
+                  selectedValue={value}
+                  onChange={() => {
+                    onChange(schoolType);
+                    onSchoolTypeChange(schoolType);
+                  }}
+                />
+              )}
+            />
+          </Grid.Col>
         ))}
-      </Flex>
+      </Grid>
     </AIFormFieldLayout>
   );
 };

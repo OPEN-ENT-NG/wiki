@@ -9,10 +9,7 @@
 }
 
 .ai-form-field__number {
-}
-
-.ai-form-field__title {
-  margin-left: var(--edifice-spacer-8);
+  margin-right: var(--edifice-spacer-8);
 }
 
 .ai-form-field__description {

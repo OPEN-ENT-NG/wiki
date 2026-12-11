@@ -26,6 +26,8 @@ export const AITraceStep2 = () => {
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
 
+  if (!sequenceValues) return;
+
   return (
     <AIStepLayout>
       <AIStepHeader

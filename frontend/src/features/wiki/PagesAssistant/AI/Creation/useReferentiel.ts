@@ -1,7 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { SchoolTypeValue } from '~/components/AI/AIForm/AIFormSchoolType/AIFormSchoolType';
 import { AIService } from '~/services/api/assistant/assistant.service';
-import { ReferentielSubject } from '~/services/api/assistant/assistant.types';
+import {
+  ReferentielDto,
+  ReferentielSubject,
+} from '~/services/api/assistant/assistant.types';
 
 export interface FormValues {
   schoolType: SchoolTypeValue;
@@ -12,7 +15,7 @@ export interface FormValues {
 
 export const useReferentiel = (formValues: FormValues) => {
   // Referentiel fetched once from the backend (it only changes on redeploy)
-  const { data: referentiel } = useQuery({
+  const { data: referentiel }: { data: ReferentielDto | undefined } = useQuery({
     queryKey: ['assistant', 'referentiel'],
     queryFn: AIService.getReferentiel,
     staleTime: Infinity,
@@ -30,15 +33,15 @@ export const useReferentiel = (formValues: FormValues) => {
 
   // Selected level
   const selectedLevel = selectedSchoolData?.find(
-    (level) => level.value === formValues.level,
+    (schoolData) => schoolData.level === formValues.level,
   );
 
   // Level values (ex: "6ème", "5ème", "4ème", ...)
   let levelValues: string[] = [];
   if (formValues.schoolType) {
     levelValues =
-      selectedSchoolData?.map((schoolType) => {
-        return schoolType.value;
+      selectedSchoolData?.map((schoolData) => {
+        return schoolData.level;
       }) ?? [];
   }
 
@@ -46,43 +49,60 @@ export const useReferentiel = (formValues: FormValues) => {
   const hasJobFamilyData = selectedLevel && 'families' in selectedLevel;
   const hasNoJobFamilyData = selectedLevel && 'subjects' in selectedLevel;
 
-  const jobFamilies: string[] =
+  const jobFamilies: string[] | undefined =
     (hasJobFamilyData &&
-      selectedLevel.families.map((family) => family.value)) ||
-    [];
+      selectedLevel.families?.map((family) => family.label)) ||
+    undefined;
 
   const selectedJobFamily = hasJobFamilyData
-    ? selectedLevel.families.find(
-        (family) => family.value === formValues.jobFamily,
+    ? selectedLevel.families?.find(
+        (family) => family.label === formValues.jobFamily,
       )
     : undefined;
 
-  // Subject values ("Maths", "Français", "SVT", ...)
-  const subjectValues =
+  // Subject values (Enseignements : "Maths", "Français", "SVT", ...)
+  const subjectValues: string[] | undefined =
     (formValues.schoolType && formValues.level && hasNoJobFamilyData
-      ? selectedLevel.subjects.map((subject) => subject.value)
-      : selectedJobFamily?.subjects.map((subject) => subject.value)) || [];
+      ? selectedLevel.subjects?.map((subject) => subject.label)
+      : selectedJobFamily?.subjects.map((subject) => subject.label)) ||
+    undefined;
+
+  // Specific subject values (Enseignements spécifiques : "Conseil vente", "Activités pluridisciplinaires", ...)
+  const specificSubjectValues: string[] | undefined =
+    (formValues.schoolType && formValues.level && hasNoJobFamilyData
+      ? selectedLevel.specific_subjects?.map((subject) => subject.label)
+      : selectedJobFamily?.specific_subjects.map((subject) => subject.label)) ||
+    undefined;
 
   // Sequence values (ex: "Les nombres entiers et décimaux", "Les fractions", ...)
   let selectedSubject: ReferentielSubject | undefined = undefined;
   if (hasJobFamilyData && selectedJobFamily) {
     selectedSubject =
-      selectedJobFamily &&
-      selectedJobFamily.subjects.find(
-        (subject) => subject.value === formValues.subject,
+      (selectedJobFamily &&
+        selectedJobFamily.subjects.find(
+          (subject) => subject.label === formValues.subject,
+        )) ||
+      selectedJobFamily.specific_subjects.find(
+        (subject) => subject.label === formValues.subject,
       );
   } else if (hasNoJobFamilyData) {
-    selectedSubject = selectedLevel?.subjects.find(
-      (subject) => subject.value === formValues.subject,
-    );
+    selectedSubject =
+      selectedLevel?.subjects?.find(
+        (subject) => subject.label === formValues.subject,
+      ) ||
+      selectedLevel?.specific_subjects?.find(
+        (subject) => subject.label === formValues.subject,
+      );
   }
-  const sequenceValues = selectedSubject?.sequences ?? [];
+
+  const sequenceValues = selectedSubject?.sequences;
 
   return {
     schoolTypeValues,
     levelValues,
     jobFamilies,
     subjectValues,
+    specificSubjectValues,
     sequenceValues,
   };
 };
