@@ -1042,28 +1042,24 @@
           "label": "Allemand",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Vivre entre générations",
-            "Les univers professionnels, le monde du travail",
-            "Le village, le quartier, la ville",
-            "Représentation de soi et rapport à autrui",
-            "Sports et société",
-            "La création et le rapport aux arts",
-            "Sauver la planète, penser les futurs possibles",
-            "Le passé dans le présent"
+            "Axe 1. Représentation de soi et rapport à autrui",
+            "Axe 2. Vivre entre générations",
+            "Axe 3. Le passé dans le présent",
+            "Axe 4. Défis et transitions",
+            "Axe 5. Créer et recréer",
+            "Axe 6. Les pays germanophones au carrefour de l'Europe"
           ]
         },
         {
           "label": "Anglais",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Vivre entre générations",
-            "Les univers professionnels, le monde du travail",
-            "Le village, le quartier, la ville",
-            "Représentation de soi et rapport à autrui",
-            "Sports et société",
-            "La création et le rapport aux arts",
-            "Sauver la planète, penser les futurs possibles",
-            "Le passé dans le présent"
+            "Axe 1. Représentation de soi et rapport à autrui",
+            "Axe 2. Vivre entre générations",
+            "Axe 3. Le passé dans le présent",
+            "Axe 4. Défis et transitions",
+            "Axe 5. Créer et recréer",
+            "Axe 6. Les pays du Commonwealth : héritages, unité, diversité"
           ]
         },
         {
@@ -1090,14 +1086,12 @@
           "label": "Espagnol",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Vivre entre générations",
-            "Les univers professionnels, le monde du travail",
-            "Le village, le quartier, la ville",
-            "Représentation de soi et rapport à autrui",
-            "Sports et société",
-            "La création et le rapport aux arts",
-            "Sauver la planète, penser les futurs possibles",
-            "Le passé dans le présent"
+            "Axe 1. Représentation de soi et rapport à autrui",
+            "Axe 2. Vivre entre générations",
+            "Axe 3. Le passé dans le présent",
+            "Axe 4. Défis et transitions",
+            "Axe 5. Créer et recréer",
+            "Axe 6. L'Espagne au-delà des clichés"
           ]
         },
         {
@@ -1132,14 +1126,12 @@
           "label": "Italien",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Vivre entre générations",
-            "Les univers professionnels, le monde du travail",
-            "Le village, le quartier, la ville",
-            "Représentation de soi et rapport à autrui",
-            "Sports et société",
-            "La création et le rapport aux arts",
-            "Sauver la planète, penser les futurs possibles",
-            "Le passé dans le présent"
+            "Axe 1. Représentation de soi et rapport à autrui",
+            "Axe 2. Vivre entre générations",
+            "Axe 3. Le passé dans le présent",
+            "Axe 4. Défis et transitions",
+            "Axe 5. Créer et recréer",
+            "Axe 6. La Renaissance"
           ]
         },
         {
@@ -1159,8 +1151,7 @@
             "Fonctions : Variations et extrémums d'une fonction",
             "Statistiques et probabilités : Information chiffrée et statistique descriptive",
             "Statistiques et probabilités : Croisement de deux variables qualitatives",
-            "Statistiques et probabilités : Probabilités",
-            "Statistiques et probabilités : Échantillonnage"
+            "Statistiques et probabilités : Probabilités"
           ]
         },
         {
@@ -1265,7 +1256,13 @@
           "label": "Histoire-géographie : programme adapté de Nouvelle-Calédonie",
           "image": "genericSubjectIcon",
           "sequences": [
-            "À compléter (intitulés officiels non trouvés)"
+            "Histoire, introduction La périodisation : les temps propres à l'histoire calédonienne (temps d'avant, découverte réciproque, temps colonial, temps des Accords)",
+            "Histoire, thème 2 (ajouté) Du complexe culturel Lapita à l'émergence de la civilisation kanak (-1000 à +1000)",
+            "Histoire, thème 4 (ajouté) La civilisation kanak de +1000 à l'arrivée des Européens (1774)",
+            "Histoire, thème 7 (ajouté) Les premiers contacts entre la civilisation kanak et les Européens (XVIIIe siècle à 1853)",
+            "Géographie, thème 1 Sociétés et environnements : étude de cas du Pacifique insulaire ; lagons de Nouvelle-Calédonie inscrits au patrimoine mondial",
+            "Géographie, thème 2 Territoires, populations et développement : dynamiques démographiques, inégalités et rééquilibrage en Nouvelle-Calédonie",
+            "Géographie, thème 3 Des mobilités généralisées : étude de cas du Pacifique ; mobilités, transports et aménagement en Nouvelle-Calédonie"
           ]
         },
         {
@@ -1313,28 +1310,24 @@
           "label": "Allemand",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Identités et échanges",
-            "Espace privé et espace public",
-            "Art et pouvoir",
-            "Citoyenneté et mondes virtuels",
-            "Fictions et réalités",
-            "Innovations scientifiques et responsabilité",
-            "Diversité et inclusion",
-            "Territoire et mémoire"
+            "Axe 1. Identités et échanges",
+            "Axe 2. Diversité et inclusion",
+            "Axe 3. Art et pouvoir",
+            "Axe 4. Innovations scientifiques et responsabilité",
+            "Axe 5. L'être humain et la nature",
+            "Axe 6. L'Allemagne dans le monde"
           ]
         },
         {
           "label": "Anglais",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Identités et échanges",
-            "Espace privé et espace public",
-            "Art et pouvoir",
-            "Citoyenneté et mondes virtuels",
-            "Fictions et réalités",
-            "Innovations scientifiques et responsabilité",
-            "Diversité et inclusion",
-            "Territoire et mémoire"
+            "Axe 1. Identités et échanges",
+            "Axe 2. Diversité et inclusion",
+            "Axe 3. Art et pouvoir",
+            "Axe 4. Innovations scientifiques et responsabilité",
+            "Axe 5. L'être humain et la nature",
+            "Axe 6. Les aires anglophones américaines"
           ]
         },
         {
@@ -1365,7 +1358,7 @@
           ]
         },
         {
-          "label": "Biologie écologie",
+          "label": "Biologie-écologie",
           "image": "genericSubjectIcon",
           "sequences": [
             "Enjeux environnementaux : Transformation des habitats et accès aux ressources",
@@ -1420,14 +1413,12 @@
           "label": "Espagnol",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Identités et échanges",
-            "Espace privé et espace public",
-            "Art et pouvoir",
-            "Citoyenneté et mondes virtuels",
-            "Fictions et réalités",
-            "Innovations scientifiques et responsabilité",
-            "Diversité et inclusion",
-            "Territoire et mémoire"
+            "Axe 1. Identités et échanges",
+            "Axe 2. Diversité et inclusion",
+            "Axe 3. Art et pouvoir",
+            "Axe 4. Innovations scientifiques et responsabilité",
+            "Axe 5. L'être humain et la nature",
+            "Axe 6. L'espace andin, la colonne vertébrale de l'Amérique du sud"
           ]
         },
         {
@@ -1516,14 +1507,12 @@
           "label": "Italien",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Identités et échanges",
-            "Espace privé et espace public",
-            "Art et pouvoir",
-            "Citoyenneté et mondes virtuels",
-            "Fictions et réalités",
-            "Innovations scientifiques et responsabilité",
-            "Diversité et inclusion",
-            "Territoire et mémoire"
+            "Axe 1. Identités et échanges",
+            "Axe 2. Diversité et inclusion",
+            "Axe 3. Art et pouvoir",
+            "Axe 4. Innovations scientifiques et responsabilité",
+            "Axe 5. L'être humain et la nature",
+            "Axe 6. Construction de l'Italie et avènement des Italiens"
           ]
         },
         {
@@ -1596,7 +1585,7 @@
             "Interactions entre l'homme et la machine sur le Web : Modalités de l'interaction entre l'homme et la machine et évènements, interractions dans une page web, client-serveur et requêtes HTTP, formulaire de page web",
             "Architectures matérielles et systèmes d'exploitation : Modèle d'architecture séquentielle, Transmission de données dans un réseau, Protocoles de communication, Systèmes d'exploitation, Périphériques d'entrée et de sortie",
             "Langages et programmation : Constructions élémentaires, Diversité et unité des langages de programmation, Spécification, Jeux de tests, utilisations de bibliothèques",
-            "Algorithmique : Parcours séquentiel d'un tableau, Algorithmes de tris,  K plus proches voisins, Recherche dichotomique dans un tableau trié, Algorithmes gloutons"
+            "Algorithmique : Parcours séquentiel d'un tableau, Algorithmes de tris, K plus proches voisins, Recherche dichotomique dans un tableau trié, Algorithmes gloutons"
           ]
         },
         {
@@ -1726,7 +1715,7 @@
             "Physique-chimie : Oxydo-réduction, corrosion des matériaux, piles",
             "Physique-chimie : Notion d'onde",
             "Physique-chimie : Ondes sonores",
-            "Physique-chimie :  Ondes électromagnétiques",
+            "Physique-chimie : Ondes électromagnétiques",
             "Mathématiques : Géométrie dans le plan",
             "Mathématiques : Nombres complexes"
           ]
@@ -1833,7 +1822,13 @@
           "label": "Histoire-géographie : adaptation DROM (voie générale)",
           "image": "genericSubjectIcon",
           "sequences": [
-            "À compléter (intitulés officiels non trouvés)"
+            "Histoire, thème 1 L'Europe face aux révolutions : abolition de 1794 et son abrogation, Saint-Domingue (Antilles, Guyane, La Réunion) ; rattachement de Mayotte et abolition de 1846-1847",
+            "Histoire, thème 2 La France dans l'Europe des nationalités : seconde abolition, société post-esclavagiste, économie sucrière et engagisme",
+            "Histoire, thème 3 La Troisième République avant 1914 : le projet républicain et la société vus depuis les Drom ; société coloniale mahoraise et indigénat",
+            "Histoire, thème 4 La Première Guerre mondiale : engagement des combattants et des sociétés ultramarines, bilan humain et mémoire",
+            "Géographie, thème 1 La métropolisation : étude d'une métropole des Drom ou du Drom de l'établissement",
+            "Géographie, thème 2 Une diversification des espaces et des acteurs de la production : un système productif dans les Drom",
+            "Géographie, thème 3 Les espaces ruraux : exemples ultramarins, transformations paysagères des espaces ruraux de Mayotte"
           ]
         },
         {
@@ -1935,28 +1930,24 @@
           "label": "Allemand",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Identités et échanges",
-            "Espace privé et espace public",
-            "Art et pouvoir",
-            "Citoyenneté et mondes virtuels",
-            "Fictions et réalités",
-            "Innovations scientifiques et responsabilité",
-            "Diversité et inclusion",
-            "Territoire et mémoire"
+            "Axe 1. Espace privé et espace public",
+            "Axe 2. Territoire et mémoire",
+            "Axe 3. Fictions et réalités",
+            "Axe 4. Enjeux et formes de la communication",
+            "Axe 5. Citoyenneté et mondes virtuels",
+            "Axe 6. Deutsch, Sprache der Dichter, Denker und Künstler"
           ]
         },
         {
           "label": "Anglais",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Identités et échanges",
-            "Espace privé et espace public",
-            "Art et pouvoir",
-            "Citoyenneté et mondes virtuels",
-            "Fictions et réalités",
-            "Innovations scientifiques et responsabilité",
-            "Diversité et inclusion",
-            "Territoire et mémoire"
+            "Axe 1. Espace privé et espace public",
+            "Axe 2. Territoire et mémoire",
+            "Axe 3. Fictions et réalités",
+            "Axe 4. Enjeux et formes de la communication",
+            "Axe 5. Citoyenneté et mondes virtuels",
+            "Axe 6. Le Royaume-Uni et ses nations"
           ]
         },
         {
@@ -1977,11 +1968,12 @@
             "Musique (spécialité, 2026-2027) : Machaut, Ciconia, Senleches, Baude Cordier",
             "Arts du cirque (spécialité, 2026-2027) : Jonglages, Hourvari (Compagnie Rasposo, 2024)",
             "Danse (spécialité, terminale 2027) : Rosas danst Rosas (De Keersmaeker), Preljocaj, courant « De la rue à la scène »",
-            "Théâtre (spécialité, 2026-2027) : deux questions limitatives, intitulés non relevés"
+            "Théâtre (spécialité, 2026-2027) : Un Chapeau de paille d'Italie (Labiche et Marc-Michel, mise en scène de Giorgio Barberio Corsetti, Comédie-Française)",
+            "Théâtre (spécialité, 2026-2027) : Voyages romanesques (L'Autre Monde ou Les États et empires de la lune ; La Rêveuse ; Gulliver)"
           ]
         },
         {
-          "label": "Biologie écologie",
+          "label": "Biologie-écologie",
           "image": "genericSubjectIcon",
           "sequences": [
             "Enjeux environnementaux : Transformation des habitats et accès aux ressources",
@@ -2033,14 +2025,12 @@
           "label": "Espagnol",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Identités et échanges",
-            "Espace privé et espace public",
-            "Art et pouvoir",
-            "Citoyenneté et mondes virtuels",
-            "Fictions et réalités",
-            "Innovations scientifiques et responsabilité",
-            "Diversité et inclusion",
-            "Territoire et mémoire"
+            "Axe 1. Espace privé et espace public",
+            "Axe 2. Territoire et mémoire",
+            "Axe 3. Fictions et réalités",
+            "Axe 4. Enjeux et formes de la communication",
+            "Axe 5. Citoyenneté et mondes virtuels",
+            "Axe 6. La richesse des métissages dans le monde hispanique"
           ]
         },
         {
@@ -2091,14 +2081,12 @@
           "label": "Italien",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Identités et échanges",
-            "Espace privé et espace public",
-            "Art et pouvoir",
-            "Citoyenneté et mondes virtuels",
-            "Fictions et réalités",
-            "Innovations scientifiques et responsabilité",
-            "Diversité et inclusion",
-            "Territoire et mémoire"
+            "Axe 1. Espace privé et espace public",
+            "Axe 2. Territoire et mémoire",
+            "Axe 3. Fictions et réalités",
+            "Axe 4. Enjeux et formes de la communication",
+            "Axe 5. Citoyenneté et mondes virtuels",
+            "Axe 6. De la République à l'Europe"
           ]
         },
         {
@@ -2249,7 +2237,7 @@
             "Mouvement et interactions : Décrire un mouvement (Vecteurs position, vitesse et accélération d'un point, accélération dans le repère de Frenet, Mouvement rectiligne uniformément accéléré et circulaire uniforme)",
             "Mouvement et interactions : Relier les actions appliquées à un système à son mouvement (Deuxième loi de Newton, Mouvement dans un champ uniforme, Mouvement dans un champ de gravitation)",
             "Mouvement et interactions : Modéliser l'écoulement d'un fluide (Poussée d'Archimède, Écoulement d'un fluide en régime permanent, Débit volumique d'un fluide incompressible, Relation de Bernoulli, Effet Venturi)",
-            "L'énergie - conversions et transferts :  Décrire un système thermodynamique : exemple du modèle du gaz parfait",
+            "L'énergie - conversions et transferts : Décrire un système thermodynamique : exemple du modèle du gaz parfait",
             "L'énergie - conversions et transferts : Effectuer des bilans d'énergie sur un système : le premier principe de la thermodynamique (Capacité thermique et énergie interne d'un système incompressible, transferts et flux, Loi phénoménologique de Newton, modélisation de l'évolution de la température d'un système au contact d'un thermostat)",
             "Ondes et signaux : Caractériser les phénomènes ondulatoires (Intensité sonore, Diffraction, Interférences de deux ondes, conditions d'observation. Interférences constructives, Interférences destructives (lumineuses), Effet Doppler et Décalage Doppler)",
             "Ondes et signaux : Former des images, décrire la lumière par un flux de photons (Former des images, Décrire la lumière par un flux de photons)",
@@ -2794,28 +2782,24 @@
           "label": "Allemand",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Vivre entre générations",
-            "Les univers professionnels, le monde du travail",
-            "Le village, le quartier, la ville",
-            "Représentation de soi et rapport à autrui",
-            "Sports et société",
-            "La création et le rapport aux arts",
-            "Sauver la planète, penser les futurs possibles",
-            "Le passé dans le présent"
+            "Axe 1. Représentation de soi et rapport à autrui",
+            "Axe 2. Vivre entre générations",
+            "Axe 3. Le passé dans le présent",
+            "Axe 4. Défis et transitions",
+            "Axe 5. Créer et recréer",
+            "Axe 6. Les pays germanophones au carrefour de l'Europe"
           ]
         },
         {
           "label": "Anglais",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Vivre entre générations",
-            "Les univers professionnels, le monde du travail",
-            "Le village, le quartier, la ville",
-            "Représentation de soi et rapport à autrui",
-            "Sports et société",
-            "La création et le rapport aux arts",
-            "Sauver la planète, penser les futurs possibles",
-            "Le passé dans le présent"
+            "Axe 1. Représentation de soi et rapport à autrui",
+            "Axe 2. Vivre entre générations",
+            "Axe 3. Le passé dans le présent",
+            "Axe 4. Défis et transitions",
+            "Axe 5. Créer et recréer",
+            "Axe 6. Les pays du Commonwealth : héritages, unité, diversité"
           ]
         },
         {
@@ -2852,7 +2836,8 @@
           "label": "Éducation physique et sportive (enseignement optionnel général)",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Programme national de seconde GT"
+            "Pratique d'au moins deux activités physiques, sportives et artistiques, dont une différente de l'enseignement commun",
+            "Découverte des métiers du sport et de l'activité physique et des formations qui y mènent"
           ]
         },
         {
@@ -2868,14 +2853,12 @@
           "label": "Espagnol",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Vivre entre générations",
-            "Les univers professionnels, le monde du travail",
-            "Le village, le quartier, la ville",
-            "Représentation de soi et rapport à autrui",
-            "Sports et société",
-            "La création et le rapport aux arts",
-            "Sauver la planète, penser les futurs possibles",
-            "Le passé dans le présent"
+            "Axe 1. Représentation de soi et rapport à autrui",
+            "Axe 2. Vivre entre générations",
+            "Axe 3. Le passé dans le présent",
+            "Axe 4. Défis et transitions",
+            "Axe 5. Créer et recréer",
+            "Axe 6. L'Espagne au-delà des clichés"
           ]
         },
         {
@@ -2920,21 +2903,24 @@
           "label": "Italien",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Vivre entre générations",
-            "Les univers professionnels, le monde du travail",
-            "Le village, le quartier, la ville",
-            "Représentation de soi et rapport à autrui",
-            "Sports et société",
-            "La création et le rapport aux arts",
-            "Sauver la planète, penser les futurs possibles",
-            "Le passé dans le présent"
+            "Axe 1. Représentation de soi et rapport à autrui",
+            "Axe 2. Vivre entre générations",
+            "Axe 3. Le passé dans le présent",
+            "Axe 4. Défis et transitions",
+            "Axe 5. Créer et recréer",
+            "Axe 6. La Renaissance"
           ]
         },
         {
           "label": "Langue vivante C (enseignement optionnel général)",
           "image": "genericSubjectIcon",
           "sequences": [
-            "Programme national de seconde GT"
+            "Axe 1. Représentation de soi et rapport à autrui",
+            "Axe 2. Vivre entre générations",
+            "Axe 3. Le passé dans le présent",
+            "Axe 4. Défis et transitions",
+            "Axe 5. Créer et recréer",
+            "Axe 6. Gros plan sur une région ou spécificité de l'aire culturelle et linguistique concernée"
           ]
         },
         {
@@ -2954,8 +2940,7 @@
             "Fonctions : Variations et extrémums d'une fonction",
             "Statistiques et probabilités : Information chiffrée et statistique descriptive",
             "Statistiques et probabilités : Croisement de deux variables qualitatives",
-            "Statistiques et probabilités : Probabilités",
-            "Statistiques et probabilités : Échantillonnage"
+            "Statistiques et probabilités : Probabilités"
           ]
         },
         {
@@ -3037,13 +3022,6 @@
           "subjects": [],
           "specific_subjects": [
             {
-              "label": "Activités pluridisciplinaires",
-              "image": "genericSubjectIcon",
-              "sequences": [
-                "À compléter (30 h rattachées aux modules EP, thèmes propres à chaque seconde ; ligne facultative)"
-              ]
-            },
-            {
               "label": "EG1 Interprétation de phénomènes variés à l'aide de démarches et d'outils scientifiques",
               "image": "genericSubjectIcon",
               "sequences": [
@@ -3110,7 +3088,9 @@
               "label": "Stage collectif Éducation à la santé, à la sécurité et au développement durable",
               "image": "genericSubjectIcon",
               "sequences": [
-                "À compléter (1 semaine, commun aux 6 secondes ; pas un module numéroté, ligne facultative)"
+                "Éducation à la santé",
+                "Éducation à la sécurité",
+                "Éducation au développement durable (composantes économique, sociale et environnementale)"
               ]
             }
           ]
@@ -3753,6 +3733,1054 @@
               ]
             }
           ]
+        },
+        {
+          "label": "Agroéquipement",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP5 Choix d'un équipement dans un contexte de transitions",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C5.1 Identifier les éléments d'un contexte professionnel préalablement à la réalisation d'une opération culturale",
+                "C5.2 Raisonner le choix d'équipements pour une opération culturale en prenant en compte les transitions"
+              ]
+            },
+            {
+              "label": "MP6 Organisation des chantiers d'agroéquipement",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C6.1 Préparer un chantier",
+                "C6.2 Réaliser le suivi d'un chantier"
+              ]
+            },
+            {
+              "label": "MP7 Caractérisation des technologies et de leurs évolutions dans les agroéquipements",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C7.1 Caractériser les technologies utilisées dans les équipements mobilisables sur le chantier",
+                "C7.2 Raisonner le choix des technologies dans un contexte de transitions"
+              ]
+            },
+            {
+              "label": "MP8 Mise en œuvre des équipements en sécurité",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C8.1 Conduire un automoteur en sécurité",
+                "C8.2 Mettre en œuvre un équipement lors de travaux mécanisés"
+              ]
+            },
+            {
+              "label": "MP9 Réalisation des opérations de maintenance",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C9.1 Réaliser un diagnostic",
+                "C9.2 Réaliser des opérations de maintenance courante"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C10 S'adapter à des enjeux professionnels particuliers",
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Aménagements paysagers",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Dimensions écologiques, économiques et culturelles des aménagements paysagers",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Déterminer les facteurs participant à la préservation des ressources lors de la réalisation d'un chantier",
+                "Déterminer les facteurs participant à la restauration de l'environnement d'un chantier",
+                "Identifier les déterminants économiques, juridiques et humains des aménagements paysagers",
+                "Caractériser les aménagements paysagers de l'échelle du jardin à celle du paysage"
+              ]
+            },
+            {
+              "label": "MP2 Dimensions organisationnelles et économiques des chantiers d'aménagement paysager",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les éléments du contexte qui influencent l'organisation du chantier",
+                "Présenter et planifier les opérations techniques du chantier",
+                "Organiser le travail d'une équipe restreinte sur les opérations d'aménagement paysager",
+                "Formuler des éléments de diagnostic sur la conduite d'un chantier dans une perspective de développement durable"
+              ]
+            },
+            {
+              "label": "MP3 Mise en place et entretien de la végétation des aménagements paysagers",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Mobiliser la connaissance des végétaux dans les pratiques professionnelles",
+                "Mobiliser dans les pratiques professionnelles la connaissance de la faune des aménagements paysagers",
+                "Maîtriser les techniques d'installation des végétaux et de la végétation",
+                "Maîtriser les techniques d'entretien des végétaux et de la végétation",
+                "Mettre en œuvre le matériel nécessaire aux travaux d'installation et/ou d'entretien"
+              ]
+            },
+            {
+              "label": "MP4 Mise en place et entretien des infrastructures et des constructions des aménagements paysagers",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Appliquer les techniques topographiques et graphiques nécessaires à la réalisation des aménagements",
+                "Raisonner et réaliser des travaux de terrassement",
+                "Conduire et réaliser les travaux de mise en place des constructions et infrastructures paysagères",
+                "Conduire et réaliser les opérations de maintenance des infrastructures paysagères"
+              ]
+            },
+            {
+              "label": "MP5 Choix, préparation à la mise en œuvre et maintenance des équipements utilisés pour les aménagements paysagers",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Choisir les matériels et équipements adaptés pour des chantiers d'aménagement paysager",
+                "Préparer les matériels et équipements en vue de leurs mises en œuvre en toute sécurité jusqu'à l'autonomie",
+                "Réaliser des opérations de maintenance de premier et second niveau"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Conduite d'activités d'élevage et d'hébergement dans le secteur canin-félin",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP5 Choix techniques de conduite d'élevage et d'hébergement dans un contexte de transitions",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C5.1 Diagnostiquer le fonctionnement technique d'une structure d'élevage et/ou d'hébergement",
+                "C5.2 Élaborer un scénario d'évolutions techniques dans un contexte de transitions"
+              ]
+            },
+            {
+              "label": "MP6 Fonctionnement de l'entreprise d'élevage ou d'hébergement du secteur canin - félin",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C6.1 Réaliser des activités de gestion administrative et budgétaire de l'entreprise",
+                "C6.2 Organiser son travail"
+              ]
+            },
+            {
+              "label": "MP7 Conduite technique de l'élevage canin - félin et de la structure d'hébergement",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C7.1 Réaliser des travaux d'alimentation et des soins courants aux animaux",
+                "C7.2 Réaliser des travaux de conduite de la reproduction et des soins aux chiots ou aux chatons"
+              ]
+            },
+            {
+              "label": "MP8 Éducation des animaux",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C8.1 Réaliser des activités de développement comportemental du chiot ou du chaton",
+                "C8.2 Réaliser des activités d'épanouissement et de socialisation des chiens et chats"
+              ]
+            },
+            {
+              "label": "MP9 Commercialisation des animaux de l'entreprise et des services associés",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C9.1 Promouvoir l'entreprise et ses activités",
+                "C9.2 Conseiller le client dans son projet d'acquisition d'un animal"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C10 S'adapter à des enjeux professionnels particuliers",
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Conduite de productions aquacoles",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP5 Enjeux agro-écologiques et choix techniques aquacoles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C5.1 Diagnostiquer les impacts de pratiques aquacoles sur les ressources naturelles communes d'un territoire",
+                "C5.2 Raisonner des choix techniques aquacoles dans différents itinéraires de transition agro-écologique"
+              ]
+            },
+            {
+              "label": "MP6 Organisation d'un chantier aquacole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C6.1 Préparer la réalisation des travaux d'un chantier de productions aquacoles",
+                "C6.2 Organiser les travaux liés aux processus de productions aquacoles"
+              ]
+            },
+            {
+              "label": "MP7 Conduite et gestion de processus de productions aquacoles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C7.1 Réaliser les travaux de productions aquacoles",
+                "C7.2 Réguler les conditions de milieu des productions aquacoles"
+              ]
+            },
+            {
+              "label": "MP8 Maintenance des équipements et des installations de productions aquacoles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C8.1 Réaliser les opérations de maintenance préventive d'une installation de productions aquacoles",
+                "C8.2 Réaliser les opérations de maintenance corrective d'une installation de productions aquacoles"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C9 S'adapter à des enjeux professionnels particuliers",
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Conduite de productions horticoles",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Organisation d'un chantier horticole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer le chantier dans le fonctionnement global de l'entreprise horticole",
+                "Prendre en compte la réglementation du travail dans l'organisation du chantier",
+                "Préparer la mise en route du chantier",
+                "Mettre en œuvre les étapes et le suivi du chantier",
+                "Proposer des améliorations de la conduite du chantier"
+              ]
+            },
+            {
+              "label": "MP2 Animation d'une équipe de travail",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Accueillir un ouvrier dans l'entreprise et dans l'équipe",
+                "Transmettre les consignes de travail et de sécurité en lien avec la situation de travail",
+                "Optimiser le travail de l'équipe",
+                "Mettre en place la régulation du travail de l'équipe",
+                "Mettre en place un climat relationnel propice au travail"
+              ]
+            },
+            {
+              "label": "MP3 Ressources naturelles communes et choix techniques",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les ressources naturelles communes dans le contexte de l'exploitation horticole",
+                "Mobiliser les ressources naturelles communes en lien avec le système de production ou de culture",
+                "Apprécier l'impact des choix techniques sur les ressources naturelles communes",
+                "Envisager des perspectives d'évolution des choix techniques à différentes échelles"
+              ]
+            },
+            {
+              "label": "MP4 Conduite de processus de productions horticoles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Pilotage de l'itinéraire technique : Adapter l'itinéraire technique",
+                "Pilotage de l'itinéraire technique : Évaluer l'itinéraire technique suivant différentes dimensions",
+                "Pilotage de l'itinéraire technique : Proposer des évolutions de l'itinéraire technique",
+                "Mise en œuvre de l'itinéraire technique : Travailler en sécurité",
+                "Mise en œuvre de l'itinéraire technique : Choisir les matériels, les installations et les équipements",
+                "Mise en œuvre de l'itinéraire technique : Sélectionner les végétaux dans un contexte de production",
+                "Mise en œuvre de l'itinéraire technique : Assurer les principales opérations techniques sur le végétal",
+                "Mise en œuvre de l'itinéraire technique : Assurer les principales opérations techniques sur l'environnement du végétal",
+                "Mise en œuvre de l'itinéraire technique : Assurer le remisage et la maintenance des matériels et équipements horticoles",
+                "Mise en œuvre de l'itinéraire technique : Assurer la récolte, la préparation de commande pour une mise en marché"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Conduite et gestion de l'entreprise agricole",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Pilotage de l'entreprise agricole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Caractériser le fonctionnement d'une entreprise agricole dans son territoire",
+                "Identifier des relations entre les productions",
+                "Détecter des points forts et des points faibles du fonctionnement de l'entreprise",
+                "Proposer des pistes d'évolution de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP2 Entreprise agricole, marchés et territoires",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer l'entreprise agricole dans l'environnement économique, règlementaire et social",
+                "Prendre en compte les dynamiques territoriales et collectives",
+                "Analyser les pratiques de valorisation, de diversification et de commercialisation de la production agricole"
+              ]
+            },
+            {
+              "label": "MP3 Gestion de l'entreprise agricole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Interpréter les documents comptables",
+                "Réaliser les diagnostics économique et financier",
+                "Raisonner une décision et un projet",
+                "Appréhender les modalités de la gestion du travail et des ressources humaines",
+                "Repérer les dimensions fiscale et juridique de l'entreprise",
+                "Prendre en compte l'organisation administrative de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP4 Gestion durable des ressources et agroécosystème",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les principaux enjeux liés aux agroécosystèmes",
+                "Mobiliser des ressources en liens avec les productions végétales",
+                "Support polyculture-élevage : Mobiliser des connaissances scientifiques et techniques relatives aux productions animales",
+                "Support grandes cultures : Mobiliser des ressources en liens avec les productions animales",
+                "Proposer des améliorations dans le fonctionnement d'un agroécosystème permettant une gestion durable de ressources communes"
+              ]
+            },
+            {
+              "label": "MP5 Conduite d'un processus de production",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Support polyculture-élevage : Conduire un processus de production végétale dans le cadre d'un système de culture",
+                "Support polyculture-élevage : Gérer un processus de production animale dans le cadre d'un système d'élevage",
+                "Support polyculture-élevage : Gérer les relations entre un processus de production végétale et processus de production animale",
+                "Support grandes cultures : Repérer les principales caractéristiques d'un système de culture",
+                "Support grandes cultures : Identifier des êtres vivants au sein d'un agroécosystème",
+                "Support grandes cultures : Réaliser des choix techniques dans le cadre d'un itinéraire technique",
+                "Support grandes cultures : Mettre en œuvre des opérations techniques",
+                "Support grandes cultures : Evaluer les performances d'un ITK en prenant en compte différentes dimensions de la durabilité"
+              ]
+            },
+            {
+              "label": "MP6 Choix, mise en œuvre et maintenance des agroéquipements dans un processus de production",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Choisir les équipements à mettre en œuvre dans une chaîne de mécanisation sur des critères de fonctionnalité et de performance",
+                "Mettre en œuvre les équipements dans une perspective d'optimisation de leurs performances techniques, économiques et sécuritaires",
+                "Réaliser des travaux de maintenance préventive et corrective de niveau 1 et 2 des équipements"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Conduite et gestion de l'entreprise hippique",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Pilotage de l'entreprise hippique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Comprendre le fonctionnement global d'une entreprise hippique dans son environnement",
+                "Formuler un diagnostic sur la conduite de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP2 La filière équine",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les principaux éléments constitutifs de la filière équine",
+                "Préciser l'importance sociale et économique des utilisations du cheval",
+                "Analyser le fonctionnement d'un secteur particulier de la filière"
+              ]
+            },
+            {
+              "label": "MP3 Gestion de l'entreprise hippique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les informations disponibles",
+                "Réaliser un diagnostic technico-économique et financier de l'entreprise hippique",
+                "Raisonner une décision",
+                "Prendre en compte les dimensions fiscales et juridiques nécessaires à la gestion",
+                "Identifier les aspects importants de la gestion des ressources humaines",
+                "Raisonner la mise en marché"
+              ]
+            },
+            {
+              "label": "MP4 Zootechnie - hippologie",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Présenter les caractéristiques biologiques et physiologiques des équidés, permettant de raisonner les choix techniques pour gérer une cavalerie",
+                "Présenter les caractéristiques biologiques, physiologiques et comportementales des équidés, permettant de raisonner le travail du cheval"
+              ]
+            },
+            {
+              "label": "MP5 Gestion d'une cavalerie et des surfaces en herbe associées",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Gérer une cavalerie dans le respect du bien-être animal",
+                "Gérer des surfaces prairiales destinées aux équidés dans un contexte de durabilité",
+                "Analyser les résultats technico-économiques et les impacts des activités"
+              ]
+            },
+            {
+              "label": "MP6 Travail du cheval",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Organiser et réaliser le travail des équidés de sport et de loisirs",
+                "Organiser et réaliser l'entraînement du cheval de course",
+                "Réaliser l'éducation d'un poulain"
+              ]
+            },
+            {
+              "label": "MP7 Choix et utilisation des équipements, bâtiments et installations associés à l'entreprise hippique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Raisonner le choix et l'entretien des bâtiments et des installations associées en fonction des activités et des objectifs de l'entreprise hippique",
+                "Raisonner le choix et l'utilisation des matériels"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Conduite et gestion de l'entreprise vitivinicole",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Entreprise et territoire",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Analyser un terroir viticole dans ses différentes dimensions",
+                "Caractériser le fonctionnement d'une entreprise vitivinicole dans son territoire",
+                "Détecter des points forts et des points faibles du fonctionnement de l'entreprise",
+                "Proposer des pistes d'évolutions de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP2 Environnement socio-économique et réglementaire de l'entreprise",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer l'entreprise vitivinicole dans l'environnement économique et réglementaire",
+                "Repérer les attentes sociétales vis-à-vis de la viticulture et des vins",
+                "Prendre en compte les dynamiques territoriales et collectives",
+                "Analyser des pratiques de valorisation, de diversification et de commercialisation de la production vitivinicole"
+              ]
+            },
+            {
+              "label": "MP3 Gestion de l'entreprise vitivinicole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Interpréter les documents comptables",
+                "Réaliser les diagnostics économique et financier",
+                "Raisonner une décision et un projet",
+                "Appréhender les modalités de la gestion du travail et des ressources humaines",
+                "Repérer les dimensions fiscale et juridique de l'entreprise",
+                "Prendre en compte l'organisation administrative de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP4 Conduite d'un processus viticole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Porter un jugement sur les états de la vigne et la production de raisins en relation avec les états du milieu",
+                "Organiser les principaux leviers permettant d'agir sur le fonctionnement d'un agroécosystème vigne",
+                "Proposer un itinéraire technique",
+                "Mettre en œuvre des opérations techniques au vignoble dans le cadre d'un itinéraire technique",
+                "Proposer des améliorations du fonctionnement du vignoble permettant une gestion durable de ressources communes"
+              ]
+            },
+            {
+              "label": "MP5 Conduite d'un processus vinicole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Expliquer les rôles œnologiques des principaux constituants du raisin et l'élaboration du vin",
+                "Organiser les principaux leviers permettant d'agir sur les propriétés d'un vin",
+                "Proposer un itinéraire d'élaboration d'un vin",
+                "Mettre en œuvre des opérations techniques en cave dans le cadre d'un processus de vinification",
+                "Proposer des améliorations permettant une gestion durable des ressources communes"
+              ]
+            },
+            {
+              "label": "MP6 Choix, mise en œuvre et maintenance des matériels vitivinicoles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Choisir les matériels vitivinicoles sur des critères de fonctionnalité et de performance",
+                "Utiliser les matériels dans une perspective d'optimisation de leurs performances techniques, économiques, sécuritaires et de leur impact environnemental",
+                "Raisonner les caractéristiques des bâtiments et équipements de stockage"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Forêt",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP5 Raisonnement des choix techniques",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C5.1 Identifier des enjeux d'interventions forestières",
+                "C5.2 Envisager des choix d'interventions forestières dans différents contextes"
+              ]
+            },
+            {
+              "label": "MP6 Organisation d'un chantier forestier",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C6.1 Préparer le travail pour un chantier forestier",
+                "C6.2 Réaliser le suivi d'un chantier forestier"
+              ]
+            },
+            {
+              "label": "MP7 Chantier d'exploitation forestière",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C7.1 Réaliser les travaux d'abattage manuel",
+                "C7.2 Réaliser les travaux de préparation de bois prêts à être transportés"
+              ]
+            },
+            {
+              "label": "MP8 Travaux d'amélioration des peuplements",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C8.1 Réaliser les travaux de mise en place des peuplements",
+                "C8.2 Réaliser les travaux d'amélioration des peuplements"
+              ]
+            },
+            {
+              "label": "MP9 Opérations de maintenance des équipements",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C9.1 Réaliser les opérations de maintenance préventive des tracteurs forestiers et de leurs équipements",
+                "C9.2 Réaliser les opérations de maintenance corrective des tracteurs forestiers et des matériels portatifs"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C10 S'adapter à des enjeux professionnels particuliers",
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Gestion des milieux naturels et de la faune",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP5 Raisonnement des choix techniques",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C5.1 Identifier les enjeux de gestion d'un site",
+                "C5.2 Envisager des choix de gestion des milieux naturels et de la faune"
+              ]
+            },
+            {
+              "label": "MP6 Organisation d'un chantier de génie écologique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C6.1 Opérationnaliser les interventions sur un site à partir d'une commande ou d'un diagnostic",
+                "C6.2 Réaliser un suivi de chantier de génie écologique"
+              ]
+            },
+            {
+              "label": "MP7 Chantiers de restauration des écosystèmes",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C7.1 Intervenir sur la végétation herbacée",
+                "C7.2 Intervenir sur la végétation ligneuse"
+              ]
+            },
+            {
+              "label": "MP8 Opérations d'aménagement des milieux naturels",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C8.1 Réaliser des travaux de reconnexion écologique",
+                "C8.2 Réaliser des ouvrages"
+              ]
+            },
+            {
+              "label": "MP9 Gestion, préservation de la faune et sensibilisation des publics",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C9.1 Réaliser des opérations de régulation de la faune",
+                "C9.2 Réaliser des opérations de préservation de la faune",
+                "C9.3 Réaliser des actions d'information sur les opérations de gestion de la faune"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C10 S'adapter à des enjeux professionnels particuliers",
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Laboratoire contrôle qualité",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Contexte socio-professionnel des laboratoires",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Caractériser le contexte socioprofessionnel des laboratoires et les différentes situations d'exercice du métier",
+                "Identifier les indicateurs technico-économiques de performance du laboratoire",
+                "Identifier les principales règles du droit social liées aux emplois en laboratoire"
+              ]
+            },
+            {
+              "label": "MP2 Organisation et fonctionnement du laboratoire",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Contribuer à l'organisation du laboratoire",
+                "Contribuer à la mise en place et au suivi de la démarche qualité",
+                "Réaliser une veille sur les méthodes, les techniques et appareillages",
+                "Communiquer en situation professionnelle"
+              ]
+            },
+            {
+              "label": "MP3 Place du contrôle et de l'analyse dans les différents secteurs professionnels",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les activités des différents secteurs",
+                "Dégager les besoins analytiques des différents secteurs"
+              ]
+            },
+            {
+              "label": "MP4 Buts, objets et méthodes de l'analyse",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les objectifs des analyses",
+                "Caractériser les méthodes d'analyse physico-chimiques, biochimiques, microbiologiques et biologiques",
+                "Raisonner le choix des méthodes"
+              ]
+            },
+            {
+              "label": "MP5 Le travail en laboratoire",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Raisonner les opérations d'analyse selon les instructions et modes opératoires fournis",
+                "Mettre en œuvre les analyses",
+                "Traiter les résultats"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Services aux personnes et animation dans les territoires",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP5 Les activités au service du lien social dans leur contexte territorial",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C5.1 Questionner une situation de service dans son contexte territorial",
+                "C5.2 Déterminer des possibilités d'interventions fondées sur les potentialités des personnes et du territoire"
+              ]
+            },
+            {
+              "label": "MP6 Organisation de ses interventions auprès de la personne et sur le territoire",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C6.1 Prévoir ses interventions au regard des attentes de la personne",
+                "C6.2 Réguler ses interventions au regard des attentes de la personne"
+              ]
+            },
+            {
+              "label": "MP7 Accompagnement personnalisé dans les actes essentiels de la vie quotidienne",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C7.1 Intervenir en soutien auprès de la personne dans les actes essentiels de la vie quotidienne",
+                "C7.2 Créer des occasions d'interactions entre la personne et son environnement"
+              ]
+            },
+            {
+              "label": "MP8 Accompagnement de la personne au sein de son espace de vie",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C8.1 Adapter le cadre de vie de la personne",
+                "C8.2 Effectuer les démarches courantes relatives à la gestion du quotidien"
+              ]
+            },
+            {
+              "label": "MP9 Dynamisation d'un lieu de vie local",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C9.1 Définir une programmation d'activités et un aménagement spatial pour un lieu de vie local",
+                "C9.2 Conduire une activité auprès d'un groupe"
+              ]
+            },
+            {
+              "label": "MP10 Mise en œuvre d'actions vectrices de lien social ou de cohésion territoriale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C10.1 Questionner un projet de valorisation des ressources du territoire",
+                "C10.2 Opérationnaliser avec les personnes concernées une action intégrée à un projet local concerté"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C11 S'adapter à des enjeux professionnels particuliers",
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Technicien conseil vente en alimentation (produits alimentaires et boissons)",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Étude opérationnelle du point de vente",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer le point de vente dans sa zone de chalandise",
+                "Analyser les statuts et attributions des personnels commerciaux en magasin",
+                "Contribuer à la politique commerciale du point de vente"
+              ]
+            },
+            {
+              "label": "MP2 Expertise conseil en produits alimentaires",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier la demande du client d'un point de vue technique",
+                "Proposer une solution technique adaptée, en lien avec la transition agro-écologique",
+                "Promouvoir une alimentation durable"
+              ]
+            },
+            {
+              "label": "MP3 Conduite de la vente",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter son attitude aux métiers de la vente",
+                "Accueillir et conseiller le client en libre-service assisté",
+                "Conduire une vente",
+                "Exercer des missions complémentaires dans le point de vente"
+              ]
+            },
+            {
+              "label": "MP4 Optimisation du fonctionnement du rayon",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Découvrir les espaces de vente physiques et virtuels",
+                "Assurer la gestion courante du rayon",
+                "Conduire une implantation ou une réimplantation d'un rayon",
+                "Mesurer la rentabilité du rayon"
+              ]
+            },
+            {
+              "label": "MP5 Qualité et sécurité des produits alimentaires",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Assurer la réception des produits alimentaires",
+                "Organiser la mise en rayon dans de bonnes conditions",
+                "Intervenir sur l'espace de vente pour une présentation valorisante, durable et sûre",
+                "Préparer les produits achetés par le client, dans le respect de l'hygiène et de la sécurité",
+                "Apprécier la qualité organoleptique et les perceptions sensorielles des aliments"
+              ]
+            },
+            {
+              "label": "MP6 Animation commerciale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Proposer des actions pour enrichir l'expérience client",
+                "Mettre en œuvre une dégustation",
+                "Conduire une animation commerciale"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Technicien conseil vente en animalerie",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Connaissances scientifiques et technologiques liées à l'animal, son milieu et l'environnement",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Acquérir et consolider les savoirs et les savoir-faire biologiques et écologiques nécessaires à la mise en œuvre raisonnée des techniques animalières, dans le respect du bien-être animal et de l'environnement",
+                "Acquérir les savoirs en physique-chimie nécessaires aux techniques animalières"
+              ]
+            },
+            {
+              "label": "MP2 Mercatique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Présenter le marché et la démarche mercatique de l'entreprise",
+                "Identifier la demande",
+                "Contribuer à la mise en œuvre de l'offre"
+              ]
+            },
+            {
+              "label": "MP3 L'entreprise dans son environnement",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer l'entreprise dans son environnement",
+                "S'intégrer dans la vie de l'entreprise",
+                "Décrire le fonctionnement de l'organisation"
+              ]
+            },
+            {
+              "label": "MP4 Gestion commerciale d'un espace de vente",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Maîtriser la gestion des approvisionnements du rayon",
+                "Utiliser des outils de gestion commerciale au sein d'un rayon ou d'un univers",
+                "Maîtriser les documents commerciaux",
+                "Organiser le travail au sein du rayon"
+              ]
+            },
+            {
+              "label": "MP5 Techniques de vente",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Mettre en œuvre la négociation commerciale",
+                "Animer le point de vente",
+                "Maîtriser le marchandisage"
+              ]
+            },
+            {
+              "label": "MP6 Techniques animalières",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Approfondir les connaissances relatives aux espèces animales et végétales commercialisées",
+                "Prendre en charge les opérations d'approvisionnement, de réception, d'entretien et de suivi du rayon",
+                "Approfondir les connaissances sur les équipements, matériels, produits, accessoires et leur utilisation"
+              ]
+            },
+            {
+              "label": "MP7 Cadre réglementaire de la vente en animalerie",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les objectifs et l'organisation de la réglementation de la protection animale",
+                "Mettre en œuvre les démarches administratives relatives à l'activité"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Technicien conseil vente univers jardinerie",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Étude opérationnelle du point de vente",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer le point de vente dans sa zone de chalandise",
+                "Analyser les statuts et attributions des personnels commerciaux en magasin",
+                "Contribuer à la politique commerciale du point de vente"
+              ]
+            },
+            {
+              "label": "MP2 Expertise conseil en produits de jardin",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Établir un diagnostic technique de la demande du client",
+                "Proposer une réponse technique adaptée à la demande du client",
+                "Accompagner le client dans l'aboutissement de son projet avec une démarche écocitoyenne"
+              ]
+            },
+            {
+              "label": "MP3 Conduite de la vente",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter son attitude aux métiers de la vente",
+                "Accueillir et conseiller le client en libre-service assisté",
+                "Conduire une vente",
+                "Exercer des missions complémentaires dans le point de vente"
+              ]
+            },
+            {
+              "label": "MP4 Optimisation du fonctionnement du rayon",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Découvrir les espaces de vente physiques et virtuels",
+                "Assurer la gestion courante du rayon",
+                "Conduire une implantation ou une réimplantation d'un rayon",
+                "Mesurer la rentabilité du rayon"
+              ]
+            },
+            {
+              "label": "MP5 Entretien et valorisation des végétaux sur le lieu de vente",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Assurer la réception des végétaux",
+                "Organiser la mise en rayon du végétal dans des conditions optimales",
+                "Intervenir sur les végétaux afin de maintenir une présentation valorisante dans un contexte de durabilité",
+                "Préparer les végétaux achetés par un client"
+              ]
+            },
+            {
+              "label": "MP6 Animation commerciale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Proposition d'actions pour enrichir l'expérience client",
+                "Conduite d'une animation commerciale"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "S'adapter à des enjeux professionnels particuliers",
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Technicien en expérimentation animale",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Caractéristiques du fonctionnement de l'organisation et du secteur de l'expérimentation animale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer l'organisation dans le secteur à différentes échelles",
+                "Décrire le fonctionnement socio-professionnel de l'organisation",
+                "Replacer l'organisation dans le cadre social et réglementaire"
+              ]
+            },
+            {
+              "label": "MP2 Fonctionnement et gestion de l'unité animale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Analyser le facteur travail et appliquer la réglementation",
+                "Utiliser les outils de gestion des approvisionnements",
+                "Assurer la traçabilité",
+                "Connaître les principaux indicateurs de gestion"
+              ]
+            },
+            {
+              "label": "MP3 Connaissances scientifiques et technologiques liées à l'animal et à son environnement",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Savoirs biologiques utiles au fonctionnement raisonné de l'unité animale, dans le respect du bien-être animal",
+                "Savoirs physico-chimiques utiles au fonctionnement raisonné de l'unité animale"
+              ]
+            },
+            {
+              "label": "MP4 Zootechnie générale et comparée",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Alimentation et rationnement des principales espèces utilisées",
+                "Reproduction des principales espèces utilisées",
+                "Bases de génétique",
+                "Enjeux sanitaires"
+              ]
+            },
+            {
+              "label": "MP5 Mise en œuvre d'une étude expérimentale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Textes réglementaires de l'expérimentation animale",
+                "Champ de l'expérimentation animale",
+                "Interventions sous la direction du titulaire d'une autorisation d'expérimenter"
+              ]
+            },
+            {
+              "label": "MP6 Maintenance des animaux et conduite d'élevage dans l'unité animale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Organiser le transport des animaux selon la réglementation",
+                "Gérer la mise en place des animaux",
+                "Assurer la maintenance des animaux",
+                "Conduire la reproduction et l'élevage des jeunes"
+              ]
+            },
+            {
+              "label": "MP7 Prophylaxie dans l'unité animale et fonctionnalité",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Présenter les statuts sanitaires et les zones de confinement",
+                "Présenter l'organisation générale et les circuits de l'unité",
+                "Mettre en œuvre en sécurité les opérations de prophylaxie hygiénique et sanitaire",
+                "Assurer la maintenance du matériel, des équipements et des locaux"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -3822,6 +4850,1054 @@
               ]
             }
           ]
+        },
+        {
+          "label": "Agroéquipement",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP5 Choix d'un équipement dans un contexte de transitions",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C5.1 Identifier les éléments d'un contexte professionnel préalablement à la réalisation d'une opération culturale",
+                "C5.2 Raisonner le choix d'équipements pour une opération culturale en prenant en compte les transitions"
+              ]
+            },
+            {
+              "label": "MP6 Organisation des chantiers d'agroéquipement",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C6.1 Préparer un chantier",
+                "C6.2 Réaliser le suivi d'un chantier"
+              ]
+            },
+            {
+              "label": "MP7 Caractérisation des technologies et de leurs évolutions dans les agroéquipements",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C7.1 Caractériser les technologies utilisées dans les équipements mobilisables sur le chantier",
+                "C7.2 Raisonner le choix des technologies dans un contexte de transitions"
+              ]
+            },
+            {
+              "label": "MP8 Mise en œuvre des équipements en sécurité",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C8.1 Conduire un automoteur en sécurité",
+                "C8.2 Mettre en œuvre un équipement lors de travaux mécanisés"
+              ]
+            },
+            {
+              "label": "MP9 Réalisation des opérations de maintenance",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C9.1 Réaliser un diagnostic",
+                "C9.2 Réaliser des opérations de maintenance courante"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C10 S'adapter à des enjeux professionnels particuliers",
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Aménagements paysagers",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Dimensions écologiques, économiques et culturelles des aménagements paysagers",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Déterminer les facteurs participant à la préservation des ressources lors de la réalisation d'un chantier",
+                "Déterminer les facteurs participant à la restauration de l'environnement d'un chantier",
+                "Identifier les déterminants économiques, juridiques et humains des aménagements paysagers",
+                "Caractériser les aménagements paysagers de l'échelle du jardin à celle du paysage"
+              ]
+            },
+            {
+              "label": "MP2 Dimensions organisationnelles et économiques des chantiers d'aménagement paysager",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les éléments du contexte qui influencent l'organisation du chantier",
+                "Présenter et planifier les opérations techniques du chantier",
+                "Organiser le travail d'une équipe restreinte sur les opérations d'aménagement paysager",
+                "Formuler des éléments de diagnostic sur la conduite d'un chantier dans une perspective de développement durable"
+              ]
+            },
+            {
+              "label": "MP3 Mise en place et entretien de la végétation des aménagements paysagers",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Mobiliser la connaissance des végétaux dans les pratiques professionnelles",
+                "Mobiliser dans les pratiques professionnelles la connaissance de la faune des aménagements paysagers",
+                "Maîtriser les techniques d'installation des végétaux et de la végétation",
+                "Maîtriser les techniques d'entretien des végétaux et de la végétation",
+                "Mettre en œuvre le matériel nécessaire aux travaux d'installation et/ou d'entretien"
+              ]
+            },
+            {
+              "label": "MP4 Mise en place et entretien des infrastructures et des constructions des aménagements paysagers",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Appliquer les techniques topographiques et graphiques nécessaires à la réalisation des aménagements",
+                "Raisonner et réaliser des travaux de terrassement",
+                "Conduire et réaliser les travaux de mise en place des constructions et infrastructures paysagères",
+                "Conduire et réaliser les opérations de maintenance des infrastructures paysagères"
+              ]
+            },
+            {
+              "label": "MP5 Choix, préparation à la mise en œuvre et maintenance des équipements utilisés pour les aménagements paysagers",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Choisir les matériels et équipements adaptés pour des chantiers d'aménagement paysager",
+                "Préparer les matériels et équipements en vue de leurs mises en œuvre en toute sécurité jusqu'à l'autonomie",
+                "Réaliser des opérations de maintenance de premier et second niveau"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Conduite d'activités d'élevage et d'hébergement dans le secteur canin-félin",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP5 Choix techniques de conduite d'élevage et d'hébergement dans un contexte de transitions",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C5.1 Diagnostiquer le fonctionnement technique d'une structure d'élevage et/ou d'hébergement",
+                "C5.2 Élaborer un scénario d'évolutions techniques dans un contexte de transitions"
+              ]
+            },
+            {
+              "label": "MP6 Fonctionnement de l'entreprise d'élevage ou d'hébergement du secteur canin - félin",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C6.1 Réaliser des activités de gestion administrative et budgétaire de l'entreprise",
+                "C6.2 Organiser son travail"
+              ]
+            },
+            {
+              "label": "MP7 Conduite technique de l'élevage canin - félin et de la structure d'hébergement",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C7.1 Réaliser des travaux d'alimentation et des soins courants aux animaux",
+                "C7.2 Réaliser des travaux de conduite de la reproduction et des soins aux chiots ou aux chatons"
+              ]
+            },
+            {
+              "label": "MP8 Éducation des animaux",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C8.1 Réaliser des activités de développement comportemental du chiot ou du chaton",
+                "C8.2 Réaliser des activités d'épanouissement et de socialisation des chiens et chats"
+              ]
+            },
+            {
+              "label": "MP9 Commercialisation des animaux de l'entreprise et des services associés",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C9.1 Promouvoir l'entreprise et ses activités",
+                "C9.2 Conseiller le client dans son projet d'acquisition d'un animal"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C10 S'adapter à des enjeux professionnels particuliers",
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Conduite de productions aquacoles",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP5 Enjeux agro-écologiques et choix techniques aquacoles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C5.1 Diagnostiquer les impacts de pratiques aquacoles sur les ressources naturelles communes d'un territoire",
+                "C5.2 Raisonner des choix techniques aquacoles dans différents itinéraires de transition agro-écologique"
+              ]
+            },
+            {
+              "label": "MP6 Organisation d'un chantier aquacole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C6.1 Préparer la réalisation des travaux d'un chantier de productions aquacoles",
+                "C6.2 Organiser les travaux liés aux processus de productions aquacoles"
+              ]
+            },
+            {
+              "label": "MP7 Conduite et gestion de processus de productions aquacoles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C7.1 Réaliser les travaux de productions aquacoles",
+                "C7.2 Réguler les conditions de milieu des productions aquacoles"
+              ]
+            },
+            {
+              "label": "MP8 Maintenance des équipements et des installations de productions aquacoles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C8.1 Réaliser les opérations de maintenance préventive d'une installation de productions aquacoles",
+                "C8.2 Réaliser les opérations de maintenance corrective d'une installation de productions aquacoles"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C9 S'adapter à des enjeux professionnels particuliers",
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Conduite de productions horticoles",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Organisation d'un chantier horticole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer le chantier dans le fonctionnement global de l'entreprise horticole",
+                "Prendre en compte la réglementation du travail dans l'organisation du chantier",
+                "Préparer la mise en route du chantier",
+                "Mettre en œuvre les étapes et le suivi du chantier",
+                "Proposer des améliorations de la conduite du chantier"
+              ]
+            },
+            {
+              "label": "MP2 Animation d'une équipe de travail",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Accueillir un ouvrier dans l'entreprise et dans l'équipe",
+                "Transmettre les consignes de travail et de sécurité en lien avec la situation de travail",
+                "Optimiser le travail de l'équipe",
+                "Mettre en place la régulation du travail de l'équipe",
+                "Mettre en place un climat relationnel propice au travail"
+              ]
+            },
+            {
+              "label": "MP3 Ressources naturelles communes et choix techniques",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les ressources naturelles communes dans le contexte de l'exploitation horticole",
+                "Mobiliser les ressources naturelles communes en lien avec le système de production ou de culture",
+                "Apprécier l'impact des choix techniques sur les ressources naturelles communes",
+                "Envisager des perspectives d'évolution des choix techniques à différentes échelles"
+              ]
+            },
+            {
+              "label": "MP4 Conduite de processus de productions horticoles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Pilotage de l'itinéraire technique : Adapter l'itinéraire technique",
+                "Pilotage de l'itinéraire technique : Évaluer l'itinéraire technique suivant différentes dimensions",
+                "Pilotage de l'itinéraire technique : Proposer des évolutions de l'itinéraire technique",
+                "Mise en œuvre de l'itinéraire technique : Travailler en sécurité",
+                "Mise en œuvre de l'itinéraire technique : Choisir les matériels, les installations et les équipements",
+                "Mise en œuvre de l'itinéraire technique : Sélectionner les végétaux dans un contexte de production",
+                "Mise en œuvre de l'itinéraire technique : Assurer les principales opérations techniques sur le végétal",
+                "Mise en œuvre de l'itinéraire technique : Assurer les principales opérations techniques sur l'environnement du végétal",
+                "Mise en œuvre de l'itinéraire technique : Assurer le remisage et la maintenance des matériels et équipements horticoles",
+                "Mise en œuvre de l'itinéraire technique : Assurer la récolte, la préparation de commande pour une mise en marché"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Conduite et gestion de l'entreprise agricole",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Pilotage de l'entreprise agricole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Caractériser le fonctionnement d'une entreprise agricole dans son territoire",
+                "Identifier des relations entre les productions",
+                "Détecter des points forts et des points faibles du fonctionnement de l'entreprise",
+                "Proposer des pistes d'évolution de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP2 Entreprise agricole, marchés et territoires",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer l'entreprise agricole dans l'environnement économique, règlementaire et social",
+                "Prendre en compte les dynamiques territoriales et collectives",
+                "Analyser les pratiques de valorisation, de diversification et de commercialisation de la production agricole"
+              ]
+            },
+            {
+              "label": "MP3 Gestion de l'entreprise agricole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Interpréter les documents comptables",
+                "Réaliser les diagnostics économique et financier",
+                "Raisonner une décision et un projet",
+                "Appréhender les modalités de la gestion du travail et des ressources humaines",
+                "Repérer les dimensions fiscale et juridique de l'entreprise",
+                "Prendre en compte l'organisation administrative de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP4 Gestion durable des ressources et agroécosystème",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les principaux enjeux liés aux agroécosystèmes",
+                "Mobiliser des ressources en liens avec les productions végétales",
+                "Support polyculture-élevage : Mobiliser des connaissances scientifiques et techniques relatives aux productions animales",
+                "Support grandes cultures : Mobiliser des ressources en liens avec les productions animales",
+                "Proposer des améliorations dans le fonctionnement d'un agroécosystème permettant une gestion durable de ressources communes"
+              ]
+            },
+            {
+              "label": "MP5 Conduite d'un processus de production",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Support polyculture-élevage : Conduire un processus de production végétale dans le cadre d'un système de culture",
+                "Support polyculture-élevage : Gérer un processus de production animale dans le cadre d'un système d'élevage",
+                "Support polyculture-élevage : Gérer les relations entre un processus de production végétale et processus de production animale",
+                "Support grandes cultures : Repérer les principales caractéristiques d'un système de culture",
+                "Support grandes cultures : Identifier des êtres vivants au sein d'un agroécosystème",
+                "Support grandes cultures : Réaliser des choix techniques dans le cadre d'un itinéraire technique",
+                "Support grandes cultures : Mettre en œuvre des opérations techniques",
+                "Support grandes cultures : Evaluer les performances d'un ITK en prenant en compte différentes dimensions de la durabilité"
+              ]
+            },
+            {
+              "label": "MP6 Choix, mise en œuvre et maintenance des agroéquipements dans un processus de production",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Choisir les équipements à mettre en œuvre dans une chaîne de mécanisation sur des critères de fonctionnalité et de performance",
+                "Mettre en œuvre les équipements dans une perspective d'optimisation de leurs performances techniques, économiques et sécuritaires",
+                "Réaliser des travaux de maintenance préventive et corrective de niveau 1 et 2 des équipements"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Conduite et gestion de l'entreprise hippique",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Pilotage de l'entreprise hippique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Comprendre le fonctionnement global d'une entreprise hippique dans son environnement",
+                "Formuler un diagnostic sur la conduite de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP2 La filière équine",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les principaux éléments constitutifs de la filière équine",
+                "Préciser l'importance sociale et économique des utilisations du cheval",
+                "Analyser le fonctionnement d'un secteur particulier de la filière"
+              ]
+            },
+            {
+              "label": "MP3 Gestion de l'entreprise hippique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les informations disponibles",
+                "Réaliser un diagnostic technico-économique et financier de l'entreprise hippique",
+                "Raisonner une décision",
+                "Prendre en compte les dimensions fiscales et juridiques nécessaires à la gestion",
+                "Identifier les aspects importants de la gestion des ressources humaines",
+                "Raisonner la mise en marché"
+              ]
+            },
+            {
+              "label": "MP4 Zootechnie - hippologie",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Présenter les caractéristiques biologiques et physiologiques des équidés, permettant de raisonner les choix techniques pour gérer une cavalerie",
+                "Présenter les caractéristiques biologiques, physiologiques et comportementales des équidés, permettant de raisonner le travail du cheval"
+              ]
+            },
+            {
+              "label": "MP5 Gestion d'une cavalerie et des surfaces en herbe associées",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Gérer une cavalerie dans le respect du bien-être animal",
+                "Gérer des surfaces prairiales destinées aux équidés dans un contexte de durabilité",
+                "Analyser les résultats technico-économiques et les impacts des activités"
+              ]
+            },
+            {
+              "label": "MP6 Travail du cheval",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Organiser et réaliser le travail des équidés de sport et de loisirs",
+                "Organiser et réaliser l'entraînement du cheval de course",
+                "Réaliser l'éducation d'un poulain"
+              ]
+            },
+            {
+              "label": "MP7 Choix et utilisation des équipements, bâtiments et installations associés à l'entreprise hippique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Raisonner le choix et l'entretien des bâtiments et des installations associées en fonction des activités et des objectifs de l'entreprise hippique",
+                "Raisonner le choix et l'utilisation des matériels"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Conduite et gestion de l'entreprise vitivinicole",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Entreprise et territoire",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Analyser un terroir viticole dans ses différentes dimensions",
+                "Caractériser le fonctionnement d'une entreprise vitivinicole dans son territoire",
+                "Détecter des points forts et des points faibles du fonctionnement de l'entreprise",
+                "Proposer des pistes d'évolutions de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP2 Environnement socio-économique et réglementaire de l'entreprise",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer l'entreprise vitivinicole dans l'environnement économique et réglementaire",
+                "Repérer les attentes sociétales vis-à-vis de la viticulture et des vins",
+                "Prendre en compte les dynamiques territoriales et collectives",
+                "Analyser des pratiques de valorisation, de diversification et de commercialisation de la production vitivinicole"
+              ]
+            },
+            {
+              "label": "MP3 Gestion de l'entreprise vitivinicole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Interpréter les documents comptables",
+                "Réaliser les diagnostics économique et financier",
+                "Raisonner une décision et un projet",
+                "Appréhender les modalités de la gestion du travail et des ressources humaines",
+                "Repérer les dimensions fiscale et juridique de l'entreprise",
+                "Prendre en compte l'organisation administrative de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP4 Conduite d'un processus viticole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Porter un jugement sur les états de la vigne et la production de raisins en relation avec les états du milieu",
+                "Organiser les principaux leviers permettant d'agir sur le fonctionnement d'un agroécosystème vigne",
+                "Proposer un itinéraire technique",
+                "Mettre en œuvre des opérations techniques au vignoble dans le cadre d'un itinéraire technique",
+                "Proposer des améliorations du fonctionnement du vignoble permettant une gestion durable de ressources communes"
+              ]
+            },
+            {
+              "label": "MP5 Conduite d'un processus vinicole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Expliquer les rôles œnologiques des principaux constituants du raisin et l'élaboration du vin",
+                "Organiser les principaux leviers permettant d'agir sur les propriétés d'un vin",
+                "Proposer un itinéraire d'élaboration d'un vin",
+                "Mettre en œuvre des opérations techniques en cave dans le cadre d'un processus de vinification",
+                "Proposer des améliorations permettant une gestion durable des ressources communes"
+              ]
+            },
+            {
+              "label": "MP6 Choix, mise en œuvre et maintenance des matériels vitivinicoles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Choisir les matériels vitivinicoles sur des critères de fonctionnalité et de performance",
+                "Utiliser les matériels dans une perspective d'optimisation de leurs performances techniques, économiques, sécuritaires et de leur impact environnemental",
+                "Raisonner les caractéristiques des bâtiments et équipements de stockage"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Forêt",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP5 Raisonnement des choix techniques",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C5.1 Identifier des enjeux d'interventions forestières",
+                "C5.2 Envisager des choix d'interventions forestières dans différents contextes"
+              ]
+            },
+            {
+              "label": "MP6 Organisation d'un chantier forestier",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C6.1 Préparer le travail pour un chantier forestier",
+                "C6.2 Réaliser le suivi d'un chantier forestier"
+              ]
+            },
+            {
+              "label": "MP7 Chantier d'exploitation forestière",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C7.1 Réaliser les travaux d'abattage manuel",
+                "C7.2 Réaliser les travaux de préparation de bois prêts à être transportés"
+              ]
+            },
+            {
+              "label": "MP8 Travaux d'amélioration des peuplements",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C8.1 Réaliser les travaux de mise en place des peuplements",
+                "C8.2 Réaliser les travaux d'amélioration des peuplements"
+              ]
+            },
+            {
+              "label": "MP9 Opérations de maintenance des équipements",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C9.1 Réaliser les opérations de maintenance préventive des tracteurs forestiers et de leurs équipements",
+                "C9.2 Réaliser les opérations de maintenance corrective des tracteurs forestiers et des matériels portatifs"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C10 S'adapter à des enjeux professionnels particuliers",
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Gestion des milieux naturels et de la faune",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP5 Raisonnement des choix techniques",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C5.1 Identifier les enjeux de gestion d'un site",
+                "C5.2 Envisager des choix de gestion des milieux naturels et de la faune"
+              ]
+            },
+            {
+              "label": "MP6 Organisation d'un chantier de génie écologique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C6.1 Opérationnaliser les interventions sur un site à partir d'une commande ou d'un diagnostic",
+                "C6.2 Réaliser un suivi de chantier de génie écologique"
+              ]
+            },
+            {
+              "label": "MP7 Chantiers de restauration des écosystèmes",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C7.1 Intervenir sur la végétation herbacée",
+                "C7.2 Intervenir sur la végétation ligneuse"
+              ]
+            },
+            {
+              "label": "MP8 Opérations d'aménagement des milieux naturels",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C8.1 Réaliser des travaux de reconnexion écologique",
+                "C8.2 Réaliser des ouvrages"
+              ]
+            },
+            {
+              "label": "MP9 Gestion, préservation de la faune et sensibilisation des publics",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C9.1 Réaliser des opérations de régulation de la faune",
+                "C9.2 Réaliser des opérations de préservation de la faune",
+                "C9.3 Réaliser des actions d'information sur les opérations de gestion de la faune"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C10 S'adapter à des enjeux professionnels particuliers",
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Laboratoire contrôle qualité",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Contexte socio-professionnel des laboratoires",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Caractériser le contexte socioprofessionnel des laboratoires et les différentes situations d'exercice du métier",
+                "Identifier les indicateurs technico-économiques de performance du laboratoire",
+                "Identifier les principales règles du droit social liées aux emplois en laboratoire"
+              ]
+            },
+            {
+              "label": "MP2 Organisation et fonctionnement du laboratoire",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Contribuer à l'organisation du laboratoire",
+                "Contribuer à la mise en place et au suivi de la démarche qualité",
+                "Réaliser une veille sur les méthodes, les techniques et appareillages",
+                "Communiquer en situation professionnelle"
+              ]
+            },
+            {
+              "label": "MP3 Place du contrôle et de l'analyse dans les différents secteurs professionnels",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les activités des différents secteurs",
+                "Dégager les besoins analytiques des différents secteurs"
+              ]
+            },
+            {
+              "label": "MP4 Buts, objets et méthodes de l'analyse",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les objectifs des analyses",
+                "Caractériser les méthodes d'analyse physico-chimiques, biochimiques, microbiologiques et biologiques",
+                "Raisonner le choix des méthodes"
+              ]
+            },
+            {
+              "label": "MP5 Le travail en laboratoire",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Raisonner les opérations d'analyse selon les instructions et modes opératoires fournis",
+                "Mettre en œuvre les analyses",
+                "Traiter les résultats"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Services aux personnes et animation dans les territoires",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP5 Les activités au service du lien social dans leur contexte territorial",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C5.1 Questionner une situation de service dans son contexte territorial",
+                "C5.2 Déterminer des possibilités d'interventions fondées sur les potentialités des personnes et du territoire"
+              ]
+            },
+            {
+              "label": "MP6 Organisation de ses interventions auprès de la personne et sur le territoire",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C6.1 Prévoir ses interventions au regard des attentes de la personne",
+                "C6.2 Réguler ses interventions au regard des attentes de la personne"
+              ]
+            },
+            {
+              "label": "MP7 Accompagnement personnalisé dans les actes essentiels de la vie quotidienne",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C7.1 Intervenir en soutien auprès de la personne dans les actes essentiels de la vie quotidienne",
+                "C7.2 Créer des occasions d'interactions entre la personne et son environnement"
+              ]
+            },
+            {
+              "label": "MP8 Accompagnement de la personne au sein de son espace de vie",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C8.1 Adapter le cadre de vie de la personne",
+                "C8.2 Effectuer les démarches courantes relatives à la gestion du quotidien"
+              ]
+            },
+            {
+              "label": "MP9 Dynamisation d'un lieu de vie local",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C9.1 Définir une programmation d'activités et un aménagement spatial pour un lieu de vie local",
+                "C9.2 Conduire une activité auprès d'un groupe"
+              ]
+            },
+            {
+              "label": "MP10 Mise en œuvre d'actions vectrices de lien social ou de cohésion territoriale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C10.1 Questionner un projet de valorisation des ressources du territoire",
+                "C10.2 Opérationnaliser avec les personnes concernées une action intégrée à un projet local concerté"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "C11 S'adapter à des enjeux professionnels particuliers",
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Technicien conseil vente en alimentation (produits alimentaires et boissons)",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Étude opérationnelle du point de vente",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer le point de vente dans sa zone de chalandise",
+                "Analyser les statuts et attributions des personnels commerciaux en magasin",
+                "Contribuer à la politique commerciale du point de vente"
+              ]
+            },
+            {
+              "label": "MP2 Expertise conseil en produits alimentaires",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier la demande du client d'un point de vue technique",
+                "Proposer une solution technique adaptée, en lien avec la transition agro-écologique",
+                "Promouvoir une alimentation durable"
+              ]
+            },
+            {
+              "label": "MP3 Conduite de la vente",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter son attitude aux métiers de la vente",
+                "Accueillir et conseiller le client en libre-service assisté",
+                "Conduire une vente",
+                "Exercer des missions complémentaires dans le point de vente"
+              ]
+            },
+            {
+              "label": "MP4 Optimisation du fonctionnement du rayon",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Découvrir les espaces de vente physiques et virtuels",
+                "Assurer la gestion courante du rayon",
+                "Conduire une implantation ou une réimplantation d'un rayon",
+                "Mesurer la rentabilité du rayon"
+              ]
+            },
+            {
+              "label": "MP5 Qualité et sécurité des produits alimentaires",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Assurer la réception des produits alimentaires",
+                "Organiser la mise en rayon dans de bonnes conditions",
+                "Intervenir sur l'espace de vente pour une présentation valorisante, durable et sûre",
+                "Préparer les produits achetés par le client, dans le respect de l'hygiène et de la sécurité",
+                "Apprécier la qualité organoleptique et les perceptions sensorielles des aliments"
+              ]
+            },
+            {
+              "label": "MP6 Animation commerciale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Proposer des actions pour enrichir l'expérience client",
+                "Mettre en œuvre une dégustation",
+                "Conduire une animation commerciale"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Technicien conseil vente en animalerie",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Connaissances scientifiques et technologiques liées à l'animal, son milieu et l'environnement",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Acquérir et consolider les savoirs et les savoir-faire biologiques et écologiques nécessaires à la mise en œuvre raisonnée des techniques animalières, dans le respect du bien-être animal et de l'environnement",
+                "Acquérir les savoirs en physique-chimie nécessaires aux techniques animalières"
+              ]
+            },
+            {
+              "label": "MP2 Mercatique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Présenter le marché et la démarche mercatique de l'entreprise",
+                "Identifier la demande",
+                "Contribuer à la mise en œuvre de l'offre"
+              ]
+            },
+            {
+              "label": "MP3 L'entreprise dans son environnement",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer l'entreprise dans son environnement",
+                "S'intégrer dans la vie de l'entreprise",
+                "Décrire le fonctionnement de l'organisation"
+              ]
+            },
+            {
+              "label": "MP4 Gestion commerciale d'un espace de vente",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Maîtriser la gestion des approvisionnements du rayon",
+                "Utiliser des outils de gestion commerciale au sein d'un rayon ou d'un univers",
+                "Maîtriser les documents commerciaux",
+                "Organiser le travail au sein du rayon"
+              ]
+            },
+            {
+              "label": "MP5 Techniques de vente",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Mettre en œuvre la négociation commerciale",
+                "Animer le point de vente",
+                "Maîtriser le marchandisage"
+              ]
+            },
+            {
+              "label": "MP6 Techniques animalières",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Approfondir les connaissances relatives aux espèces animales et végétales commercialisées",
+                "Prendre en charge les opérations d'approvisionnement, de réception, d'entretien et de suivi du rayon",
+                "Approfondir les connaissances sur les équipements, matériels, produits, accessoires et leur utilisation"
+              ]
+            },
+            {
+              "label": "MP7 Cadre réglementaire de la vente en animalerie",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les objectifs et l'organisation de la réglementation de la protection animale",
+                "Mettre en œuvre les démarches administratives relatives à l'activité"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Technicien conseil vente univers jardinerie",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Étude opérationnelle du point de vente",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer le point de vente dans sa zone de chalandise",
+                "Analyser les statuts et attributions des personnels commerciaux en magasin",
+                "Contribuer à la politique commerciale du point de vente"
+              ]
+            },
+            {
+              "label": "MP2 Expertise conseil en produits de jardin",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Établir un diagnostic technique de la demande du client",
+                "Proposer une réponse technique adaptée à la demande du client",
+                "Accompagner le client dans l'aboutissement de son projet avec une démarche écocitoyenne"
+              ]
+            },
+            {
+              "label": "MP3 Conduite de la vente",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter son attitude aux métiers de la vente",
+                "Accueillir et conseiller le client en libre-service assisté",
+                "Conduire une vente",
+                "Exercer des missions complémentaires dans le point de vente"
+              ]
+            },
+            {
+              "label": "MP4 Optimisation du fonctionnement du rayon",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Découvrir les espaces de vente physiques et virtuels",
+                "Assurer la gestion courante du rayon",
+                "Conduire une implantation ou une réimplantation d'un rayon",
+                "Mesurer la rentabilité du rayon"
+              ]
+            },
+            {
+              "label": "MP5 Entretien et valorisation des végétaux sur le lieu de vente",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Assurer la réception des végétaux",
+                "Organiser la mise en rayon du végétal dans des conditions optimales",
+                "Intervenir sur les végétaux afin de maintenir une présentation valorisante dans un contexte de durabilité",
+                "Préparer les végétaux achetés par un client"
+              ]
+            },
+            {
+              "label": "MP6 Animation commerciale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Proposition d'actions pour enrichir l'expérience client",
+                "Conduite d'une animation commerciale"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "S'adapter à des enjeux professionnels particuliers",
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Technicien en expérimentation animale",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Caractéristiques du fonctionnement de l'organisation et du secteur de l'expérimentation animale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer l'organisation dans le secteur à différentes échelles",
+                "Décrire le fonctionnement socio-professionnel de l'organisation",
+                "Replacer l'organisation dans le cadre social et réglementaire"
+              ]
+            },
+            {
+              "label": "MP2 Fonctionnement et gestion de l'unité animale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Analyser le facteur travail et appliquer la réglementation",
+                "Utiliser les outils de gestion des approvisionnements",
+                "Assurer la traçabilité",
+                "Connaître les principaux indicateurs de gestion"
+              ]
+            },
+            {
+              "label": "MP3 Connaissances scientifiques et technologiques liées à l'animal et à son environnement",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Savoirs biologiques utiles au fonctionnement raisonné de l'unité animale, dans le respect du bien-être animal",
+                "Savoirs physico-chimiques utiles au fonctionnement raisonné de l'unité animale"
+              ]
+            },
+            {
+              "label": "MP4 Zootechnie générale et comparée",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Alimentation et rationnement des principales espèces utilisées",
+                "Reproduction des principales espèces utilisées",
+                "Bases de génétique",
+                "Enjeux sanitaires"
+              ]
+            },
+            {
+              "label": "MP5 Mise en œuvre d'une étude expérimentale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Textes réglementaires de l'expérimentation animale",
+                "Champ de l'expérimentation animale",
+                "Interventions sous la direction du titulaire d'une autorisation d'expérimenter"
+              ]
+            },
+            {
+              "label": "MP6 Maintenance des animaux et conduite d'élevage dans l'unité animale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Organiser le transport des animaux selon la réglementation",
+                "Gérer la mise en place des animaux",
+                "Assurer la maintenance des animaux",
+                "Conduire la reproduction et l'élevage des jeunes"
+              ]
+            },
+            {
+              "label": "MP7 Prophylaxie dans l'unité animale et fonctionnalité",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Présenter les statuts sanitaires et les zones de confinement",
+                "Présenter l'organisation générale et les circuits de l'unité",
+                "Mettre en œuvre en sécurité les opérations de prophylaxie hygiénique et sanitaire",
+                "Assurer la maintenance du matériel, des équipements et des locaux"
+              ]
+            },
+            {
+              "label": "MAP Module d'adaptation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter la formation au territoire et au contexte de l'établissement",
+                "Ouvrir la formation à des domaines reflétant la diversité des activités du secteur"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -3854,6 +5930,516 @@
               "sequences": [
                 "Adapter son langage et son comportement aux situations de communication",
                 "Intégrer les normes et cadres de références propres à un collectif"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Agricultures des régions chaudes",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Insertion du salarié dans l'entreprise",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les règles de fonctionnement d'une structure",
+                "Caractériser les entreprises pourvoyeuses d'emplois",
+                "Repérer les éléments du contrat de travail et identifier les éléments du salaire",
+                "Se projeter dans le monde du travail",
+                "Identifier les caractéristiques d'un emploi de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP2 Maintenance des matériels, équipements, installations et bâtiments",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Acquérir des bases technologiques et réglementaires afin de pouvoir assurer la maintenance en sécurité des matériels, équipements, installations et bâtiments",
+                "Acquérir expérimentalement des repères scientifiques nécessaires à la réalisation des opérations de maintenance",
+                "Participer aux travaux de maintenance conditionnelle des matériels, installations et bâtiments"
+              ]
+            },
+            {
+              "label": "MP3 Techniques et pratiques professionnelles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Productions animales : Identifier les composantes et le fonctionnement du processus de production",
+                "Productions animales : Réaliser, à partir de consignes, des opérations de conduite de l'élevage, en toute sécurité, en respectant le bien-être animal",
+                "Productions animales : Mettre en œuvre pour assurer l'alimentation des animaux, des productions végétales associées, en toute sécurité, dans un contexte de transition agroécologique",
+                "Productions végétales (dont horticoles) : Identifier les composantes du milieu cultivé et les facteurs techniques de production",
+                "Productions végétales (dont horticoles) : Réaliser, à partir de consignes, les opérations culturales",
+                "Productions végétales (dont horticoles) : Réaliser, à partir de consignes, des opérations de récolte et de conditionnement"
+              ]
+            },
+            {
+              "label": "MIP Module d'initiative professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Découvrir et réaliser des activités à partir de situations locales spécifiques et diversifiées",
+                "Support Productions aquacoles",
+                "Support Fabrication de produits alimentaires",
+                "Support Hébergement touristique et vente de produits locaux",
+                "Support Entretien des espaces",
+                "Support Apiculture"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Jardinier-paysagiste",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Insertion du salarié dans l'entreprise",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les règles de fonctionnement d'une structure",
+                "Caractériser les entreprises pourvoyeuses d'emplois",
+                "Repérer les éléments du contrat de travail et identifier les éléments du salaire",
+                "Se projeter dans le monde du travail",
+                "Identifier les caractéristiques d'un emploi de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP2 Maintenance des matériels",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Acquérir des bases technologiques et réglementaires afin de pouvoir mettre en œuvre les matériels et assurer leur maintenance en sécurité",
+                "Acquérir expérimentalement des repères scientifiques nécessaires à la réalisation des opérations de maintenance",
+                "Participer aux travaux de maintenance conditionnelle des matériels"
+              ]
+            },
+            {
+              "label": "MP3 Mise en place d'aménagements paysagers",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Replacer les activités d'aménagement dans un contexte agro-écologique",
+                "Réaliser en sécurité, à partir de consignes, des opérations de mise en place de végétaux",
+                "Mettre en œuvre en sécurité, à partir de consignes, des réalisations paysagères"
+              ]
+            },
+            {
+              "label": "MP4 Travaux d'entretiens paysagers",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Réaliser en sécurité, à partir de consignes, les tâches d'un chantier d'entretien de végétaux",
+                "Réaliser en sécurité l'entretien et la maintenance des infrastructures paysagères"
+              ]
+            },
+            {
+              "label": "MIP Module d'initiative professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Découvrir et réaliser des activités à partir de situations locales spécifiques et diversifiées"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Lad-cavalier d'entraînement",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Insertion du salarié dans l'entreprise",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les règles de fonctionnement d'une structure",
+                "Caractériser les entreprises pourvoyeuses d'emplois",
+                "Repérer les éléments du contrat de travail et identifier les éléments du salaire",
+                "Se projeter dans le monde du travail",
+                "Identifier les caractéristiques d'un emploi de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP2 Maintenance des matériels, équipements, installations et bâtiments spécifiques aux chevaux",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Acquérir des bases technologiques et réglementaires afin de pouvoir assurer la maintenance en sécurité des matériels, équipements, installations et bâtiments",
+                "Acquérir expérimentalement des repères scientifiques nécessaires à la réalisation des opérations de maintenance",
+                "Participer aux travaux de maintenance conditionnelle des matériels, installations et bâtiments",
+                "Réaliser les opérations de maintenance sur les équipements spécifiques aux chevaux (sellerie…)",
+                "Utiliser un tracteur et les machines associées dans le but de satisfaire aux activités en lien avec les chevaux en sécurité à partir de consignes"
+              ]
+            },
+            {
+              "label": "MP3 Techniques et pratiques professionnelles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Acquérir des connaissances générales sur le cheval permettant de justifier les techniques mises en œuvre",
+                "Effectuer les soins quotidiens aux chevaux en organisant son travail, en respectant les règles de sécurité et en prenant en compte le bien-être animal",
+                "Expliquer sommairement les mécanismes fondamentaux de la nutrition et de la respiration des équidés et présenter succinctement la morphologie et la structure osseuse et musculaire",
+                "Décrire les principales règles d'hygiène pour préserver la santé du cavalier d'entraînement dans le cadre de l'exercice de sa profession"
+              ]
+            },
+            {
+              "label": "MP4 Entraînement des équidés",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Effectuer les différentes activités d'entraînement des chevaux en organisant son travail, en respectant les règles de sécurité et en prenant en compte le bien-être animal",
+                "Participer au transport des équidés en organisant son travail, en respectant les règles de sécurité et en prenant en compte le bien-être animal"
+              ]
+            },
+            {
+              "label": "MIP Module d'initiative professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Découvrir et réaliser des activités à partir de situations locales spécifiques et diversifiées"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Maréchal-ferrant",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Insertion du salarié dans l'entreprise",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les règles de fonctionnement d'une structure",
+                "Caractériser les entreprises pourvoyeuses d'emplois",
+                "Repérer les éléments du contrat de travail et identifier les éléments du salaire",
+                "Se projeter dans le monde du travail",
+                "Identifier les caractéristiques d'un emploi de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP2 Organiser l'atelier de maréchalerie",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Réaliser des opérations de maintenance conditionnelle des outils, des équipements et de l'atelier",
+                "Mettre en œuvre les activités comptables et commerciales liées à l'activité de maréchalerie"
+              ]
+            },
+            {
+              "label": "MP3 Réaliser les interventions sur les équidés",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Prendre en compte des aspects de connaissances générales sur le cheval dans les pratiques professionnelles",
+                "Prendre en compte les caractéristiques des pieds des équidés dans la mise en œuvre des techniques de parage et de ferrure",
+                "Acquérir les bases du parage et de sa mise en œuvre"
+              ]
+            },
+            {
+              "label": "MP4 Réaliser les travaux de maréchalerie",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Maîtriser les techniques de la forge en respectant les règles de sécurité",
+                "Utiliser les différents types de forges",
+                "Maîtriser les techniques de ferrage en respectant les règles de sécurité et le bien-être du cheval",
+                "Prendre en compte les problèmes d'hygiène et de sécurité dans l'exercice de l'activité professionnelle"
+              ]
+            },
+            {
+              "label": "MIP Module d'initiative professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Découvrir et réaliser des activités à partir de situations locales spécifiques et diversifiées"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Métiers de l'agriculture",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Insertion du salarié dans l'entreprise",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les règles de fonctionnement d'une structure",
+                "Caractériser les entreprises pourvoyeuses d'emplois",
+                "Repérer les éléments du contrat de travail et identifier les éléments du salaire",
+                "Se projeter dans le monde du travail",
+                "Identifier les caractéristiques d'un emploi de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP2 Maintenance des matériels, équipements, installations et bâtiments",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Acquérir des bases technologiques et réglementaires afin de pouvoir assurer la maintenance en sécurité des matériels, équipements, installations et bâtiments",
+                "Acquérir expérimentalement des repères scientifiques nécessaires à la réalisation des opérations de maintenance",
+                "Participer aux travaux de maintenance conditionnelle des matériels, installations et bâtiments"
+              ]
+            },
+            {
+              "label": "MP31 Équins (élevage et/ou détention)",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Présenter les composantes et le fonctionnement du processus de production",
+                "Acquérir des connaissances générales sur le cheval qui justifient les techniques utilisées",
+                "Réaliser la conduite de l'élevage à partir de consignes, en sécurité, dans le respect du bien-être animal et de la transition agro-écologique",
+                "Participer à la conduite des surfaces fourragères, des cultures associées et des surfaces non productives"
+              ]
+            },
+            {
+              "label": "MP32 Porcs ou aviculture",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Présenter les composantes et le fonctionnement du processus de production",
+                "Réaliser la conduite de l'élevage à partir de consignes, en sécurité, dans le respect du bien-être animal et de la transition agro-écologique",
+                "Participer aux travaux de conduite des surfaces associées à l'élevage"
+              ]
+            },
+            {
+              "label": "MP33 Ruminants (bovins, ovins et/ou caprins)",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Présenter les composantes et le fonctionnement du processus de production",
+                "Réaliser la conduite de l'élevage à partir de consignes, en sécurité, dans le respect du bien-être animal et de la transition agro-écologique",
+                "Participer à la conduite des cultures pour l'alimentation des animaux"
+              ]
+            },
+            {
+              "label": "MP34 Arboriculture",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Replacer l'activité de production dans un contexte de transition agro-écologique",
+                "Réaliser, à partir de consignes, les opérations d'implantation et de production en verger, manuelles ou mécanisées",
+                "Réaliser, à partir de consignes, les opérations de récolte, de transport et de conditionnement, manuelles ou mécanisées"
+              ]
+            },
+            {
+              "label": "MP35 Grandes cultures",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Replacer l'activité de production dans un contexte de transition agro-écologique",
+                "Réaliser, à partir de consignes, les opérations culturales de l'implantation à la récolte",
+                "Réaliser, à partir de consignes, les opérations mécanisées de récolte, de transport et de stockage"
+              ]
+            },
+            {
+              "label": "MP36 Horticulture (productions florales, légumières et pépinières)",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Replacer l'activité de production dans un contexte de transition agro-écologique",
+                "Réaliser, à partir de consignes, les opérations culturales manuelles ou mécanisées de l'implantation à la récolte",
+                "Réaliser, à partir de consignes, les opérations de récolte et de stockage, manuelles ou mécanisées"
+              ]
+            },
+            {
+              "label": "MP37 Viticulture",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Replacer l'activité de production dans un contexte de transition agro-écologique",
+                "Réaliser, à partir de consignes, les opérations d'implantation et de production de la vigne, manuelles ou mécanisées",
+                "Réaliser, à partir de consignes, les opérations de récolte et de transport, manuelles ou mécanisées"
+              ]
+            },
+            {
+              "label": "MIP Module d'initiative professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Découvrir et réaliser des activités à partir de situations locales spécifiques et diversifiées",
+                "Support différent du MP3 choisi (un des supports MP31 à MP37, aquaculture, pastoralisme, entretien des espaces, valorisation du cheval…)",
+                "MIP Aquaculture : Présenter les principales espèces aquacoles produites et leur milieu de production",
+                "MIP Aquaculture : Décrire le fonctionnement du processus de production et ses enjeux",
+                "MIP Aquaculture : Réaliser, à partir de consignes, les opérations de conduite de l'élevage aquacole"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Opérateur en industries agroalimentaires",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "UCP1 Organiser le poste de travail en fonction de l'ordre de fabrication",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Préparer le matériel",
+                "Préparer les matières premières et les emballages"
+              ]
+            },
+            {
+              "label": "UCP2 Conduire en sécurité des machines ou des installations (option Conduite de machines)",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Opérations de fabrication et de conditionnement automatisées ou mécanisées"
+              ]
+            },
+            {
+              "label": "UCP2 Réaliser en sécurité des opérations de fabrication et de conditionnement (option Transformation de produits alimentaires)",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Opérations de fabrication",
+                "Opérations de conditionnement"
+              ]
+            },
+            {
+              "label": "UCP3 Assurer l'hygiène et la qualité sur le poste de travail",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Procédures d'hygiène des locaux, des matériels et des personnes",
+                "Contrôle qualité du produit"
+              ]
+            },
+            {
+              "label": "UCARE Unité capitalisable d'adaptation régionale ou à l'emploi",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Contenu défini par le centre de formation"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Palefrenier soigneur",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Insertion du salarié dans l'entreprise",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les règles de fonctionnement d'une structure",
+                "Caractériser les entreprises pourvoyeuses d'emplois",
+                "Repérer les éléments du contrat de travail et identifier les éléments du salaire",
+                "Se projeter dans le monde du travail",
+                "Identifier les caractéristiques d'un emploi de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP2 Maintenance des matériels, équipements, installations et bâtiments spécifiques aux chevaux",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Acquérir des bases technologiques et réglementaires afin de pouvoir assurer la maintenance en sécurité des matériels, équipements, installations et bâtiments",
+                "Acquérir expérimentalement des repères scientifiques nécessaires à la réalisation des opérations de maintenance",
+                "Participer aux travaux de maintenance conditionnelle des matériels, installations et bâtiments",
+                "Réaliser les opérations de maintenance sur les équipements spécifiques aux chevaux",
+                "Participer à l'entretien des abords",
+                "Utiliser un tracteur et les outils associés"
+              ]
+            },
+            {
+              "label": "MP3 Travail du cheval",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Effectuer les différentes activités de travail des chevaux",
+                "Participer à la préparation des équidés pour une vente, une manifestation, une épreuve, et à leur transport"
+              ]
+            },
+            {
+              "label": "MP4 Techniques professionnelles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Acquérir des connaissances générales sur le cheval",
+                "Effectuer les soins quotidiens aux chevaux",
+                "Décrire les principales règles d'hygiène pour préserver la santé du soigneur"
+              ]
+            },
+            {
+              "label": "MIP Module d'initiative professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Découvrir et réaliser des activités à partir de situations locales spécifiques et diversifiées"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Services aux personnes et vente en espace rural",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Insertion de l'employé dans la structure",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les règles de fonctionnement d'une structure",
+                "Caractériser les structures pourvoyeuses d'emplois",
+                "Repérer les éléments du contrat de travail et identifier les éléments du salaire",
+                "Se projeter dans le monde du travail",
+                "Identifier les caractéristiques d'un emploi de la structure"
+              ]
+            },
+            {
+              "label": "MP2 Communication interpersonnelle en situation professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Caractériser les principaux publics des services",
+                "Mettre en œuvre des techniques de communication adaptées aux différents publics et situations professionnelles",
+                "Mettre en œuvre des activités favorisant le maintien ou le développement du lien social",
+                "Communiquer à l'ère du numérique"
+              ]
+            },
+            {
+              "label": "MP3 Techniques des services à la personne",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Réaliser des actes de la vie quotidienne dans le domaine de la restauration et de l'entretien des locaux",
+                "Réaliser des actes de la vie quotidienne visant au développement et au maintien de l'autonomie de la personne dans une perspective d'hygiène et de sécurité"
+              ]
+            },
+            {
+              "label": "MP4 Techniques et pratiques professionnelles commerciales",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer le point de vente dans le système commercial",
+                "Approvisionner le point de vente",
+                "Maintenir le rayon en état marchand",
+                "Accompagner le client dans son acte d'achat"
+              ]
+            },
+            {
+              "label": "MIP Module d'initiative professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Découvrir et réaliser des activités à partir de situations locales spécifiques et diversifiées"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Travaux forestiers",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "MP1 Insertion du salarié dans l'entreprise",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Identifier les règles de fonctionnement d'une structure",
+                "Caractériser les entreprises pourvoyeuses d'emplois",
+                "Repérer les éléments du contrat de travail et identifier les éléments du salaire",
+                "Se projeter dans le monde du travail",
+                "Identifier les caractéristiques d'un emploi de l'entreprise"
+              ]
+            },
+            {
+              "label": "MP2 Maintenance des matériels forestiers",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Acquérir des bases technologiques et réglementaires afin de pouvoir mettre en œuvre les matériels et assurer la maintenance en sécurité",
+                "Acquérir expérimentalement des repères scientifiques nécessaires à la réalisation des opérations de maintenance",
+                "Participer aux travaux de maintenance conditionnelle des matériels"
+              ]
+            },
+            {
+              "label": "MP3 Travaux de bûcheronnage manuel",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Préparer des chantiers de bûcheronnage",
+                "Mettre en œuvre les matériels forestiers nécessaires aux travaux de bûcheronnage, dans le respect des règles de sécurité",
+                "Réaliser des travaux d'abattage",
+                "Réaliser des travaux de façonnage",
+                "Gérer des produits issus de l'exploitation",
+                "Travailler en sécurité",
+                "Réagir à une situation imprévue"
+              ]
+            },
+            {
+              "label": "MP4 Travaux d'amélioration des milieux forestiers et de renouvellement des peuplements forestiers",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Préparer des chantiers d'amélioration des milieux forestiers et de renouvellement des peuplements",
+                "Réaliser les travaux d'amélioration des milieux forestiers",
+                "Réaliser des travaux de renouvellement des peuplements forestiers",
+                "Réagir à une situation imprévue"
+              ]
+            },
+            {
+              "label": "MIP Module d'initiative professionnelle",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Découvrir et réaliser des activités à partir de situations locales spécifiques et diversifiées"
               ]
             }
           ]
@@ -4126,7 +6712,12 @@
               "label": "Enseignements professionnels de la famille de métiers (seconde)",
               "image": "genericSubjectIcon",
               "sequences": [
-                "À compléter (intitulés officiels non trouvés)"
+                "Mécanique navale au niveau mécanicien 250 kW",
+                "Électricité au niveau mécanicien 250 kW",
+                "Navigation au niveau matelot",
+                "Techniques de pont et de pêche au niveau matelot (matelotage et ramendage)",
+                "Exploitation du navire au niveau matelot",
+                "Réglementation des activités maritimes et développement durable au niveau appui"
               ]
             }
           ],
@@ -5369,19 +7960,6 @@
               ]
             },
             {
-              "label": "Bac pro Services aux personnes et animation dans les territoires (SAPAT, ex Services aux personnes et aux territoires)",
-              "image": "genericSubjectIcon",
-              "sequences": [
-                "Raisonner des choix d'intervention au service du lien social et de la qualité de vie individuelle et collective",
-                "Organiser ses interventions auprès de la personne et sur le territoire",
-                "Accompagner la personne dans ses activités quotidiennes",
-                "Accompagner la personne dans l'organisation de son quotidien",
-                "Animer un lieu de rencontres et d'échanges",
-                "Mettre en œuvre des initiatives locales vectrices de lien social ou de cohésion territoriale",
-                "S'adapter à des enjeux professionnels particuliers"
-              ]
-            },
-            {
               "label": "Bac pro Technicien constructeur bois",
               "image": "genericSubjectIcon",
               "sequences": [
@@ -5398,20 +7976,6 @@
               "sequences": [
                 "Réalisation d'appareillage : pratiques professionnelles",
                 "Communiquer et travailler en équipe dans le respect de la politique QHSE"
-              ]
-            },
-            {
-              "label": "Bac pro Technicien en expérimentation animale",
-              "image": "genericSubjectIcon",
-              "sequences": [
-                "Caractéristiques du fonctionnement de l'organisation et du secteur de l'expérimentation animale",
-                "Fonctionnement et gestion de l'unité animale",
-                "Connaissances scientifiques et technologiques liées à l'animal et à son environnement",
-                "Zootechnie générale et comparée",
-                "Mise en œuvre d'une étude expérimentale",
-                "Maintenance des animaux et conduite d'élevage dans l'unité animale",
-                "Prophylaxie dans l'unité animale et fonctionnalité",
-                "Module d'adaptation professionnelle"
               ]
             },
             {
@@ -6563,19 +9127,6 @@
               ]
             },
             {
-              "label": "Bac pro Services aux personnes et animation dans les territoires (SAPAT, ex Services aux personnes et aux territoires)",
-              "image": "genericSubjectIcon",
-              "sequences": [
-                "Raisonner des choix d'intervention au service du lien social et de la qualité de vie individuelle et collective",
-                "Organiser ses interventions auprès de la personne et sur le territoire",
-                "Accompagner la personne dans ses activités quotidiennes",
-                "Accompagner la personne dans l'organisation de son quotidien",
-                "Animer un lieu de rencontres et d'échanges",
-                "Mettre en œuvre des initiatives locales vectrices de lien social ou de cohésion territoriale",
-                "S'adapter à des enjeux professionnels particuliers"
-              ]
-            },
-            {
               "label": "Bac pro Technicien constructeur bois",
               "image": "genericSubjectIcon",
               "sequences": [
@@ -6592,20 +9143,6 @@
               "sequences": [
                 "Réalisation d'appareillage : pratiques professionnelles",
                 "Communiquer et travailler en équipe dans le respect de la politique QHSE"
-              ]
-            },
-            {
-              "label": "Bac pro Technicien en expérimentation animale",
-              "image": "genericSubjectIcon",
-              "sequences": [
-                "Caractéristiques du fonctionnement de l'organisation et du secteur de l'expérimentation animale",
-                "Fonctionnement et gestion de l'unité animale",
-                "Connaissances scientifiques et technologiques liées à l'animal et à son environnement",
-                "Zootechnie générale et comparée",
-                "Mise en œuvre d'une étude expérimentale",
-                "Maintenance des animaux et conduite d'élevage dans l'unité animale",
-                "Prophylaxie dans l'unité animale et fonctionnalité",
-                "Module d'adaptation professionnelle"
               ]
             },
             {
