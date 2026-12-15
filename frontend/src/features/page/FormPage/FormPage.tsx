@@ -16,6 +16,8 @@ import { ButtonGroup } from '~/components/ButtonGroup';
 import { CancelModal } from '~/components/CancelModal';
 import { Toggle } from '~/components/Toggle';
 import { MAX_TITLE_LENGTH } from '~/config/constants';
+import { ExercicesCommitModal } from '~/features/exercices/ExercicesCommitModal';
+import { useExercicesEditSession } from '~/features/exercices/useExercicesEditSession';
 import { useExercicesExtensions } from '~/features/exercices/useExercicesExtensions';
 import { useFormPage } from '~/hooks';
 import { useCancelPage } from '~/hooks/useCancelPage';
@@ -31,7 +33,14 @@ export const FormPage = ({ page }: { page?: Page }) => {
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
   const { wikiId } = useParams();
-  const extensions = useExercicesExtensions(wikiId!);
+  // Exercise changes stay drafts until the page is saved (committed by the route action)
+  // or its edition cancelled (discarded here).
+  const exercices = useExercicesEditSession();
+  const extensions = useExercicesExtensions(
+    wikiId!,
+    'page',
+    exercices.listeners,
+  );
 
   // fix #WB2-2155: using useNagivation hook from react-router-dom to know the form submitting state
   // because react-router-dom submit function does not wait for router action to finish
@@ -47,7 +56,7 @@ export const FormPage = ({ page }: { page?: Page }) => {
     onSubmit,
     disableToggle,
     control,
-    isDirty,
+    isDirty: isFormDirty,
     isValid,
     isManager,
     PAGE_LABEL,
@@ -57,8 +66,15 @@ export const FormPage = ({ page }: { page?: Page }) => {
 
   const isToggleDisabled = disableToggle();
 
-  const { handleOnButtonCancel, handleClosePage, isBlocked, blocker } =
-    useCancelPage(isDirty, page);
+  // an exercise-only change is a change of the page: it asks before leaving, and is saved
+  const isDirty = isFormDirty || exercices.hasChanges;
+
+  const {
+    handleOnButtonCancel,
+    handleClosePage,
+    handleConfirmLeave,
+    isBlocked,
+  } = useCancelPage(isDirty, page, exercices.discard);
 
   return (
     <div className="ms-lg-24 me-lg-16 mt-md-24">
@@ -153,11 +169,12 @@ export const FormPage = ({ page }: { page?: Page }) => {
           <CancelModal
             isOpen={isBlocked}
             onClose={handleClosePage}
-            onCancel={() => blocker.proceed?.()}
+            onCancel={handleConfirmLeave}
             isNewPage={!page}
           />
         ) : null}
       </Suspense>
+      <ExercicesCommitModal />
     </div>
   );
 };

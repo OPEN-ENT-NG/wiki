@@ -7,12 +7,22 @@ import '@edifice.io/exercices-frontend/lib/style.css';
 import { useContext, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { WikiAppContext } from '~/components/WikiApp/providers/WikiAppProvider.context';
+import type { ExercicesEditor } from './editSession';
 
 /**
  * Options given to the `Exercices` extension. `surface` is declared here: the published
  * `@edifice.io/exercices-frontend` may not know it yet, and only reads it once it does.
  */
 type WikiExercicesOptions = Partial<ExercicesOptions> & { surface?: string };
+
+/**
+ * Told when the editor holding the `Exercices` extension is created and destroyed: the
+ * page form keeps its editor to commit or discard the exercises of the page with it.
+ */
+export interface ExercicesEditorListeners {
+  onCreate: (editor: ExercicesEditor) => void;
+  onDestroy: (editor: ExercicesEditor) => void;
+}
 
 const ACTIVITY_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -74,14 +84,21 @@ export function exercicePrintCard(
  * `WikiApp`'s `exercicesSurface`; it is passed to the extension only when set, so the
  * Wiki alone counts its attempts under the surface of the wiki.
  *
+ * The page form passes `listeners` to get its editor (see `useExercicesEditSession`): the
+ * exercises changed during the edition stay drafts until the form commits them, once the
+ * page is saved, or discards them.
+ *
  * TipTap reads these options once, when the editor is created.
  *
- * @param wikiId wiki holding the page
- * @param mode   `page` (editor and reader) or `print`
+ * @param wikiId    wiki holding the page
+ * @param mode      `page` (editor and reader) or `print`
+ * @param listeners told when the editor is created and destroyed, in `page` mode; keep the
+ *                  same object across renders, or the extensions are built again
  */
 export function useExercicesExtensions(
   wikiId: string,
   mode: 'page' | 'print' = 'page',
+  listeners?: ExercicesEditorListeners,
 ) {
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
@@ -90,18 +107,25 @@ export function useExercicesExtensions(
   const surface = useContext(WikiAppContext)?.exercicesSurface;
 
   return useMemo(() => {
-    const node =
-      mode === 'print'
-        ? Exercices.extend({
-            addNodeView() {
-              return exercicePrintCard(
-                printLabel,
-                window.location.origin,
-                wikiId,
-              );
-            },
-          })
-        : Exercices;
+    let node = Exercices;
+    if (mode === 'print') {
+      node = Exercices.extend({
+        addNodeView() {
+          return exercicePrintCard(printLabel, window.location.origin, wikiId);
+        },
+      });
+    } else if (listeners) {
+      node = Exercices.extend({
+        onCreate(event) {
+          this.parent?.(event);
+          listeners.onCreate(this.editor);
+        },
+        onDestroy(event) {
+          this.parent?.(event);
+          listeners.onDestroy(this.editor);
+        },
+      });
+    }
     const options: WikiExercicesOptions = {
       application: 'wiki',
       resourceId: wikiId,
@@ -110,5 +134,5 @@ export function useExercicesExtensions(
       options.surface = surface;
     }
     return [node.configure(options)];
-  }, [wikiId, mode, printLabel, surface]);
+  }, [wikiId, mode, printLabel, surface, listeners]);
 }
