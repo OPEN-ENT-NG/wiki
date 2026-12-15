@@ -9,7 +9,7 @@ import {
 import { ViewsCounter, ViewsModal } from '@edifice.io/react/audience';
 import { CommentProvider } from '@edifice.io/react/comments';
 import { Editor, EditorRef } from '@edifice.io/react/editor';
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, useQueryClient } from '@tanstack/react-query';
 import Lottie from 'lottie-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -74,15 +74,29 @@ const ConfirmVisibilityModal = lazy(
 export const loader =
   (queryClient: QueryClient) =>
   async ({ params }: LoaderFunctionArgs) => {
+    const hasPage = (wiki: { pages?: { _id: string }[] }) =>
+      !!wiki.pages?.some((page) => page._id === params.pageId);
+
+    let data = await queryClient.ensureQueryData(
+      wikiQueryOptions.findOne(params.wikiId!),
+    );
+    // The cached wiki may predate the page (just created): check a fresh one
+    if (!hasPage(data)) {
+      data = await queryClient.fetchQuery({
+        ...wikiQueryOptions.findOne(params.wikiId!),
+        staleTime: 0,
+      });
+    }
+    // Unknown page (deleted, or ID replaced): fall back to the wiki default page
+    if (!hasPage(data)) {
+      return redirect(`/id/${params.wikiId}`);
+    }
+
     const pageData = await queryClient.ensureQueryData(
       pageQueryOptions.findOne({
         wikiId: params.wikiId!,
         pageId: params.pageId!,
       }),
-    );
-
-    const data = await queryClient.ensureQueryData(
-      wikiQueryOptions.findOne(params.wikiId!),
     );
     const userRights = await checkUserRight(data.rights, 'comment');
     const { setUserRights } = getUserRightsActions();
@@ -174,9 +188,28 @@ export const Page = () => {
     pageId: params.pageId || '',
   });
 
+  const queryClient = useQueryClient();
+
+  /**
+   * Register the view, then refresh the views counters: they are fetched in
+   * parallel with the trigger, so without this refetch the displayed counter
+   * may or may not include the current view depending on which request
+   * completes first.
+   */
   useEffect(() => {
-    wikiService.triggerPageView(params.pageId!);
-  }, [params.pageId]);
+    if (!params.pageId) return;
+    wikiService
+      .triggerPageView(params.pageId)
+      .catch((error) => console.error('Failed to register page view', error))
+      .finally(() => {
+        queryClient.invalidateQueries({
+          queryKey: [...pageQueryOptions.base, 'viewsDetails'],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [...pageQueryOptions.base, 'viewsCounter'],
+        });
+      });
+  }, [params.pageId, queryClient]);
 
   useEffect(() => {
     if (data) {
