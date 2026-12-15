@@ -2,6 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { ActionFunctionArgs, redirect, useLocation } from 'react-router-dom';
 import { FormPage } from '~/features';
 import { pageQueryOptions, wikiQueryOptions, wikiService } from '~/services';
+import { commitPageExercices } from '~/features/exercices/editSession';
 import { getToastActions } from '~/store/toast';
 import { getFormValue } from '~/utils/getFormValue';
 
@@ -52,6 +53,10 @@ export const action =
       type: 'success',
       text: 'wiki.toast.success.save.page',
     });
+
+    // The page is saved: its exercises follow, while the editor of the form is still alive
+    // (the redirection destroys it). Never rejects; waits for the user when something is left.
+    await commitPageExercices();
 
     return redirect(`/id/${params.wikiId}/page/${data._id}`);
   };

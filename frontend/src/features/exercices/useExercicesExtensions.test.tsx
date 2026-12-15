@@ -132,6 +132,48 @@ describe('useExercicesExtensions', () => {
     );
   });
 
+  test('tells the listeners of the page form when its editor is created and destroyed', () => {
+    const listeners = { onCreate: vi.fn(), onDestroy: vi.fn() };
+    const { result } = renderHook(
+      () => useExercicesExtensions(WIKI_ID, 'page', listeners),
+      { wrapper },
+    );
+    const [extension] = result.current;
+    const editor = { name: 'page editor' };
+    const parent = vi.fn();
+
+    // as TipTap calls the hooks of a node, with the hook of the extended node as parent
+    Reflect.apply(extension.config.onCreate!, { editor, parent }, [{ editor }]);
+    expect(parent).toHaveBeenCalledWith({ editor });
+    expect(listeners.onCreate).toHaveBeenCalledWith(editor);
+    expect(listeners.onDestroy).not.toHaveBeenCalled();
+
+    Reflect.apply(extension.config.onDestroy!, { editor, parent }, [{}]);
+    expect(parent).toHaveBeenCalledTimes(2);
+    expect(listeners.onDestroy).toHaveBeenCalledWith(editor);
+    // the node stays the Exercices node of the library
+    expect(extension.name).toBe('h5p');
+    expect(extension.config.addNodeView).toBe(Exercices.config.addNodeView);
+  });
+
+  test('keeps the Exercices node as is without listeners, and in print mode', () => {
+    const listeners = { onCreate: vi.fn(), onDestroy: vi.fn() };
+    const page = renderHook(() => useExercicesExtensions(WIKI_ID), {
+      wrapper,
+    });
+    const print = renderHook(
+      () => useExercicesExtensions(WIKI_ID, 'print', listeners),
+      { wrapper },
+    );
+
+    expect(page.result.current[0].config.onCreate).toBe(
+      Exercices.config.onCreate,
+    );
+    expect(print.result.current[0].config.onCreate).toBe(
+      Exercices.config.onCreate,
+    );
+  });
+
   test('print mode keeps the h5p node and prints each exercise as a card with its link', () => {
     const { result } = renderHook(
       () => useExercicesExtensions(WIKI_ID, 'print'),
