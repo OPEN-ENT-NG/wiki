@@ -25,6 +25,7 @@ import io.vertx.core.eventbus.EventBus;
 import io.vertx.core.json.JsonObject;
 import org.entcore.common.service.impl.MongoDbRepositoryEvents;
 import io.vertx.core.json.JsonArray;
+import org.bson.types.ObjectId;
 import org.entcore.common.user.UserUtils;
 
 import java.util.*;
@@ -157,7 +158,7 @@ public class WikiRepositoryEvents extends MongoDbRepositoryEvents {
 	}
 
     /**
-     * Change author of each page in the imported wiki
+     * Change author of each page in the imported wiki and regenerate page IDs
      * This method is called during import in <org.entcore.common.user.RepositoryEvents.importResources()>
      * @param document The wiki to import
      * @param _collectionName in this case, it always equals "wiki"
@@ -172,6 +173,7 @@ public class WikiRepositoryEvents extends MongoDbRepositoryEvents {
                                                        String _importId, String userId, String _userLogin,
                                                        String userName) {
         JsonArray pages = document.getJsonArray("pages");
+        final Map<String, String> oldToNewPageIds = new HashMap<>();
         // Iterate over pages
         for(final Object page : pages){
             if(page instanceof JsonObject){
@@ -179,9 +181,16 @@ public class WikiRepositoryEvents extends MongoDbRepositoryEvents {
                 // Update author and authorName properties
                 pageObject.put("author", userId);
                 pageObject.put("authorName", userName);
+                // Generate a new ID for the page
+                oldToNewPageIds.put(pageObject.getString("_id"), new ObjectId().toString());
             }
         }
-        return document;
+        // Replace old page IDs by new ones in the whole document.
+        String encodedDocument = document.encode();
+        for (final Map.Entry<String, String> entry : oldToNewPageIds.entrySet()) {
+            encodedDocument = encodedDocument.replace(entry.getKey(), entry.getValue());
+        }
+        return new JsonObject(encodedDocument);
     }
 
 	/**
