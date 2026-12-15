@@ -46,6 +46,7 @@ import java.util.*;
 
 import net.atos.entng.wiki.service.WikiService;
 import net.atos.entng.wiki.service.WikiServiceMongoImpl;
+import org.entcore.broker.api.ENTBrokerListener;
 import org.entcore.broker.api.utils.AddressParameter;
 import org.entcore.broker.api.utils.BrokerProxyUtils;
 import org.entcore.common.audience.AudienceHelper;
@@ -103,6 +104,8 @@ public class Wiki extends BaseServer {
 	private MessageConsumer<Object> audienceRightChecker;
 
     private AbstractBrokerListener aiWikiListener;
+
+    private ENTBrokerListener exercicesHostListener;
 
 	@Override
     public void start(Promise<Void> startPromise) throws Exception {
@@ -202,14 +205,15 @@ public class Wiki extends BaseServer {
             final ShareService shareService = this.plugin.createShareService(new HashMap<>());
             BrokerProxyUtils.addBrokerProxy(new ShareBrokerListenerImpl(this.securedActions, shareService), vertx, new AddressParameter("application", "wiki"));
             // add broker listener for wiki ai service
-            listeners.add(new AIWikiGeneratorListenerImpl(vertx, platformId, wikiService));
+            aiWikiListener = new AIWikiGeneratorListenerImpl(vertx, platformId, wikiService);
+            aiWikiListener.start().onFailure(err -> log.error("Could not start the AI wiki broker listener", err));
             // add broker listener for the rights of the Exercices service on the exercises of a wiki
             if (isExercicesBrokerEnabled()) {
-                listeners.add(new ExercicesHostBrokerListenerImpl(vertx, new ExercicesHostService(
-                        new DefaultExercicesHostStore(WIKI_COLLECTION, this.plugin.getSecuredActions()))));
+                exercicesHostListener = new ExercicesHostBrokerListenerImpl(vertx, new ExercicesHostService(
+                        new DefaultExercicesHostStore(WIKI_COLLECTION, this.plugin.getSecuredActions())));
+                return exercicesHostListener.start();
             }
-            List<Future<Void>> futureListeners = listeners.stream().map(ENTBrokerListener::start).collect(Collectors.toList());
-            return Future.all(futureListeners).mapEmpty();
+            return Future.succeededFuture();
         });
     }
 
@@ -241,6 +245,10 @@ public class Wiki extends BaseServer {
 
 		if (aiWikiListener != null) {
 			aiWikiListener.stop();
+		}
+
+		if (exercicesHostListener != null) {
+			exercicesHostListener.stop();
 		}
 
 		if (audienceRightChecker != null) {
