@@ -176,7 +176,9 @@ publishNexus () {
   else
     TAG_BRANCH=$LOCAL_BRANCH
   fi
-  # -e NPM_TOKEN without a value: passed from the environment, never on the command line
+  # -e NPM_TOKEN without a value: passed from the environment, never on the command line.
+  # NPM_TOKEN is base64(user:password), which Jenkins does not mask: never trace this
+  # function (no set -x, no echo of NPM_TOKEN)
   docker compose run -e NPM_TOKEN --rm -u "$USER_UID:$GROUP_GID" node sh -c "pnpm publish --no-git-checks --access public --tag $TAG_BRANCH"
 }
 
