@@ -21,6 +21,9 @@ export const AssistantHome = () => {
   const { t } = useTranslation();
   const libraryUrl = useLibraryUrl();
   const hasGenerateWorkflow = useHasWorkflow(workflows.generate);
+  const hasGenerateSequenceWorkflow = useHasWorkflow(
+    workflows.generateSequence,
+  );
   const hasImportPDFWorkflow = useHasWorkflow(workflows.importPDF);
   const userRights = useUserRights();
 
@@ -43,7 +46,7 @@ export const AssistantHome = () => {
             </Grid.Col>
 
             {/* AI ASSISTED CREATION */}
-            {hasGenerateWorkflow && (
+            {(hasGenerateWorkflow || hasGenerateSequenceWorkflow) && (
               <Grid.Col sm="4" md="8" lg="8" xl="6">
                 <AIAssistedCreationCard />
               </Grid.Col>

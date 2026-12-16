@@ -2,8 +2,10 @@ import {
   Button,
   Flex,
   Grid,
+  LoadingScreen,
   RadioCard,
   useEdificeClient,
+  useHasWorkflow,
 } from '@edifice.io/react';
 import { useTranslation } from 'react-i18next';
 import { AISequencePreview } from './AICreationTypePreviews/AISequencePreview';
@@ -14,17 +16,34 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { AIStepLayout } from '~/components/AI/AIStepLayout/AIStepLayout';
 import { AIStepHeader } from '~/components/AI/AIStepHeader/AIStepHeader';
 import './AIChooseCreationType.css';
+import { workflows } from '~/config';
+import { PageError } from '~/routes/errors';
 
 export type RenderType = 'sequence' | 'trace';
 
 export const AIChooseCreationType = () => {
-  const [type, setType] = useState<RenderType>('sequence');
+  const [selectedType, setSelectedType] = useState<RenderType>();
+
   const params = useParams();
   const navigate = useNavigate();
 
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
   const { t: tPortal } = useTranslation();
+
+  const hasGenerateWorkflow = useHasWorkflow(workflows.generate);
+  const hasGenerateSequenceWorkflow = useHasWorkflow(
+    workflows.generateSequence,
+  );
+
+  // The user's choice wins; otherwise default to the first available workflow
+  const type: RenderType | undefined =
+    selectedType ??
+    (hasGenerateSequenceWorkflow
+      ? 'sequence'
+      : hasGenerateWorkflow
+        ? 'trace'
+        : undefined);
 
   const handleCancelButton = () => {
     navigate(`/id/${params.wikiId}/pages/assistant`);
@@ -46,6 +65,18 @@ export const AIChooseCreationType = () => {
         break;
     }
   };
+
+  // Workflow rights are still loading
+  if (
+    hasGenerateWorkflow === undefined ||
+    hasGenerateSequenceWorkflow === undefined
+  ) {
+    return <LoadingScreen />;
+  }
+
+  if (!hasGenerateWorkflow && !hasGenerateSequenceWorkflow) {
+    return <PageError />;
+  }
 
   return (
     <AIStepLayout>
@@ -75,38 +106,42 @@ export const AIChooseCreationType = () => {
             className="ai-choose-creationType__radios"
             fill
           >
-            <RadioCard
-              selectedValue={type}
-              value="sequence"
-              model={type}
-              label={t(
-                'wiki.assistant.ai.choose.render.radio.sequence.label',
-                'Plan de séquence pour l’enseignant',
-              )}
-              description={t(
-                'wiki.assistant.ai.choose.render.radio.sequence.description',
-                'Le déroulé pour conduire la séquence.',
-              )}
-              onChange={() => {
-                setType('sequence');
-              }}
-            ></RadioCard>
-            <RadioCard
-              selectedValue={type}
-              value="trace"
-              model={type}
-              label={t(
-                'wiki.assistant.ai.choose.render.radio.trace.label',
-                'Traces écrites pour les élèves',
-              )}
-              description={t(
-                'wiki.assistant.ai.choose.render.radio.trace.description',
-                'Ce que l’élève consulte, retient, révise.',
-              )}
-              onChange={() => {
-                setType('trace');
-              }}
-            ></RadioCard>
+            {hasGenerateSequenceWorkflow && (
+              <RadioCard
+                selectedValue={type ?? ''}
+                value="sequence"
+                model={type}
+                label={t(
+                  'wiki.assistant.ai.choose.render.radio.sequence.label',
+                  "Plan de séquence pour l'enseignant",
+                )}
+                description={t(
+                  'wiki.assistant.ai.choose.render.radio.sequence.description',
+                  'Le déroulé pour conduire la séquence.',
+                )}
+                onChange={() => {
+                  setSelectedType('sequence');
+                }}
+              ></RadioCard>
+            )}
+            {hasGenerateWorkflow && (
+              <RadioCard
+                selectedValue={type ?? ''}
+                value="trace"
+                model={type}
+                label={t(
+                  'wiki.assistant.ai.choose.render.radio.trace.label',
+                  'Traces écrites pour les élèves',
+                )}
+                description={t(
+                  'wiki.assistant.ai.choose.render.radio.trace.description',
+                  "Ce que l'élève consulte, retient, révise.",
+                )}
+                onChange={() => {
+                  setSelectedType('trace');
+                }}
+              ></RadioCard>
+            )}
             <Flex justify="end" className="ai-choose-render__navigation">
               <Button
                 variant="ghost"
