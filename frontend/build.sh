@@ -164,6 +164,22 @@ publishNPM () {
   docker compose run -e NPM_TOKEN=$NPM_PUBLIC_TOKEN --rm -u "$USER_UID:$GROUP_GID" node sh -c "pnpm publish --no-git-checks --access public --tag $TAG_BRANCH"
 }
 
+# Publishes on Nexus the package publishNPM has just published: same version (already
+# written in package.json), same dist-tag. Expects .npmrc to point @edifice.io at Nexus
+# and NPM_TOKEN to hold the Nexus credentials (see the Publish Nexus stage).
+# TODO(ENABLING-1458): fold into publishNPM once npmjs is no longer published to
+publishNexus () {
+  echo "[publishNexus] Publish package on Nexus..."
+  LOCAL_BRANCH=`echo $GIT_BRANCH | sed -e "s|origin/||g"`
+  if [ "$LOCAL_BRANCH" = "master" ]; then
+    TAG_BRANCH="latest"
+  else
+    TAG_BRANCH=$LOCAL_BRANCH
+  fi
+  # -e NPM_TOKEN without a value: passed from the environment, never on the command line
+  docker compose run -e NPM_TOKEN --rm -u "$USER_UID:$GROUP_GID" node sh -c "pnpm publish --no-git-checks --access public --tag $TAG_BRANCH"
+}
+
 for param in "$@"
 do
   case $param in
@@ -184,6 +200,9 @@ do
       ;;
     publishNPM)
       publishNPM
+      ;;
+    publishNexus)
+      publishNexus
       ;;
     *)
       echo "Invalid argument : $param"
