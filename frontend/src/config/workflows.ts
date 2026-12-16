@@ -6,6 +6,8 @@ export const workflows = {
   print: 'net.atos.entng.wiki.controllers.WikiController|print',
   generate: 'net.atos.entng.wiki.controllers.WikiController|generateWiki',
   importPDF: 'net.atos.entng.wiki.controllers.WikiController|generateFromPdf',
+  generateSequence:
+    'net.atos.entng.wiki.controllers.WikiController|generateSequence',
 };
 
 export const rights = {
