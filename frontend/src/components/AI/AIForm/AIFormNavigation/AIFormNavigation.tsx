@@ -49,7 +49,11 @@ const AIFormNavigation = ({
           </Button>
         )}
         {isFinalStep && (
-          <AIButton type="submit" leftIcon={<IconAiFill color="#C232AA" />}>
+          <AIButton
+            type="submit"
+            leftIcon={<IconAiFill color="#C232AA" />}
+            disabled={!formState.isValid}
+          >
             {t('wiki.assistant.ai.form.generate', 'Générer la séquence')}
           </AIButton>
         )}
