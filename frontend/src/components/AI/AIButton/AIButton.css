@@ -38,7 +38,7 @@
 
 /* Add cursor to wrapper when button is disabled */
 .btn-ai-wrapper:has(.btn-ai:disabled) {
-  cursor: progress;
+  cursor: not-allowed;
 }
 
 .btn-ai-wrapper .btn-ai:hover > span {
