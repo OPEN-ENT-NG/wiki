@@ -35,6 +35,8 @@ jobs:
           pnpm config set @tiptap-pro:registry https://registry.tiptap.dev
           pnpm config set //registry.tiptap.dev/:_authToken ${{ secrets.TIPTAP_PRO_TOKEN }}
           pnpm config set auto-install-peers true
+          # frontend/.npmrc is ignored here (NPM_TOKEN is not defined): read @edifice.io on Nexus
+          pnpm config set @edifice.io:registry https://maven.opendigitaleducation.com/repository/npm-edifice/
 
       # Install project dependencies using pnpm package manager
       # Without --frozen-lockfile since we don't commit pnpm-lock.yaml
