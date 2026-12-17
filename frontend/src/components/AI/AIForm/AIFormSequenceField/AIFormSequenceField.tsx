@@ -156,7 +156,10 @@ const AIFormSequenceField = ({
                   )
                 }
               />
-              <Dropdown.Menu role="listbox">
+              <Dropdown.Menu
+                role="listbox"
+                className="ai-form-sequence-program__menu"
+              >
                 {data.map((sequence) => (
                   <Dropdown.Item
                     key={sequence}
@@ -166,7 +169,9 @@ const AIFormSequenceField = ({
                       onChangeSequenceProgram?.(sequence);
                     }}
                   >
-                    {sequence}
+                    <span className="text-truncate" title={sequence}>
+                      {sequence}
+                    </span>
                   </Dropdown.Item>
                 ))}
                 <Flex justify="center" className="mt-8">
