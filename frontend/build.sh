@@ -161,7 +161,10 @@ publishNPM () {
     docker compose run -e NPM_TOKEN=$NPM_TOKEN --rm -u "$USER_UID:$GROUP_GID" node sh -c "pnpm exec npm version $NEW_VERSION --no-git-tag-version"
   fi
   
-  docker compose run -e NPM_TOKEN=$NPM_PUBLIC_TOKEN --rm -u "$USER_UID:$GROUP_GID" node sh -c "pnpm publish --no-git-checks --access public --tag $TAG_BRANCH"
+  # .npmrc points @edifice.io at Nexus (reads): this publication targets npmjs, so the scope
+  # registry is overridden for this command only. pnpm rejects --@scope:registry, but reads
+  # npm_config_* variables, whose name has to be set through env.
+  docker compose run -e NPM_TOKEN=$NPM_PUBLIC_TOKEN --rm -u "$USER_UID:$GROUP_GID" node sh -c "env 'npm_config_@edifice.io:registry=https://registry.npmjs.org/' pnpm publish --no-git-checks --access public --tag $TAG_BRANCH"
 }
 
 # Publishes on Nexus the package publishNPM has just published: same version (already
