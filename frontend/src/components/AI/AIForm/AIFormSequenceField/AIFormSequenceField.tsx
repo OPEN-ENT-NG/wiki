@@ -11,10 +11,14 @@ import {
 import { IconPlus } from '@edifice.io/react/icons';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { MAX_AI_SEQUENCE_THEME_LENGTH } from '~/config';
+import {
+  AI_FORM_SEANCES_DURATION,
+  MAX_AI_SEQUENCE_THEME_LENGTH,
+} from '~/config';
 import { NumberStepper } from '~/components/NumberStepper/NumberStepper';
 import './AIFormSequenceField.css';
 import AIFormFieldLayout from '../AIFormFieldLayout/AIFormFieldLayout';
+import { useDuration } from '~/hooks';
 
 export type AIFormSequenceType = 'program' | 'theme';
 
@@ -50,6 +54,7 @@ const AIFormSequenceField = ({
   onChangeSeanceDuration,
 }: AIFormSequenceFieldProps) => {
   const { control } = useFormContext<AIFormSequenceFieldValues>();
+  const { formatMinutes } = useDuration();
 
   const { appCode } = useEdificeClient();
   const { t } = useTranslation(appCode);
@@ -244,7 +249,7 @@ const AIFormSequenceField = ({
               <Controller
                 name="seancesCount"
                 control={control}
-                rules={{ required: true, min: 1, max: 10 }}
+                rules={{ required: true, min: 1, max: 6 }}
                 render={({ field: { value, onChange } }) => (
                   <NumberStepper
                     id="ai-form-sequence-seances-count"
@@ -278,12 +283,11 @@ const AIFormSequenceField = ({
               <Controller
                 name="seancesDuration"
                 control={control}
-                rules={{ required: true, min: 1, max: 2 }}
+                rules={{ required: true, min: 45, max: 120 }}
                 render={({ field: { value, onChange } }) => (
                   <NumberStepper
                     id="ai-form-sequence-seances-duration"
-                    min={1}
-                    max={2}
+                    possibleValues={AI_FORM_SEANCES_DURATION}
                     decrementLabel={t(
                       'wiki.assistant.ai.form.sequence.seances.decrement',
                       'Diminuer',
@@ -292,9 +296,7 @@ const AIFormSequenceField = ({
                       'wiki.assistant.ai.form.sequence.seances.increment',
                       'Augmenter',
                     )}
-                    formatValue={(count) =>
-                      `${count} ${t('wiki.assistant.ai.form.sequence.seances.duration', 'heure(s)')}`
-                    }
+                    formatValue={formatMinutes}
                     value={value}
                     onChange={(v) => {
                       onChange(v);

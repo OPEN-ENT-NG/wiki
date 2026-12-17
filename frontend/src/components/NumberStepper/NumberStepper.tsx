@@ -1,42 +1,65 @@
 import { IconMinus, IconPlus } from '@edifice.io/react/icons';
 import { forwardRef, InputHTMLAttributes } from 'react';
 import './NumberStepper.css';
+import { useNumberStepper } from './useNumberStepper';
 
-export interface NumberStepperProps extends Omit<
+interface NumberStepperBaseProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
   'type' | 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'step'
 > {
   value: number;
-  onChange: (value: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  formatValue?: (value: number) => string;
   decrementLabel: string;
   incrementLabel: string;
+  formatValue?: (value: number) => string;
+  onChange: (value: number) => void;
 }
 
+/** Free numeric range, moved by `step`. */
+interface NumberStepperRangeProps extends NumberStepperBaseProps {
+  min: number;
+  max: number;
+  step?: number;
+  possibleValues?: never;
+}
+
+/** Fixed list of values (sorted ascending), moved one item at a time. */
+interface NumberStepperValuesProps extends NumberStepperBaseProps {
+  possibleValues: number[];
+  min?: never;
+  max?: never;
+  step?: never;
+}
+
+export type NumberStepperProps =
+  | NumberStepperRangeProps
+  | NumberStepperValuesProps;
+
 export const NumberStepper = forwardRef<HTMLInputElement, NumberStepperProps>(
-  function NumberStepper({
+  ({
     id,
     value,
-    onChange,
-    min = 0,
+    possibleValues,
+    min,
     max,
     step = 1,
-    formatValue = String,
     decrementLabel,
     incrementLabel,
     disabled,
     readOnly,
     name,
-  }) {
-    const changeValue = (nextValue: number) => {
-      if (disabled || readOnly) return;
-      const boundedValue = Math.min(max ?? Infinity, Math.max(min, nextValue));
-      if (boundedValue !== value) onChange(boundedValue);
-    };
-
+    formatValue = String,
+    onChange,
+  }) => {
+    const { previousValue, nextValue, changeValue } = useNumberStepper({
+      value,
+      possibleValues,
+      min,
+      max,
+      step,
+      disabled,
+      readOnly,
+      onChange,
+    });
     return (
       <div className="number-stepper">
         <button
@@ -45,8 +68,8 @@ export const NumberStepper = forwardRef<HTMLInputElement, NumberStepperProps>(
           className="number-stepper__button"
           aria-label={decrementLabel}
           title={decrementLabel}
-          disabled={disabled || readOnly || value <= min}
-          onClick={() => changeValue(value - step)}
+          disabled={disabled || readOnly || previousValue === undefined}
+          onClick={() => changeValue(previousValue)}
         >
           <IconMinus aria-hidden="true" />
         </button>
@@ -60,8 +83,8 @@ export const NumberStepper = forwardRef<HTMLInputElement, NumberStepperProps>(
           className="number-stepper__button"
           aria-label={incrementLabel}
           title={incrementLabel}
-          disabled={disabled || readOnly || (max !== undefined && value >= max)}
-          onClick={() => changeValue(value + step)}
+          disabled={disabled || readOnly || nextValue === undefined}
+          onClick={() => changeValue(nextValue)}
         >
           <IconPlus aria-hidden="true" />
         </button>
