@@ -9,3 +9,5 @@ export const MAX_AI_SEQUENCE_THEME_LENGTH = 400;
 export const MAX_AI_OBJECTIVE_ITEMS = 6;
 export const MAX_AI_OBJECTIVE_LENGTH = 200;
 export const MAX_AI_OPTIONAL_FIELDS_LENGTH = 400;
+// AI Form Seances duration in minutes
+export const AI_FORM_SEANCES_DURATION = [45, 60, 90, 120];

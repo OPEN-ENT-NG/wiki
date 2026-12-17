@@ -9,9 +9,14 @@ const labels = {
 };
 
 function ControlledStepper(props: Partial<NumberStepperProps>) {
-  const [value, setValue] = useState(5);
+  const [value, setValue] = useState(props.value ?? 5);
   return (
-    <NumberStepper {...labels} value={value} onChange={setValue} {...props} />
+    <NumberStepper
+      {...labels}
+      {...(props as NumberStepperProps)}
+      value={value}
+      onChange={setValue}
+    />
   );
 }
 
@@ -55,12 +60,36 @@ describe('NumberStepper', () => {
     ).toBeDisabled();
   });
 
+  it('moves through possibleValues and disables buttons at the ends', () => {
+    render(<ControlledStepper value={60} possibleValues={[45, 60, 90]} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'More sessions' }));
+    expect(screen.getByText('90')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'More sessions' }),
+    ).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fewer sessions' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fewer sessions' }));
+    expect(screen.getByText('45')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Fewer sessions' }),
+    ).toBeDisabled();
+  });
+
   it.each([{ disabled: true }, { readOnly: true }])(
     'prevents changes when %o',
     (props) => {
       const onChange = vi.fn();
       render(
-        <NumberStepper {...labels} value={5} onChange={onChange} {...props} />,
+        <NumberStepper
+          {...labels}
+          value={5}
+          min={0}
+          max={10}
+          onChange={onChange}
+          {...props}
+        />,
       );
 
       const decrement = screen.getByRole('button', { name: 'Fewer sessions' });

@@ -10,3 +10,4 @@ export * from './useFilterVisiblePage';
 export * from './useFormPage/useFormPage';
 export * from './useListPage/useListPage';
 export * from './useRevision/useRevision';
+export * from './useDuration/useDuration';
