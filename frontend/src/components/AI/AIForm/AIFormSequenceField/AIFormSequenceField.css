@@ -2,9 +2,19 @@
   margin-bottom: var(--edifice-spacer-16);
 }
 
+/* Both RadioCards fill their (equal height) grid column */
+.ai-form-sequenceType__radios > * > label {
+  display: block;
+  height: 100%;
+}
+
 /* Menu fits its content up to a max width: longer labels get an ellipsis */
 .ai-form-sequence-program__menu {
   max-width: min(48rem, 90vw);
+}
+
+.ai-form-sequence-seances {
+  margin-top: var(--edifice-spacer-24);
 }
 
 .ai-form-sequence-seances__label {
