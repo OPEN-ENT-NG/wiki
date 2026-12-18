@@ -19,6 +19,7 @@
 
 .ai-form-objectives__bloom {
   margin-top: var(--edifice-spacer-16);
+  align-items: center;
 }
 
 /* Same width for every verb dropdown, whatever the selected verb */

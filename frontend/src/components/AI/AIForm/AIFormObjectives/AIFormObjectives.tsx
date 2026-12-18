@@ -5,12 +5,18 @@ import {
   FormControl,
   IconButton,
   Input,
+  Tooltip,
   useEdificeClient,
 } from '@edifice.io/react';
 import { useTranslation } from 'react-i18next';
 import { Controller, useFieldArray, useFormContext } from 'react-hook-form';
 import { MAX_AI_OBJECTIVE_LENGTH } from '~/config';
-import { IconClose, IconPlus, IconQuestion } from '@edifice.io/react/icons';
+import {
+  IconClose,
+  IconInfoCircle,
+  IconPlus,
+  IconQuestion,
+} from '@edifice.io/react/icons';
 import './AIFormObjectives.css';
 import AIFormFieldLayout from '../AIFormFieldLayout/AIFormFieldLayout';
 
@@ -180,21 +186,41 @@ const AIFormObjectives = ({
       )}
 
       {/* Bloom Taxonomy */}
-      <Flex gap="8" className="ai-form-objectives__bloom">
-        <IconQuestion />
-        <a href="https://bloom-1fc2a6.forge.apps.education.fr/" target="_blank">
-          {t(
-            'wiki.assistant.ai.form.objectives.bloom.link',
-            'La taxonomie de Bloom',
+      <Flex className="ai-form-objectives__bloom">
+        <Tooltip
+          icon={<IconInfoCircle />}
+          message={t(
+            'wiki.assistant.ai.form.objectives.bloom.tooltip.message',
+            "La Taxonomie de Bloom est un outil pédagogique qui classe les niveaux de pensée et d'apprentissage du plus simple au plus complexe.",
           )}
-        </a>
-        :
-        <span>
-          {t(
-            'wiki.assistant.ai.form.objectives.bloom.description',
-            'permet de concevoir des activités qui sollicitent différents niveaux cognitifs.',
-          )}
-        </span>
+          placement="auto"
+        >
+          <IconButton
+            type="button"
+            aria-label="Bloom tooltip"
+            color="tertiary"
+            variant="ghost"
+            icon={<IconQuestion />}
+          />
+        </Tooltip>
+        <div>
+          <a
+            href="https://bloom-1fc2a6.forge.apps.education.fr/"
+            target="_blank"
+          >
+            {t(
+              'wiki.assistant.ai.form.objectives.bloom.link',
+              'La taxonomie de Bloom',
+            )}
+          </a>
+          &nbsp;:&nbsp;
+          <span>
+            {t(
+              'wiki.assistant.ai.form.objectives.bloom.description',
+              'permet de concevoir des activités qui sollicitent différents niveaux cognitifs.',
+            )}
+          </span>
+        </div>
       </Flex>
     </AIFormFieldLayout>
   );
