@@ -50,6 +50,7 @@ export const useAISequenceStep2 = () => {
     t('wiki.assistant.ai.form.objectives.dropdown.analyser', 'Analyser'),
     t('wiki.assistant.ai.form.objectives.dropdown.evaluer', 'Evaluer'),
     t('wiki.assistant.ai.form.objectives.dropdown.creer', 'Créer'),
+    t('wiki.assistant.ai.form.objectives.dropdown.autre', 'Autre'),
   ];
 
   const handleSequenceTypeChange = (sequenceType: AIFormSequenceType) => {

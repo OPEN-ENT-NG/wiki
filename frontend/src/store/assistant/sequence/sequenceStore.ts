@@ -30,7 +30,7 @@ export const DEFAULT_AI_FORM_VALUES: AISequenceFormValues = {
   sequenceContentTheme: '',
   seancesCount: 3,
   seancesDuration: 45,
-  objectives: [{ verb: '', text: '' }],
+  objectives: [{ verb: 'Mémoriser', text: '' }],
   priorKnowledge: '',
   accroche: '',
   difficulties: '',
