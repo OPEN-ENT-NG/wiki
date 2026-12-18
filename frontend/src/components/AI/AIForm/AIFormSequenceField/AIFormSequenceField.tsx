@@ -149,10 +149,15 @@ const AIFormSequenceField = ({
               <Dropdown.Trigger
                 size="md"
                 label={
-                  value ||
-                  t(
-                    'wiki.assistant.ai.form.sequence.program.select',
-                    '-- Choisir une séquence --',
+                  value ? (
+                    <span className="text-truncate" title={value}>
+                      {value}
+                    </span>
+                  ) : (
+                    t(
+                      'wiki.assistant.ai.form.sequence.program.select',
+                      '-- Choisir une séquence --',
+                    )
                   )
                 }
               />
