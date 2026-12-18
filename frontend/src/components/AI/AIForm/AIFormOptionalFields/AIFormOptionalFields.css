@@ -14,6 +14,16 @@
   border: 2px solid var(--edifice-secondary);
 }
 
+/* Allow the content to shrink below the badges' width so they can wrap */
+.ai-form-optional__dropdown-content {
+  min-width: 0;
+}
+
+/* Keep the icons at their size when the content shrinks */
+.ai-form-optional__dropdown svg {
+  flex-shrink: 0;
+}
+
 .ai-form-optional__dropdown-iconSettings {
   color: var(--edifice-secondary);
 }
