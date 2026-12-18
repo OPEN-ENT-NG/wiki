@@ -2775,7 +2775,7 @@
       ]
     },
     {
-      "level": "Seconde",
+      "level": "Seconde GT",
       "subjects": [],
       "specific_subjects": [
         {
@@ -3015,7 +3015,7 @@
       ]
     },
     {
-      "level": "Seconde professionnelle",
+      "level": "Seconde Pro",
       "families": [
         {
           "label": "Tronc commun",
@@ -3404,7 +3404,7 @@
       ]
     },
     {
-      "level": "Première",
+      "level": "Première GT",
       "subjects": [],
       "specific_subjects": [
         {
@@ -3543,136 +3543,7 @@
       ]
     },
     {
-      "level": "Terminale",
-      "subjects": [],
-      "specific_subjects": [
-        {
-          "label": "Culture humaniste et citoyenneté (C5 : Philosophie ; Éducation socioculturelle ; Histoire-géographie ; Éducation morale et civique)",
-          "image": "genericSubjectIcon",
-          "sequences": [
-            "Philosophie : Problématiser",
-            "Philosophie : Conceptualiser",
-            "Philosophie : Argumenter",
-            "ESC : Cerner les interactions entre cultures, arts et sociétés",
-            "Histoire-géographie : le monde des années 1920 à nos jours : totalitarismes, guerres et démocratie",
-            "Histoire-géographie : la mondialisation : une mise en relation inégale des territoires",
-            "EMC : La vie démocratique : débat, délibération et prise de décision"
-          ]
-        },
-        {
-          "label": "Enseignement optionnel Agronomie-Économie-Territoires (AET), bac général",
-          "image": "genericSubjectIcon",
-          "sequences": [
-            "Réalisation collective"
-          ]
-        },
-        {
-          "label": "Hippologie et équitation (enseignement optionnel)",
-          "image": "genericSubjectIcon",
-          "sequences": [
-            "Hippologie",
-            "Équitation",
-            "Métiers du cheval",
-            "Zootechnie équine"
-          ]
-        },
-        {
-          "label": "Langue française, littérature et autres arts (C1, Français)",
-          "image": "genericSubjectIcon",
-          "sequences": [
-            "Améliorer les compétences langagières pour mieux lire, penser et communiquer",
-            "Développer des compétences de compréhension et d'interprétation des textes et des œuvres",
-            "Approfondir la maîtrise des genres et des formes de l'écrit",
-            "Communiquer à l'oral dans des situations variées",
-            "Construire et partager une culture littéraire et artistique"
-          ]
-        },
-        {
-          "label": "Langues et cultures étrangères (C2, LVA et LVB)",
-          "image": "genericSubjectIcon",
-          "sequences": [
-            "Espace privé et espace public",
-            "Territoire et mémoire",
-            "Fictions et réalités",
-            "Enjeux et formes de la communication",
-            "Citoyenneté et mondes virtuels",
-            "Axe 6 (selon la langue) : Deutsch, Sprache, der Dichter, Denker und Künstler (allemand) ; le Royaume-Uni et ses nations (anglais) ; la richesse des métissages dans le monde hispanique (espagnol) ; de la République à l'Europe (italien)"
-          ]
-        },
-        {
-          "label": "Pluridisciplinarité (8 thématiques)",
-          "image": "genericSubjectIcon",
-          "sequences": [
-            "Gestion des ressources naturelles et de l'alimentation dans la société contemporaine",
-            "Choix technique, contexte, décision, en lien avec le domaine technologique",
-            "Activité ou processus techniques et enjeux sociétaux, en lien avec le domaine technologique",
-            "Chimie et sol",
-            "Pratiques sociales et professionnelles du numérique",
-            "Chaîne énergétique d'un équipement professionnel",
-            "De la matière au produit fini",
-            "Thématique à définir par l'équipe pédagogique"
-          ]
-        },
-        {
-          "label": "Pratiques mathématiques et numériques (C4 : Mathématiques ; Technologies de l'informatique et du multimédia)",
-          "image": "genericSubjectIcon",
-          "sequences": [
-            "Mathématiques : fonctions",
-            "Mathématiques : suites",
-            "Mathématiques : statistiques et probabilités",
-            "Mathématiques : algorithmique et programmation",
-            "Étudier des phénomènes discrets",
-            "Étudier des phénomènes continus",
-            "Organiser des données et étudier des phénomènes aléatoires",
-            "TIM : Programmer des objets",
-            "TIM : Élaborer des documents composites structurés pour communiquer à l'aide des outils informatiques",
-            "TIM : Traiter et représenter des données (tableur-grapheur, datavisualisation, SIG)",
-            "TIM : Acquérir une culture informatique citoyenne pour comprendre les enjeux de la numérisation de la société"
-          ]
-        },
-        {
-          "label": "Pratiques physiques, sportives et artistiques (C3, EPS)",
-          "image": "genericSubjectIcon",
-          "sequences": [
-            "Réaliser une performance motrice maximale mesurable à une échéance donnée",
-            "Adapter son déplacement à des environnements variés et/ou incertains",
-            "Réaliser une prestation corporelle provenant d'un processus de création artistique ou d'une production de formes codifiées, destinée à être vue et appréciée",
-            "Conduire un affrontement individuel ou collectif pour faire basculer le rapport de force à son avantage",
-            "Réaliser et orienter son activité physique en vue du développement et de l'entretien de soi"
-          ]
-        },
-        {
-          "label": "Pratiques sociales et culturelles (enseignement optionnel)",
-          "image": "genericSubjectIcon",
-          "sequences": [
-            "Pratiques culturelles et artistiques",
-            "Technologies de l'informatique et du multimédia"
-          ]
-        },
-        {
-          "label": "S1 Gestion des ressources et de l'alimentation (Biologie-écologie ; Sciences et techniques de l'agronomie ; Physique-chimie ; Sciences et techniques des équipements)",
-          "image": "genericSubjectIcon",
-          "sequences": [
-            "Caractériser les produits alimentaires",
-            "L'agroécosystème",
-            "L'utilisation des ressources énergétiques"
-          ]
-        },
-        {
-          "label": "S4 Territoires et technologie (5 domaines : Production, Aménagement, Transformation, Services, Agroéquipements)",
-          "image": "genericSubjectIcon",
-          "sequences": [
-            "Production",
-            "Aménagement",
-            "Transformation",
-            "Services",
-            "Agroéquipements"
-          ]
-        }
-      ]
-    },
-    {
-      "level": "Première professionnelle",
+      "level": "Première Pro",
       "families": [
         {
           "label": "Tronc commun",
@@ -4785,7 +4656,136 @@
       ]
     },
     {
-      "level": "Terminale professionnelle",
+      "level": "Terminale GT",
+      "subjects": [],
+      "specific_subjects": [
+        {
+          "label": "Culture humaniste et citoyenneté (C5 : Philosophie ; Éducation socioculturelle ; Histoire-géographie ; Éducation morale et civique)",
+          "image": "genericSubjectIcon",
+          "sequences": [
+            "Philosophie : Problématiser",
+            "Philosophie : Conceptualiser",
+            "Philosophie : Argumenter",
+            "ESC : Cerner les interactions entre cultures, arts et sociétés",
+            "Histoire-géographie : le monde des années 1920 à nos jours : totalitarismes, guerres et démocratie",
+            "Histoire-géographie : la mondialisation : une mise en relation inégale des territoires",
+            "EMC : La vie démocratique : débat, délibération et prise de décision"
+          ]
+        },
+        {
+          "label": "Enseignement optionnel Agronomie-Économie-Territoires (AET), bac général",
+          "image": "genericSubjectIcon",
+          "sequences": [
+            "Réalisation collective"
+          ]
+        },
+        {
+          "label": "Hippologie et équitation (enseignement optionnel)",
+          "image": "genericSubjectIcon",
+          "sequences": [
+            "Hippologie",
+            "Équitation",
+            "Métiers du cheval",
+            "Zootechnie équine"
+          ]
+        },
+        {
+          "label": "Langue française, littérature et autres arts (C1, Français)",
+          "image": "genericSubjectIcon",
+          "sequences": [
+            "Améliorer les compétences langagières pour mieux lire, penser et communiquer",
+            "Développer des compétences de compréhension et d'interprétation des textes et des œuvres",
+            "Approfondir la maîtrise des genres et des formes de l'écrit",
+            "Communiquer à l'oral dans des situations variées",
+            "Construire et partager une culture littéraire et artistique"
+          ]
+        },
+        {
+          "label": "Langues et cultures étrangères (C2, LVA et LVB)",
+          "image": "genericSubjectIcon",
+          "sequences": [
+            "Espace privé et espace public",
+            "Territoire et mémoire",
+            "Fictions et réalités",
+            "Enjeux et formes de la communication",
+            "Citoyenneté et mondes virtuels",
+            "Axe 6 (selon la langue) : Deutsch, Sprache, der Dichter, Denker und Künstler (allemand) ; le Royaume-Uni et ses nations (anglais) ; la richesse des métissages dans le monde hispanique (espagnol) ; de la République à l'Europe (italien)"
+          ]
+        },
+        {
+          "label": "Pluridisciplinarité (8 thématiques)",
+          "image": "genericSubjectIcon",
+          "sequences": [
+            "Gestion des ressources naturelles et de l'alimentation dans la société contemporaine",
+            "Choix technique, contexte, décision, en lien avec le domaine technologique",
+            "Activité ou processus techniques et enjeux sociétaux, en lien avec le domaine technologique",
+            "Chimie et sol",
+            "Pratiques sociales et professionnelles du numérique",
+            "Chaîne énergétique d'un équipement professionnel",
+            "De la matière au produit fini",
+            "Thématique à définir par l'équipe pédagogique"
+          ]
+        },
+        {
+          "label": "Pratiques mathématiques et numériques (C4 : Mathématiques ; Technologies de l'informatique et du multimédia)",
+          "image": "genericSubjectIcon",
+          "sequences": [
+            "Mathématiques : fonctions",
+            "Mathématiques : suites",
+            "Mathématiques : statistiques et probabilités",
+            "Mathématiques : algorithmique et programmation",
+            "Étudier des phénomènes discrets",
+            "Étudier des phénomènes continus",
+            "Organiser des données et étudier des phénomènes aléatoires",
+            "TIM : Programmer des objets",
+            "TIM : Élaborer des documents composites structurés pour communiquer à l'aide des outils informatiques",
+            "TIM : Traiter et représenter des données (tableur-grapheur, datavisualisation, SIG)",
+            "TIM : Acquérir une culture informatique citoyenne pour comprendre les enjeux de la numérisation de la société"
+          ]
+        },
+        {
+          "label": "Pratiques physiques, sportives et artistiques (C3, EPS)",
+          "image": "genericSubjectIcon",
+          "sequences": [
+            "Réaliser une performance motrice maximale mesurable à une échéance donnée",
+            "Adapter son déplacement à des environnements variés et/ou incertains",
+            "Réaliser une prestation corporelle provenant d'un processus de création artistique ou d'une production de formes codifiées, destinée à être vue et appréciée",
+            "Conduire un affrontement individuel ou collectif pour faire basculer le rapport de force à son avantage",
+            "Réaliser et orienter son activité physique en vue du développement et de l'entretien de soi"
+          ]
+        },
+        {
+          "label": "Pratiques sociales et culturelles (enseignement optionnel)",
+          "image": "genericSubjectIcon",
+          "sequences": [
+            "Pratiques culturelles et artistiques",
+            "Technologies de l'informatique et du multimédia"
+          ]
+        },
+        {
+          "label": "S1 Gestion des ressources et de l'alimentation (Biologie-écologie ; Sciences et techniques de l'agronomie ; Physique-chimie ; Sciences et techniques des équipements)",
+          "image": "genericSubjectIcon",
+          "sequences": [
+            "Caractériser les produits alimentaires",
+            "L'agroécosystème",
+            "L'utilisation des ressources énergétiques"
+          ]
+        },
+        {
+          "label": "S4 Territoires et technologie (5 domaines : Production, Aménagement, Transformation, Services, Agroéquipements)",
+          "image": "genericSubjectIcon",
+          "sequences": [
+            "Production",
+            "Aménagement",
+            "Transformation",
+            "Services",
+            "Agroéquipements"
+          ]
+        }
+      ]
+    },
+    {
+      "level": "Terminale Pro",
       "families": [
         {
           "label": "Tronc commun",
@@ -6445,11 +6445,830 @@
           ]
         }
       ]
+    },
+    {
+      "level": "BTS",
+      "families": [
+        {
+          "label": "Tronc commun",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M1 S'inscrire dans le monde d'aujourd'hui",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Saisir les enjeux de la réalité socio-économique",
+                "Se situer dans des questions de société",
+                "Argumenter un point de vue dans un débat de société"
+              ]
+            },
+            {
+              "label": "M2 Construire son projet personnel et professionnel",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "S'engager dans un mode de vie actif et solidaire",
+                "S'insérer dans un environnement professionnel",
+                "S'adapter à des enjeux ou des contextes particuliers",
+                "Conduire un projet"
+              ]
+            },
+            {
+              "label": "M3 Communiquer dans des situations et des contextes variés",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Répondre à des besoins d'information pour soi et pour un public",
+                "Communiquer en langue étrangère",
+                "Communiquer avec des moyens adaptés"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "ACS'Agri : Analyse, conduite et stratégie de l'entreprise agricole",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M4 Piloter des systèmes de culture et d'élevage dans une perspective de multiperformance",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Evaluer la performance globale d'un système biotechnique",
+                "Ajuster, dans un contexte de transitions, la conduite d'un système de culture",
+                "Ajuster, dans un contexte de transitions, la conduite d'un système d'élevage",
+                "Concevoir un système biotechnique durable et résilient"
+              ]
+            },
+            {
+              "label": "M5 Assurer la gestion administrative, économique et financière de l'entreprise agricole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Répondre aux échéances réglementaires, fiscales, sociales, comptables et juridiques",
+                "Evaluer la performance économique et financière de l'entreprise agricole",
+                "Estimer les conséquences économiques, sociales, juridiques et financières de la mise en œuvre d'un projet"
+              ]
+            },
+            {
+              "label": "M6 Manager l'activité d'une entreprise agricole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Organiser la combinaison des facteurs de production",
+                "Manager une équipe de travail",
+                "Mettre en œuvre une démarche Qualité Hygiène Sécurité Environnement"
+              ]
+            },
+            {
+              "label": "M7 Piloter un projet stratégique d'entreprise agricole dans une perspective de multiperformance et de résilience",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Evaluer la performance globale de l'entreprise agricole",
+                "Conduire une évaluation prospective de la résilience de l'entreprise agricole",
+                "Concevoir un projet stratégique d'entreprise multiperformante et résiliente et son suivi dans le temps"
+              ]
+            },
+            {
+              "label": "M8 Accompagner le changement stratégique territorialisé dans les entreprises agricoles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Faire émerger les besoins d'accompagnement stratégique d'un acteur et/ou d'un collectif d'acteurs dans un contexte territorial donné",
+                "Contribuer à la mise à disposition des ressources utiles à l'accompagnement stratégique d'un acteur et/ou d'un collectif d'acteurs",
+                "Contribuer à la construction d'un plan opérationnel d'accompagnement stratégique d'un acteur et/ou d'un collectif d'acteurs"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Agronomie et cultures durables",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M4 Conduire des productions au sein d'un système de culture",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Proposer un itinéraire technique prévisionnel",
+                "Adapter la conduite d'une culture",
+                "Mettre en œuvre des interventions culturales",
+                "Evaluer a posteriori un itinéraire technique"
+              ]
+            },
+            {
+              "label": "M5 Conduire des expérimentations",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Conduire une expérimentation factorielle",
+                "Suivre une expérimentation système"
+              ]
+            },
+            {
+              "label": "M6 Organiser l'activité de production",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Organiser la combinaison des facteurs de production",
+                "Optimiser la politique d'achat et de vente",
+                "Assurer la qualité de l'activité de production"
+              ]
+            },
+            {
+              "label": "M7 Concevoir un système de culture multi-performant",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Évaluer un système de culture",
+                "Proposer un système de culture adapté au contexte"
+              ]
+            },
+            {
+              "label": "M8 Accompagner le changement technique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Transcrire un plan d'action en faveur du changement technique",
+                "Éclairer une prise de décision technique dans le cadre d'un plan d'action"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Aménagements paysagers",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M4 Organiser le travail des équipes pour des chantiers d'aménagement paysager",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Planifier les activités et la logistique nécessaires aux chantiers",
+                "Gérer des équipes au travail",
+                "Assurer la sécurité et la mise en œuvre des réglementations"
+              ]
+            },
+            {
+              "label": "M5 Gérer la végétation des aménagements paysagers dans un contexte de transition écologique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Réaliser le diagnostic d'un espace avant interventions",
+                "Conduire les opérations de mise en place de la végétation",
+                "Piloter les opérations de gestion de la végétation"
+              ]
+            },
+            {
+              "label": "M6 Gérer les ouvrages et les réseaux des aménagements paysagers",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Réaliser les travaux préparatoires à la mise en place d'ouvrages, infrastructures et réseaux",
+                "Conduire les opérations de réalisation des ouvrages, infrastructures et réseaux",
+                "Piloter les opérations de maintenance des ouvrages, infrastructures, réseaux et équipements"
+              ]
+            },
+            {
+              "label": "M7 Assurer la gestion technico-économique de chantiers",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Déterminer le coût d'un projet dans son environnement",
+                "Assurer le suivi technico-économique d'un chantier",
+                "Gérer un aléa"
+              ]
+            },
+            {
+              "label": "M8 Elaborer un projet d'aménagement paysager",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Analyser le site à aménager dans son contexte au regard d'une commande",
+                "Concevoir un projet d'aménagement paysager",
+                "Présenter un projet d'aménagement paysager"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Analyses biologiques, biotechnologiques, agricoles et environnementales (ANABIOTEC)",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M4 Mettre en œuvre des analyses, des essais et des procédés biotechnologiques",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Réaliser des analyses ou des essais dans le domaine de la santé",
+                "Réaliser des analyses ou des essais dans le domaine agro-alimentaire",
+                "Réaliser des analyses ou des essais dans les domaines agricole et de l'environnement",
+                "Piloter un procédé biotechnologique"
+              ]
+            },
+            {
+              "label": "M5 Appliquer une démarche d'amélioration continue de la qualité",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "S'insérer dans une structure professionnelle",
+                "Appliquer une démarche qualité",
+                "Proposer des solutions d'amélioration de la qualité"
+              ]
+            },
+            {
+              "label": "M6 Assurer le fonctionnement optimal des équipements dans le respect de la sécurité",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Assurer le bon usage des équipements et du matériel",
+                "Garantir la précision de mesure des équipements et matériels",
+                "Réaliser la maintenance conformément aux procédures"
+              ]
+            },
+            {
+              "label": "M7 Organiser les contrôles et analyses selon les secteurs professionnels",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Concevoir un plan de contrôle",
+                "Organiser le travail dans le laboratoire",
+                "Choisir les analyses et contrôles adaptés aux objectifs fixés",
+                "Adapter les moyens aux analyses et contrôles"
+              ]
+            },
+            {
+              "label": "M8 Valoriser des résultats d'activités",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Traiter la demande d'un commanditaire",
+                "Valider des résultats",
+                "Communiquer sur des résultats"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Aquaculture",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M4 Conduire une production aquacole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Choisir un processus de production",
+                "Réaliser les travaux de production",
+                "Réguler un processus de production"
+              ]
+            },
+            {
+              "label": "M5 Organiser le travail",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Réaliser l'encadrement de proximité de l'équipe de travail",
+                "Gérer l'organisation de l'activité de production",
+                "Mettre en œuvre la démarche qualité sécurité environnement (QSE) en situation professionnelle",
+                "Organiser les activités de valorisation de la production"
+              ]
+            },
+            {
+              "label": "M6 Gérer les moyens de productions aquacoles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Raisonner l'achat et le stockage des matières premières",
+                "Mettre en production les équipements",
+                "Réaliser les opérations de maintenance d'une installation de productions aquacoles"
+              ]
+            },
+            {
+              "label": "M7 Piloter un système de productions aquacoles",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Evaluer la stratégie du système de production",
+                "Proposer une évolution du système de production"
+              ]
+            },
+            {
+              "label": "M8 Accompagner les évolutions techniques",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Décliner un plan d'action en faveur du changement technique",
+                "Produire des références techniques",
+                "Formuler des conseils"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Développement et animation de projets territoriaux (DATR)",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M4 Conduire un diagnostic de territoire préalable à un projet",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Définir le cadre du travail pour le diagnostic à conduire",
+                "Traiter les données collectées",
+                "Produire une synthèse de diagnostic"
+              ]
+            },
+            {
+              "label": "M5 Mettre en place la communication professionnelle d'un projet ou d'une structure",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Elaborer un projet de communication",
+                "Animer un évènement",
+                "Mettre en œuvre la communication externe d'une structure"
+              ]
+            },
+            {
+              "label": "M6 Organiser le travail pour les activités d'une structure",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Mobiliser un environnement numérique au service du travail collectif",
+                "Fédérer un collectif de travail",
+                "Organiser les activités d'un collectif de travail"
+              ]
+            },
+            {
+              "label": "M7 Conduire un projet de territoire ou de structure",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Élaborer une stratégie de réalisation d'un projet",
+                "Mettre en œuvre un projet",
+                "Conduire l'évaluation d'un projet",
+                "Communiquer dans un projet"
+              ]
+            },
+            {
+              "label": "M8 Accompagner les acteurs du territoire dans leurs projets",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Contribuer à la qualité du dialogue territorial",
+                "Apporter un appui économique et juridique à un porteur de projet",
+                "Formuler un conseil dans un contexte de transitions"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Génie des équipements agricoles",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M4 Assurer un appui technique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Expliciter l'utilisation d'une technologie dans un contexte de production",
+                "Mettre en condition opérationnelle un équipement",
+                "Réaliser un diagnostic à partir d'une analyse de fonctionnement d'un équipement",
+                "Rétablir les fonctionnalités d'un équipement suite à un dysfonctionnement"
+              ]
+            },
+            {
+              "label": "M5 Organiser le travail et les activités mobilisant des agroéquipements dans un contexte de transition",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Organiser le travail d'un collectif",
+                "Contribuer à l'amélioration de la qualité d'un processus de production, la sécurité et le bien-être au travail et la préservation de l'environnement",
+                "Adapter l'organisation de l'activité à l'utilisation d'équipements robotisés ou automatisés",
+                "Adapter les techniques de productions agricoles aux transitions en mobilisant des systèmes robotisés ou automatisés"
+              ]
+            },
+            {
+              "label": "M6 Commercialiser des agroéquipements dans un contexte de transitions",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Réaliser une négociation technico-commerciale",
+                "Proposer une offre de services à partir de données numériques agricoles, environnementales ou issues des équipements connectés",
+                "Mobiliser ses ressources en langue vivante sur le plan professionnel"
+              ]
+            },
+            {
+              "label": "M7 Présenter un équipement en situation",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Réaliser une démonstration d'agroéquipements",
+                "Conduire une formation en agroéquipement",
+                "Évaluer une action de démonstration et/ou de formation en agroéquipement"
+              ]
+            },
+            {
+              "label": "M8 Accompagner les transitions en agroéquipement",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Analyser une demande d'évolution en agroéquipement",
+                "Proposer un conseil technique prenant en compte les transitions",
+                "Évaluer une réponse technique dans une perspective de durabilité"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Gestion et maîtrise de l'eau (GEMEAU)",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M4 Contrôler les installations et les réseaux hydrauliques",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Vérifier la conformité technique et réglementaire des réseaux et des installations",
+                "Élaborer un avis technique au regard de la réglementation",
+                "Vérifier le fonctionnement des réseaux et des installations"
+              ]
+            },
+            {
+              "label": "M5 Piloter une installation hydrotechnique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Évaluer le fonctionnement d'une installation existante",
+                "Réguler le fonctionnement d'une installation",
+                "Réaliser un diagnostic à partir d'une analyse de dysfonctionnement d'un équipement",
+                "Assurer la maintenance des équipements"
+              ]
+            },
+            {
+              "label": "M6 Organiser les activités liées à un projet hydrotechnique et leur suivi",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Planifier les activités liées à un projet hydrotechnique",
+                "Réaliser le suivi des activités",
+                "Gérer une situation à enjeu particulier"
+              ]
+            },
+            {
+              "label": "M7 Accompagner les agriculteurs et les collectivités dans leur gestion de l'eau",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Analyser les besoins liés aux usages de l'eau",
+                "Proposer des conseils techniques aux agriculteurs et aux collectivités",
+                "Évaluer une proposition d'installation et/ou d'équipements dans son contexte"
+              ]
+            },
+            {
+              "label": "M8 Élaborer des solutions techniques dans le cadre d'un projet d'aménagement hydraulique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Réaliser un diagnostic de l'existant",
+                "Rédiger un cahier des charges fonctionnel et technique",
+                "Concevoir un projet technique adapté à la demande"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Gestion et protection de la nature (GPN)",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M4 Réaliser une expertise naturaliste",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Élaborer une stratégie de mise en œuvre de protocoles",
+                "Recueillir des données écologiques à partir d'un protocole sur une base cartographique géoréférencée",
+                "Produire un diagnostic de synthèse"
+              ]
+            },
+            {
+              "label": "M5 Conduire une opération de gestion environnementale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Choisir des stratégies opérationnelles en fonction du contexte",
+                "Organiser des actions de gestion de la nature",
+                "Coordonner la mise en œuvre des opérations de génie écologique"
+              ]
+            },
+            {
+              "label": "M6 Concevoir une médiation scientifique et d'éducation à l'environnement",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Concevoir des projets de médiation scientifique dans le cadre d'activités d'EREDD, d'éducation relative à l'environnement et au développement durable",
+                "Réaliser des prestations d'animation scientifique",
+                "Coordonner l'accueil du public en sécurité"
+              ]
+            },
+            {
+              "label": "M7 Instruire un projet de gestion environnementale et de valorisation de la nature",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Monter un projet professionnel",
+                "Opérationnaliser les différentes phases d'un projet professionnel",
+                "Évaluer globalement le déroulement d'un projet professionnel"
+              ]
+            },
+            {
+              "label": "M8 Contribuer au dialogue territorial",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Réaliser un diagnostic territorial",
+                "Participer à un processus de concertation",
+                "Communiquer sur un projet sensible en situation de conflit"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Gestion forestière",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M4 Réaliser un diagnostic au sein d'un écosystème forestier",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Caractériser le potentiel de l'espace forestier",
+                "Mobiliser les outils et méthodes d'aide au diagnostic",
+                "Produire un diagnostic de synthèse"
+              ]
+            },
+            {
+              "label": "M5 Gérer des chantiers forestiers",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Choisir les stratégies d'intervention",
+                "Organiser les chantiers",
+                "Réguler la réalisation de chantiers sylvicoles et d'exploitation"
+              ]
+            },
+            {
+              "label": "M6 Élaborer un document de gestion durable forestier",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Réaliser un bilan de la gestion antérieure",
+                "Définir les objectifs de gestion",
+                "Concevoir des itinéraires sylvicoles",
+                "Élaborer les documents de gestion"
+              ]
+            },
+            {
+              "label": "M7 Valoriser la ressource d'une unité de gestion",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Assurer le martelage, la désignation",
+                "Choisir des modes de vente de bois",
+                "Cuber, classer, estimer"
+              ]
+            },
+            {
+              "label": "M8 Accompagner les acteurs d'un projet forestier",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Analyser le contexte et les enjeux d'un projet forestier territorial",
+                "Apporter conseil et appui technique",
+                "Contribuer à des démarches d'animation et de concertation des territoires forestiers"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Métiers de l'élevage : développement, production, conseil",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M4 Conduire des productions animales",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Proposer un processus de productions animales",
+                "Adapter la conduite d'une production animale",
+                "Mettre en œuvre des interventions et des manipulations sur les animaux",
+                "Evaluer la performance globale du processus de production"
+              ]
+            },
+            {
+              "label": "M5 Piloter un système d'élevage",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Adapter un système d'élevage aux transitions et à leurs enjeux",
+                "Evaluer le fonctionnement du système d'élevage à différentes échelles",
+                "Proposer une évolution stratégique du fonctionnement du système d'élevage"
+              ]
+            },
+            {
+              "label": "M6 Organiser l'activité de production",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Organiser la combinaison des facteurs de production et de gestion du travail",
+                "Optimiser la politique d'achat et de vente",
+                "Caractériser les opportunités de transformation des produits animaux et/ou les issues d'élevage",
+                "Mettre en œuvre une démarche qualité en lien avec la santé et la sécurité au travail"
+              ]
+            },
+            {
+              "label": "M7 Répondre à une problématique zootechnique située",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Analyser une situation zootechnique",
+                "Elaborer des démarches de résolution de problématiques zootechniques",
+                "Argumenter des solutions alternatives en réponse à une problématique zootechnique"
+              ]
+            },
+            {
+              "label": "M8 Accompagner le changement socio-technique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Mobiliser des initiatives, des orientations et des plans d'action en vue d'un changement socio-technique",
+                "Produire des références techniques au service des orientations visées en lien avec le plan d'action visé et la stratégie élaborée",
+                "Aider à la prise de décision"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Métiers du végétal : alimentation, ornement et environnement",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M4 Conduire des systèmes de culture spécialisée",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Proposer un système de culture spécialisée dans un système de production",
+                "Assurer la coordination d'interventions techniques pour conduire un ou des systèmes de culture spécialisée en sécurité",
+                "Ajuster la conduite des itinéraires techniques dans un système de culture spécialisée en sécurité",
+                "Evaluer a posteriori la performance d'un système de culture spécialisée"
+              ]
+            },
+            {
+              "label": "M5 Conduire des milieux de systèmes de culture spécialisée",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Organiser l'environnement de production d'un milieu",
+                "Gérer un milieu en fonction des itinéraires techniques retenus en sécurité",
+                "Assurer des opérations de suivi, et de maintenance des matériels et équipements en sécurité",
+                "Evaluer a posteriori la performance d'un milieu"
+              ]
+            },
+            {
+              "label": "M6 Organiser le travail dans le système de production",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Gérer des équipes de travail",
+                "Gérer l'activité de production du système de production",
+                "Mettre en œuvre la démarche Qualité, Sécurité et Environnement de l'entreprise"
+              ]
+            },
+            {
+              "label": "M7 Proposer un pilotage stratégique du système de production",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "S'approprier la cohérence du fonctionnement du système de production",
+                "Evaluer la stratégie du système de production",
+                "Proposer une évolution du système de production"
+              ]
+            },
+            {
+              "label": "M8 Accompagner au changement",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Décliner un plan d'actions en faveur du changement technique",
+                "Produire des références",
+                "Élaborer des réponses dans le cadre de l'accompagnement"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Qualité, alimentation, innovation et maîtrise sanitaire (BioQUALIM)",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M4 Manager une équipe de travail",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Mobiliser autour d'objectifs et de valeurs partagés",
+                "Optimiser l'activité de l'équipe",
+                "Gérer une situation à enjeu particulier"
+              ]
+            },
+            {
+              "label": "M5 Elaborer un nouveau produit et/ou un nouveau process",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Situer l'entreprise et ses produits dans leur environnement économique et commercial",
+                "Concevoir un produit répondant aux attentes internes et externes",
+                "Configurer un outil de production adapté au process de fabrication"
+              ]
+            },
+            {
+              "label": "M6 Garantir les performances d'une ligne de production",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Concevoir un plan de contrôle",
+                "Mettre en œuvre des techniques d'analyse nécessaires au contrôle qualité",
+                "Contrôler les performances techniques de la ligne de production",
+                "Mettre en œuvre les activités de maintenance préventive et corrective requises"
+              ]
+            },
+            {
+              "label": "M7 Conduire une production agroalimentaire",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Planifier une production",
+                "Réaliser une fabrication",
+                "Optimiser l'activité de l'atelier de fabrication"
+              ]
+            },
+            {
+              "label": "M8 Contribuer à la stratégie RSE et à la politique qualité de l'entreprise",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Analyser l'impact de l'activité de l'atelier de transformation sur son environnement",
+                "Participer à la démarche qualité de l'entreprise",
+                "Proposer des axes d'évolution de la démarche RSE de l'entreprise"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Technico-commercial",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M4 Gérer un espace de vente physique ou virtuel",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Assurer l'attractivité de l'espace de vente physique ou virtuel",
+                "Animer l'espace de vente",
+                "Fluidifier le parcours clients",
+                "Assurer la rentabilité de l'espace de vente",
+                "Assurer la rentabilité d'une opération commerciale ponctuelle"
+              ]
+            },
+            {
+              "label": "M5 Optimiser la gestion de l'information des processus technico-commerciaux",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Exploiter des systèmes d'information à des fins commerciales",
+                "Organiser la relation digitale",
+                "Gérer les stocks et les flux à l'aide d'outils informatiques"
+              ]
+            },
+            {
+              "label": "M6 Manager une équipe commerciale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Optimiser l'activité de l'équipe",
+                "Gérer une situation à enjeu particulier",
+                "Professionnaliser l'équipe dans la relation technico-commerciale à l'international"
+              ]
+            },
+            {
+              "label": "M7 Développer une politique commerciale",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Développer l'activité commerciale de l'entreprise",
+                "Opérationnaliser les orientations stratégiques",
+                "Optimiser la relation fournisseurs",
+                "Elaborer un plan de prospection clients"
+              ]
+            },
+            {
+              "label": "M8 Assurer la relation client ou fournisseur",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Préparer la négociation technico-commerciale",
+                "Réaliser une négociation technico-commerciale",
+                "Assurer le bilan et le suivi d'une vente ou d'un achat"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Viticulture-œnologie",
+          "subjects": [],
+          "specific_subjects": [
+            {
+              "label": "M4 Conduire une production viticole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Proposer un itinéraire technique prévisionnel",
+                "Piloter la production viticole",
+                "Réaliser des opérations techniques viticoles",
+                "Évaluer a posteriori un itinéraire technique"
+              ]
+            },
+            {
+              "label": "M5 Conduire une production vinicole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Proposer un itinéraire prévisionnel d'élaboration de vin",
+                "Piloter l'élaboration d'un vin",
+                "Mettre en œuvre des travaux d'élaboration d'un vin",
+                "Évaluer a posteriori un itinéraire d'élaboration de vin"
+              ]
+            },
+            {
+              "label": "M6 Organiser le travail",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Gérer une équipe au travail",
+                "Mettre en œuvre la démarche qualité sécurité environnement",
+                "Gérer l'activité de production de l'entreprise"
+              ]
+            },
+            {
+              "label": "M7 Proposer une stratégie de production vitivinicole",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Evaluer une stratégie de production",
+                "Proposer une évolution du système vitivinicole de l'entreprise"
+              ]
+            },
+            {
+              "label": "M8 Accompagner le changement technique",
+              "image": "genericSubjectIcon",
+              "sequences": [
+                "Formaliser un plan d'action en faveur du changement technique",
+                "Produire des références techniques",
+                "Formuler des conseils"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "lycee_pro": [
     {
-      "level": "Seconde professionnelle",
+      "level": "Seconde Pro",
       "families": [
         {
           "label": "Tronc commun",
@@ -6868,7 +7687,7 @@
       ]
     },
     {
-      "level": "Première professionnelle",
+      "level": "Première Pro",
       "families": [
         {
           "label": "Tronc commun",
@@ -8037,7 +8856,7 @@
       ]
     },
     {
-      "level": "Terminale professionnelle",
+      "level": "Terminale Pro",
       "families": [
         {
           "label": "Tronc commun",
