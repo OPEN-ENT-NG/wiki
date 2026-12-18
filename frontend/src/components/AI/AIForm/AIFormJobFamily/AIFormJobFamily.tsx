@@ -24,7 +24,10 @@ export const AIFormJobFamily = ({
 
   return (
     <AIFormFieldLayout
-      title={t('wiki.assistant.ai.form.jobFamily.title', 'Famille de métiers')}
+      title={t(
+        'wiki.assistant.ai.form.jobFamily.title',
+        'Famille de métier ou diplôme',
+      )}
       positionNumber={positionNumber}
     >
       <Controller
@@ -39,7 +42,7 @@ export const AIFormJobFamily = ({
                 value ||
                 t(
                   'wiki.assistant.ai.form.jobFamily.dropdown',
-                  '-- Choisir une famille de métiers --',
+                  '-- Choisir une famille de métier ou diplôme --',
                 )
               }
             />

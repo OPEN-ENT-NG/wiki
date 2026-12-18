@@ -117,7 +117,7 @@ export const AIChooseCreationType = () => {
                 )}
                 description={t(
                   'wiki.assistant.ai.choose.render.radio.sequence.description',
-                  'Le déroulé pour conduire la séquence.',
+                  'Le déroulé suggéré à l’enseignant pour conduire une séquence, séance par séance.',
                 )}
                 onChange={() => {
                   setSelectedType('sequence');

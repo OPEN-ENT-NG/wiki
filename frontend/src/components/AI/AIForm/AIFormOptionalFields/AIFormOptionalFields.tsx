@@ -79,7 +79,7 @@ const AIFormOptionalFields = ({
             <h5>
               {t(
                 'wiki.assistant.ai.form.optional.advanced',
-                'Options avancées',
+                'Options avancées - Facultatif ',
               )}
             </h5>
             <Flex gap="8" wrap="wrap">
@@ -147,7 +147,7 @@ const AIFormOptionalFields = ({
               <Alert type="info" className="ai-form-optional__alert">
                 {t(
                   'wiki.assistant.ai.form.optional.alert.info',
-                  "Les champs ci-dessous sont facultatifs. Vous connaissez vos élèves mieux que personne. Si vous le souhaitez, quelques précisions permettront d'ajuster la séquence à vos élèves.",
+                  "Vous connaissez vos élèves mieux que personne. Quelques précisions permettront d'ajuster la séquence à vos élèves.",
                 )}
               </Alert>
 

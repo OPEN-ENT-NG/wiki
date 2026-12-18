@@ -88,7 +88,7 @@ const AIFormSequenceField = ({
                   value="program"
                   description={t(
                     'wiki.assistant.ai.form.sequence.program.choose.description',
-                    'Diplôme • Module • Capacité',
+                    'À partir du programme officiel et des référentiels',
                   )}
                   groupName="sequenceType"
                   selectedValue={value}
@@ -116,12 +116,12 @@ const AIFormSequenceField = ({
                   data-testid="ai-form-sequence-theme-radio"
                   label={t(
                     'wiki.assistant.ai.form.sequence.theme.choose.label',
-                    'Décrire mon thème',
+                    'Renseigner manuellement la séquence',
                   )}
                   value="theme"
                   description={t(
                     'wiki.assistant.ai.form.sequence.theme.choose.description',
-                    'Avec vos mots',
+                    'Pour une séquence absente ou supplémentaire',
                   )}
                   groupName="sequenceType"
                   selectedValue={value}

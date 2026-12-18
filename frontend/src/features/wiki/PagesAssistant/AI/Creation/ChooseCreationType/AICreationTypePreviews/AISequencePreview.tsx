@@ -17,13 +17,7 @@ export const AISequencePreview = () => {
       <AIChooseTypePreview
         title={t(
           'wiki.assistant.ai.render.sequence.preview.interest',
-          'Intérêt pédagogique',
-        )}
-      />
-      <AIChooseTypePreview
-        title={t(
-          'wiki.assistant.ai.render.sequence.preview.skills',
-          'Compétences à acquérir',
+          'Objectif pédagogique',
         )}
       />
       <AIChooseTypePreview
@@ -33,6 +27,12 @@ export const AISequencePreview = () => {
         title={t(
           'wiki.assistant.ai.render.sequence.preview.activities',
           'Activités',
+        )}
+      />
+      <AIChooseTypePreview
+        title={t(
+          'wiki.assistant.ai.render.sequence.preview.skills',
+          'Connaissances',
         )}
       />
     </>

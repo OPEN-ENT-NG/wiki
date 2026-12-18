@@ -56,7 +56,7 @@ const AIFormObjectives = ({
       )}
       description={t(
         'wiki.assistant.ai.form.objectives.description',
-        "À la fin du cours, l'élève sera capable de...",
+        'Formulez des objectifs d’apprentissage avec un verbe et une description',
       )}
       positionNumber={positionNumber}
       withBorder={true}
@@ -172,14 +172,14 @@ const AIFormObjectives = ({
         <a href="https://bloom-1fc2a6.forge.apps.education.fr/" target="_blank">
           {t(
             'wiki.assistant.ai.form.objectives.bloom.link',
-            'Taxonomie de Bloom',
+            'La taxonomie de Bloom',
           )}
         </a>
-        -
+        :
         <span>
           {t(
             'wiki.assistant.ai.form.objectives.bloom.description',
-            'Le verbe cadre le niveau de compétence visé.',
+            'permet de concevoir des activités qui sollicitent différents niveaux cognitifs.',
           )}
         </span>
       </Flex>
