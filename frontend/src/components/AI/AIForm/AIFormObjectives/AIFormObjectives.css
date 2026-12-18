@@ -1,13 +1,29 @@
-.ai-form-objectives__list {
-  margin-top: var(--edifice-spacer-16);
+/* Reset the browser's default fieldset style */
+.ai-form-objectives__fieldset {
+  border: 0;
+  padding: 0;
+  margin: var(--edifice-spacer-16) 0 0;
+  min-width: 0; /* otherwise the fieldset prevents its content from shrinking */
+}
+
+/* Shared width: verb dropdowns and "Ajouter un objectif" button are aligned */
+.ai-form-objectives__verb,
+.ai-form-objectives__add {
+  --ai-form-objectives-column-width: 20rem;
 }
 
 .ai-form-objectives__add {
-  margin-top: var(--edifice-spacer-8);
+  width: var(--ai-form-objectives-column-width);
+  margin-top: var(--edifice-spacer-24);
 }
 
 .ai-form-objectives__bloom {
   margin-top: var(--edifice-spacer-16);
+}
+
+/* Same width for every verb dropdown, whatever the selected verb */
+.ai-form-objectives__verb {
+  flex: 0 0 var(--ai-form-objectives-column-width);
 }
 
 .ai-form-objectives__input {

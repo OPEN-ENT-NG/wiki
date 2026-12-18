@@ -71,79 +71,93 @@ const AIFormObjectives = ({
         );
 
         return (
-          <Flex
-            key={field.id}
-            gap="8"
-            direction="fill"
-            className="ai-form-objectives__list"
-          >
-            <Controller
-              name={`objectives.${index}.verb`}
-              control={control}
-              rules={{ required: true }}
-              render={({ field: { value, onChange } }) => (
-                <Dropdown data-testid="ai-form-objectives">
-                  <Dropdown.Trigger
-                    size="md"
-                    label={
-                      value ||
-                      t(
-                        'wiki.assistant.ai.form.objectives.dropdown.select',
-                        '-- Choisir un objectif --',
-                      )
-                    }
-                  />
-                  <Dropdown.Menu role="listbox">
-                    {data.map((objective) => (
-                      <Dropdown.Item
-                        key={objective}
-                        type="action"
-                        onClick={() => {
-                          onChange(objective);
-                          notifyChange();
-                        }}
-                      >
-                        {objective}
-                      </Dropdown.Item>
-                    ))}
-                  </Dropdown.Menu>
-                </Dropdown>
-              )}
-            />
-            <FormControl
-              id={`objectiveText-${field.id}`}
-              className="ai-form-objectives__input"
-            >
-              <Input
-                maxLength={MAX_AI_OBJECTIVE_LENGTH}
-                placeholder={t(
-                  'wiki.assistant.ai.form.objectives.input.placeholder',
-                  'Ex: La division cellulaire de la mitose et de la méiose',
-                )}
-                showCounter
-                size="md"
-                type="text"
-                {...textField}
-                onChange={async (event) => {
-                  await onTextChange(event);
-                  notifyChange();
-                }}
-              />
-            </FormControl>
+          // One shared label (legend) for the verb dropdown and the text input
+          <fieldset key={field.id} className="ai-form-objectives__fieldset">
+            {/* Same markup as the Edifice <Label> of a required FormControl */}
+            <legend className="input-label">
+              {t('wiki.assistant.ai.form.objectives.label', {
+                number: index + 1,
+                defaultValue: 'Objectif [[number]]',
+              })}
+              <em className="input-label__required">*</em>
+            </legend>
+            <Flex gap="8" direction="fill">
+              <FormControl
+                id={`objectiveVerb-${field.id}`}
+                className="ai-form-objectives__verb"
+                isRequired
+              >
+                <Controller
+                  name={`objectives.${index}.verb`}
+                  control={control}
+                  rules={{ required: true }}
+                  render={({ field: { value, onChange } }) => (
+                    <Dropdown block data-testid="ai-form-objectives-verb">
+                      <Dropdown.Trigger
+                        size="md"
+                        label={
+                          value ||
+                          t(
+                            'wiki.assistant.ai.form.objectives.dropdown.select',
+                            '-- Choisir un objectif --',
+                          )
+                        }
+                      />
+                      <Dropdown.Menu role="listbox">
+                        {data.map((objective) => (
+                          <Dropdown.Item
+                            key={objective}
+                            type="action"
+                            onClick={() => {
+                              onChange(objective);
+                              notifyChange();
+                            }}
+                          >
+                            {objective}
+                          </Dropdown.Item>
+                        ))}
+                      </Dropdown.Menu>
+                    </Dropdown>
+                  )}
+                />
+              </FormControl>
 
-            {getValues('objectives')?.length > 1 && (
-              <IconButton
-                type="button"
-                icon={<IconClose />}
-                color="tertiary"
-                variant="ghost"
-                onClick={() => {
-                  remove(index);
-                  notifyChange();
-                }}
-              />
-            )}
-          </Flex>
+              <FormControl
+                id={`objectiveText-${field.id}`}
+                className="ai-form-objectives__input"
+                isRequired
+              >
+                <Input
+                  maxLength={MAX_AI_OBJECTIVE_LENGTH}
+                  placeholder={t(
+                    'wiki.assistant.ai.form.objectives.input.placeholder',
+                    'Ex: La division cellulaire de la mitose et de la méiose',
+                  )}
+                  showCounter
+                  size="md"
+                  type="text"
+                  {...textField}
+                  onChange={async (event) => {
+                    await onTextChange(event);
+                    notifyChange();
+                  }}
+                />
+              </FormControl>
+
+              {getValues('objectives')?.length > 1 && (
+                <IconButton
+                  type="button"
+                  icon={<IconClose />}
+                  color="tertiary"
+                  variant="ghost"
+                  onClick={() => {
+                    remove(index);
+                    notifyChange();
+                  }}
+                />
+              )}
+            </Flex>
+          </fieldset>
         );
       })}
 
@@ -157,8 +171,7 @@ const AIFormObjectives = ({
           size="md"
           className="ai-form-objectives__add"
           onClick={() => {
-            const newObjective: Objective = { verb: '', text: '' };
-            append(newObjective);
+            append({ verb: 'Mémoriser', text: '' });
             notifyChange();
           }}
         >
