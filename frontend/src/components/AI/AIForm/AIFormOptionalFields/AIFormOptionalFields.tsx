@@ -65,16 +65,24 @@ const AIFormOptionalFields = ({
         align="center"
         onClick={toggleExpanded}
       >
-        <Flex align="center" gap="16">
+        <Flex
+          align="center"
+          gap="16"
+          className="ai-form-optional__dropdown-content"
+        >
           <IconAdjustSettings className="ai-form-optional__dropdown-iconSettings" />
-          <Flex direction="column" gap="4">
+          <Flex
+            direction="column"
+            gap="4"
+            className="ai-form-optional__dropdown-content"
+          >
             <h5>
               {t(
                 'wiki.assistant.ai.form.optional.advanced',
                 'Options avancées',
               )}
             </h5>
-            <Flex gap="8">
+            <Flex gap="8" wrap="wrap">
               <Badge
                 variant={{
                   type: 'content',
