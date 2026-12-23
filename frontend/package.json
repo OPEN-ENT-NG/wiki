@@ -39,7 +39,7 @@
     "i18next": "23.8.1",
     "i18next-http-backend": "2.4.2",
     "lottie-react": "2.4.1",
-    "ode-explorer": "develop",
+    "ode-explorer": "npm:@edifice.io/explorer@develop",
     "react-error-boundary": "4.0.13",
     "react-hook-form": "7.71.1",
     "react-router-dom": "6.30.3",
