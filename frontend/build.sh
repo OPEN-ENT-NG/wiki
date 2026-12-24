@@ -132,8 +132,10 @@ cleanDependencies() {
 }
 
 
-publishNPM () {
-  echo "[publish] Publish package..."
+# Publishes the package on Nexus. Expects .npmrc to point @edifice.io at Nexus and
+# NPM_TOKEN to hold the Nexus credentials (see the Publish Nexus stage).
+publishNexus () {
+  echo "[publishNexus] Publish package on Nexus..."
 
   # Récupération de la branche locale
   LOCAL_BRANCH=`echo $GIT_BRANCH | sed -e "s|origin/||g"`
@@ -150,35 +152,17 @@ publishNPM () {
     TAG_BRANCH=$LOCAL_BRANCH
   fi
 
-
   # Création de la nouvelle version
   if [ "$LOCAL_BRANCH" = "master" ]; then
     NEW_VERSION="$LATEST_TAG"
   else
     # Mettre à jour la version dans tous les packages avec la version exacte
     NEW_VERSION="$LATEST_TAG-$LOCAL_BRANCH.$TIMESTAMP"
-    echo "[publish] Update version with the exact version"
-    docker compose run -e NPM_TOKEN=$NPM_TOKEN --rm -u "$USER_UID:$GROUP_GID" node sh -c "pnpm exec npm version $NEW_VERSION --no-git-tag-version"
+    echo "[publishNexus] Update version with the exact version"
+    # -e NPM_TOKEN without a value: .npmrc expands it, and it must never be on the command line
+    docker compose run -e NPM_TOKEN --rm -u "$USER_UID:$GROUP_GID" node sh -c "pnpm exec npm version $NEW_VERSION --no-git-tag-version"
   fi
-  
-  # .npmrc points @edifice.io at Nexus (reads): this publication targets npmjs, so the scope
-  # registry is overridden for this command only. pnpm rejects --@scope:registry, but reads
-  # npm_config_* variables, whose name has to be set through env.
-  docker compose run -e NPM_TOKEN=$NPM_PUBLIC_TOKEN --rm -u "$USER_UID:$GROUP_GID" node sh -c "env 'npm_config_@edifice.io:registry=https://registry.npmjs.org/' pnpm publish --no-git-checks --access public --tag $TAG_BRANCH"
-}
 
-# Publishes on Nexus the package publishNPM has just published: same version (already
-# written in package.json), same dist-tag. Expects .npmrc to point @edifice.io at Nexus
-# and NPM_TOKEN to hold the Nexus credentials (see the Publish Nexus stage).
-# TODO(ENABLING-1458): fold into publishNPM once npmjs is no longer published to
-publishNexus () {
-  echo "[publishNexus] Publish package on Nexus..."
-  LOCAL_BRANCH=`echo $GIT_BRANCH | sed -e "s|origin/||g"`
-  if [ "$LOCAL_BRANCH" = "master" ]; then
-    TAG_BRANCH="latest"
-  else
-    TAG_BRANCH=$LOCAL_BRANCH
-  fi
   # -e NPM_TOKEN without a value: passed from the environment, never on the command line.
   # NPM_TOKEN is base64(user:password), which Jenkins does not mask: never trace this
   # function (no set -x, no echo of NPM_TOKEN)
@@ -202,9 +186,6 @@ do
       ;;
     cleanDependencies)
       cleanDependencies
-      ;;
-    publishNPM)
-      publishNPM
       ;;
     publishNexus)
       publishNexus
