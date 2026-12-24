@@ -6,7 +6,6 @@ pipeline {
   environment {
     NPM_TOKEN = credentials('npm-token')
     TIPTAP_PRO_TOKEN = credentials('tiptap-pro-token')
-    NPM_PUBLIC_TOKEN = credentials('npm-public-token')
   }
 
   stages {
@@ -46,22 +45,6 @@ pipeline {
       }
     }
 
-    stage('Publish NPM Wiki App package') {
-      when {
-        expression {
-          return env.DRY_RUN != 'true'
-        }
-      }
-      steps {
-        withEnv(["NPM_TOKEN=${env.NPM_PUBLIC_TOKEN}"]) {
-          script {
-            sh 'cd frontend && ./build.sh publishNPM'
-          }
-        }
-      }
-    }
-
-    // TODO(ENABLING-1453): make Nexus blocking once consumers read @edifice.io/wiki from it
     stage('Publish Nexus') {
       when {
         expression {
@@ -69,22 +52,18 @@ pipeline {
         }
       }
       steps {
-        // Transition: a Nexus failure marks the build unstable without undoing npmjs
-        catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
-          // Read here, not in a global environment: a missing credential must not block npmjs
-          withCredentials([usernamePassword(credentialsId: 'nexus-npm-publish', usernameVariable: 'NEXUS_NPM_USR', passwordVariable: 'NEXUS_NPM_PSW')]) {
-            configFileProvider([configFile(fileId: '.npmrc-infra-front-nexus', variable: 'NPMRC')]) {
-              script {
-                try {
-                  // The project .npmrc wins over --userconfig and routes @edifice.io to npmjs:
-                  // replace it for this stage only, then restore the tracked file
-                  sh 'cp $NPMRC frontend/.npmrc'
-                  // Nexus uses basic auth: NPM_TOKEN carries base64(user:password) for _auth;
-                  // set +x keeps it out of the log (Jenkins only masks the raw password)
-                  sh 'set +x; export NPM_TOKEN=$(printf "%s:%s" "$NEXUS_NPM_USR" "$NEXUS_NPM_PSW" | base64 | tr -d "\\n") && cd frontend && ./build.sh publishNexus'
-                } finally {
-                  sh 'git checkout -- frontend/.npmrc'
-                }
+        withCredentials([usernamePassword(credentialsId: 'nexus-npm-publish', usernameVariable: 'NEXUS_NPM_USR', passwordVariable: 'NEXUS_NPM_PSW')]) {
+          configFileProvider([configFile(fileId: '.npmrc-infra-front-nexus', variable: 'NPMRC')]) {
+            script {
+              try {
+                // The project .npmrc wins over --userconfig and routes @edifice.io to npmjs:
+                // replace it for this stage only, then restore the tracked file
+                sh 'cp $NPMRC frontend/.npmrc'
+                // Nexus uses basic auth: NPM_TOKEN carries base64(user:password) for _auth;
+                // set +x keeps it out of the log (Jenkins only masks the raw password)
+                sh 'set +x; export NPM_TOKEN=$(printf "%s:%s" "$NEXUS_NPM_USR" "$NEXUS_NPM_PSW" | base64 | tr -d "\\n") && cd frontend && ./build.sh publishNexus'
+              } finally {
+                sh 'git checkout -- frontend/.npmrc'
               }
             }
           }
